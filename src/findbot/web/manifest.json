@@ -1,0 +1,9 @@
+{
+  "name": "FindBot — Local Visual Search Robot",
+  "short_name": "FindBot",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#161b22",
+  "description": "100% local, privacy-first visual search robot controller."
+}

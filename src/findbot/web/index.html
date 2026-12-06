@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>FindBot — Local Search Robot</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      font-size: 1.05rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.ok { color: var(--green); border-color: rgba(34,197,94,0.4); }
+    .badge.warn { color: var(--amber); border-color: rgba(245,158,11,0.4); }
+    #modelSelect {
+      font-size: 0.72rem;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: inherit;
+      max-width: 52vw;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 860px) {
+      main { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .cam-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #05070a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .cam-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn:hover { background: #2c333d; }
+    .btn.primary { background: var(--accent); color: #081018; border-color: transparent; }
+    .btn.green { background: var(--green); color: #04150a; border-color: transparent; }
+    .btn.red { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    .btn.active { border-color: var(--accent); color: var(--accent); }
+
+    .telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .telemetry span {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    /* Beacon Banner */
+    #beaconBanner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(34,197,94,0.16);
+      border: 1px solid var(--green);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(34,197,94,0); }
+    }
+
+    /* Confirmation Card */
+    .confirm-img-div {
+      position: relative;
+      width: 100%;
+      margin: 8px 0;
+    }
+    #confirmCard {
+      display: none;
+      margin-bottom: 14px;
+      border: 2px solid var(--accent);
+      background: #101926;
+    }
+    #confirmCard img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .confirm-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .row { display: flex; gap: 8px; }
+    input[type="text"] {
+      flex: 1;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    input[type="text"]:focus { outline: 1px solid var(--accent); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+    .chip {
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+
+    #logBox {
+      height: 230px;
+      overflow-y: auto;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .msg { padding: 7px 10px; border-radius: 8px; line-height: 1.35; }
+    .msg.user { background: rgba(56,189,248,0.14); align-self: flex-end; max-width: 88%; }
+    .msg.bot { background: #1c2330; align-self: flex-start; max-width: 92%; }
+    .msg.log { color: var(--muted); font-size: 0.78rem; padding: 3px 6px; font-family: monospace; }
+    .msg.system { background: rgba(245,158,11,0.14); color: #fde68a; }
+
+    /* Manual Rescue Pad */
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      gap: 6px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .dpad button { height: 46px; font-size: 1.1rem; }
+    #resumeBtn { display: none; background: rgba(56,189,248,0.14); color: #38bdf8; border-color: rgba(56,189,248,0.45); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🤖 FindBot <span class="badge" id="stateBadge">idle</span></h1>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <select id="modelSelect" title="AI model"></select>
+      <span class="badge" id="ollamaBadge">Checking local AI...</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Live Camera + Manual Rescue -->
+    <section class="card">
+      <div id="beaconBanner">
+        <div>
+          <strong>🟢 BEACON MODE ACTIVE</strong>
+          <div style="font-size:0.8rem; color:#bbf7d0;">Item confirmed! Follow the chime &amp; blinking LED.</div>
+        </div>
+        <button class="btn" onclick="manualCmd('beacon_off')">Turn Off</button>
+      </div>
+
+      <div class="cam-tabs">
+        <div class="row">
+          <button class="btn active" id="tabRover" onclick="setCamera('rover_cam')">Rover Eye</button>
+          <button class="btn" id="tabOverhead" onclick="setCamera('overhead_cam')">Room Map</button>
+        </div>
+        <button class="btn red" id="stopBtn" onclick="stopSearch()" style="display:none;">Stop Search</button>
+      </div>
+
+      <div class="cam-wrap">
+        <img id="liveCam" src="/api/frame?camera=rover_cam" alt="FindBot live camera" />
+      </div>
+
+      <div class="telemetry" id="telemetryBar">
+        <span>Pose: --</span>
+        <span>Front: --</span>
+        <span>Pan/Tilt: --</span>
+      </div>
+
+      <details style="margin-top:12px;">
+        <summary style="cursor:pointer; color:var(--muted); font-size:0.86rem;">🎮 Manual Rescue Joystick &amp; Camera Aim</summary>
+        <div class="dpad">
+          <div></div>
+          <button class="btn" onclick="manualCmd('forward', 0.35)">▲</button>
+          <div></div>
+          <button class="btn" onclick="manualCmd('left', 35)">◀</button>
+          <button class="btn" onclick="manualCmd('backward', 0.35)">▼</button>
+          <button class="btn" onclick="manualCmd('right', 35)">▶</button>
+        </div>
+        <div class="row" style="margin-top:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn" onclick="manualCmd('pan_tilt', -45, 5)">Look Left</button>
+          <button class="btn" onclick="manualCmd('pan_tilt', 0, -14)">Look Up (Table/Couch)</button>
+          <button class="btn" onclick="manualCmd('pan_tilt', 0, 18)">Look Down (Floor)</button>
+          <button class="btn" onclick="manualCmd('pan_tilt', 45, 5)">Look Right</button>
+          <button class="btn" onclick="manualCmd('reset')">Reset Room</button>
+          <button class="btn" id="resumeBtn" onclick="resumeSearch()">Resume Search</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- Right Column: Confirmation Card + Chat -->
+    <section>
+      <div class="card" id="confirmCard">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>📸 Is this what you're looking for?</strong>
+          <span class="badge ok" id="confirmConf">--%</span>
+        </div>
+        <div id="confirmQuestion" style="margin-top:6px; font-size:0.9rem;"></div>
+        
+        <div class="confirm-img-div"><img id="confirmImg" alt="Candidate object snapshot" /></div>
+        <div class="confirm-actions">
+          <button class="btn green" onclick="sendConfirm(true)">✅ Yes, that's it! (Beacon ON)</button>
+          <div class="row">
+            <input type="text" id="refineInput" placeholder="No — e.g. it's bigger than that, on the table..." />
+            <button class="btn red" onclick="sendConfirm(false)">No, keep looking</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>🔍 Ask FindBot to Search</strong>
+        <form onsubmit="startSearch(event)" class="row" style="margin-top:8px;">
+          <input type="text" id="queryInput" placeholder="What are you looking for?" required />
+          <button class="btn primary" type="submit">Find</button>
+        </form>
+        <div class="chips">
+          <span class="chip" onclick="quickQuery('red cup or bottle')">red cup or bottle</span>
+          <span class="chip" onclick="quickQuery('blue headphones')">blue headphones</span>
+          <span class="chip" onclick="quickQuery('yellow notebook')">yellow notebook</span>
+          <span class="chip" onclick="quickQuery('green backpack')">green backpack</span>
+        </div>
+        <div id="logBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentCam = 'rover_cam';
+    let beaconChimeTimer = null;
+    let frameInFlight = false;
+
+    function setCamera(cam) {
+      currentCam = cam;
+      document.getElementById('tabRover').classList.toggle('active', cam === 'rover_cam');
+      document.getElementById('tabOverhead').classList.toggle('active', cam === 'overhead_cam');
+      refreshFrame();
+    }
+
+    function refreshFrame() {
+      if (frameInFlight) return;
+      frameInFlight = true;
+      const url = `/api/frame?camera=${currentCam}&t=${Date.now()}`;
+      const preload = new Image();
+      preload.onload = () => {
+        document.getElementById('liveCam').src = url;
+        frameInFlight = false;
+      };
+      preload.onerror = () => {
+        frameInFlight = false;
+      };
+      preload.src = url;
+    }
+    setInterval(refreshFrame, 600);
+
+    function appendMsg(cls, text) {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      div.className = `msg ${cls}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+    function addBboxOverlay(x1, y1, x2, y2) {
+      const img = document.getElementById('confirmImg');
+      const overlay = document.createElement('div');
+      if (img.parentElement.querySelector('.bbox-overlay')) {
+        img.parentElement.querySelector('.bbox-overlay').remove();
+      }
+      overlay.className = 'bbox-overlay';
+      overlay.style.position = 'absolute';
+      overlay.style.border = '2px solid var(--accent)';
+      overlay.style.left = `${x1 * 100}%`;
+      overlay.style.top = `${y1 * 100}%`;
+      overlay.style.width = `${(x2 - x1) * 100}%`;
+      overlay.style.height = `${(y2 - y1) * 100}%`;
+      img.parentElement.appendChild(overlay);
+    }
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.26);
+      } catch (_) {}
+    }
+
+    function updateBeaconUI(active) {
+      document.getElementById('beaconBanner').style.display = active ? 'flex' : 'none';
+      if (active && !beaconChimeTimer) {
+        playChime();
+        beaconChimeTimer = setInterval(playChime, 2600);
+      } else if (!active && beaconChimeTimer) {
+        clearInterval(beaconChimeTimer);
+        beaconChimeTimer = null;
+      }
+    }
+
+    function applyState(st) {
+      document.getElementById('stateBadge').textContent = st.state;
+      document.getElementById('stopBtn').style.display = st.state === 'searching' ? 'inline-block' : 'none';
+
+      if (st.state === 'idle' && st.target_query) {
+        document.getElementById('resumeBtn').style.display = 'inline-block';
+      } else {
+        document.getElementById('resumeBtn').style.display = 'none';
+      }
+      if (st.telemetry) {
+        const p = st.telemetry.pose;
+        const o = st.telemetry.obstacles;
+        document.getElementById('telemetryBar').innerHTML =
+          `<span>Pose: (${p.x}, ${p.y}) ${p.yaw_deg}°</span>` +
+          `<span>Front: ${o.front}m (L:${o.front_left}m R:${o.front_right}m)</span>` +
+          `<span>Pan/Tilt: ${p.pan_deg}° / ${p.tilt_deg}°</span>`;
+        updateBeaconUI(Boolean(st.telemetry.beacon_active));
+      }
+
+      const card = document.getElementById('confirmCard');
+      if (st.pending_candidate && st.state === 'awaiting_confirmation') {
+        card.style.display = 'block';
+        document.getElementById('confirmQuestion').textContent = st.pending_candidate.question;
+        document.getElementById('confirmConf').textContent = `${Math.round((st.pending_candidate.confidence || 0) * 100)}% match`;
+        document.getElementById('confirmImg').src = `data:image/jpeg;base64,${st.pending_candidate.image_b64}`;
+        if (st.pending_candidate.target_bbox?.length === 4){
+          addBboxOverlay(...(st.pending_candidate.target_bbox))}
+      } else {
+        card.style.display = 'none';
+        if (document.getElementById('confirmImg').parentElement.querySelector('.bbox-overlay')) {
+          document.getElementById('confirmImg').parentElement.querySelector('.bbox-overlay').remove();
+        }
+      }
+    }
+
+    let healthTimer = null;
+    let modelListKey = '';
+    function scheduleHealth(ms) {
+      clearTimeout(healthTimer);
+      healthTimer = setTimeout(checkHealth, ms);
+    }
+
+    function renderModels(m, sessionState) {
+      const sel = document.getElementById('modelSelect');
+      const key = m.models.map(x => x.id).join('|');
+      if (key !== modelListKey) {
+        sel.innerHTML = m.models.map(x => `<option value="${x.id}">${x.label}</option>`).join('');
+        modelListKey = key;
+      }
+      if (m.current && document.activeElement !== sel) sel.value = m.current;
+      const busy = sessionState === 'searching';
+      sel.disabled = m.status === 'switching' || busy;
+      sel.title = busy ? 'Stop the search to switch models' : 'AI model';
+      const b = document.getElementById('ollamaBadge');
+      if (m.status === 'switching') {
+        b.textContent = 'Switching... (35B can take ~1 min)';
+        b.className = 'badge warn';
+      } else if (m.status === 'ready') {
+        b.textContent = 'Ready';
+        b.className = 'badge ok';
+      } else if (m.status === 'error') {
+        b.textContent = 'Error';
+        b.title = m.message;
+        b.className = 'badge warn';
+      } else {
+        b.textContent = 'Loading AI...';
+        b.className = 'badge warn';
+      }
+      if (m.status !== 'error') b.title = '';
+    }
+
+    async function checkHealth() {
+      let next = 8000;
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        renderModels(data.models, data.session && data.session.state);
+        if (data.models.status === 'switching' || data.models.status === 'idle') next = 2000;
+      } catch (_) {}
+      scheduleHealth(next);
+    }
+
+    document.getElementById('modelSelect').addEventListener('change', async (e) => {
+      const id = e.target.value;
+      e.target.disabled = true;
+      try {
+        const res = await fetch('/api/models/select', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id }),
+        });
+        const data = await res.json();
+        if (!res.ok) alert(data.error || 'Could not switch model');
+      } catch (err) {
+        alert('Could not switch model: ' + err);
+      }
+      checkHealth();
+    });
+
+    checkHealth();
+
+    function connectWS() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${proto}//${location.host}/ws`);
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === 'state') applyState(msg);
+        else if (msg.type === 'chat') appendMsg(msg.sender || 'bot', msg.text);
+        else if (msg.type === 'log') appendMsg('log', msg.text);
+      };
+      ws.onclose = () => setTimeout(connectWS, 1500);
+    }
+    connectWS();
+
+    function quickQuery(text) {
+      document.getElementById('queryInput').value = text;
+    }
+
+    async function startSearch(ev) {
+      ev.preventDefault();
+      const input = document.getElementById('queryInput');
+      const query = input.value.trim();
+      if (!query) return;
+      appendMsg('user', query);
+      input.value = '';
+      const res = await fetch('/api/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query })
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        appendMsg('system', data.error || 'Could not start search.');
+      }
+    }
+
+    async function sendConfirm(confirmed) {
+      const input = document.getElementById('refineInput');
+      const feedback = input.value.trim();
+      if (confirmed) appendMsg('user', 'Yes, that is it!');
+      else appendMsg('user', feedback ? `No: ${feedback}` : 'No, keep looking.');
+      input.value = '';
+      await fetch('/api/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmed, feedback })
+      });
+    }
+
+    async function stopSearch() {
+      await fetch('/api/stop', { method: 'POST' });
+      appendMsg('system', 'Search paused.');
+    }
+
+    async function manualCmd(cmd, value = 0, tilt = 6) {
+      await fetch('/api/control', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cmd, value, tilt })
+      });
+      refreshFrame();
+    }
+   async function resumeSearch() {
+      await fetch('/api/resume', { method: 'POST' });
+      appendMsg('system', 'Resuming search...');
+    }
+  </script>
+</body>
+</html>
