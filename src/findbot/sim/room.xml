@@ -1,0 +1,186 @@
+<mujoco model="findbot_cluttered_room">
+  <compiler angle="degree" coordinate="local"/>
+  <option timestep="0.01" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <visual>
+    <global offwidth="1280" offheight="960"/>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.35 0.35 0.35" specular="0.15 0.15 0.15"/>
+    <rgba haze="0.92 0.92 0.94 1"/>
+  </visual>
+
+  <asset>
+    <texture name="floor_tex" type="2d" builtin="checker" width="512" height="512"
+             rgb1="0.78 0.67 0.54" rgb2="0.72 0.61 0.48"/>
+    <material name="floor_mat" texture="floor_tex" texrepeat="10 10" reflectance="0.08"/>
+    <material name="wall_mat" rgba="0.90 0.89 0.85 1"/>
+    <material name="rug_mat" rgba="0.55 0.58 0.63 1"/>
+    <material name="couch_mat" rgba="0.22 0.26 0.34 1"/>
+    <material name="wood_mat" rgba="0.46 0.31 0.19 1"/>
+    <material name="rover_chassis" rgba="0.16 0.18 0.22 1"/>
+    <material name="rover_mast" rgba="0.92 0.45 0.12 1"/>
+    <material name="wheel_mat" rgba="0.08 0.08 0.09 1"/>
+    <material name="beacon_off" rgba="0.35 0.35 0.38 1"/>
+  </asset>
+
+  <worldbody>
+    <!-- Overhead room lighting -->
+    <light pos="0 0 3.2" dir="0 0 -1" diffuse="0.85 0.85 0.82" specular="0.2 0.2 0.2" castshadow="true"/>
+    <light pos="-1.5 -1.5 2.6" dir="0.3 0.3 -1" diffuse="0.35 0.35 0.38" castshadow="false"/>
+
+    <!-- Overhead camera for live room map debugging in the web UI -->
+    <camera name="overhead_cam" pos="0 0 6.2" xyaxes="1 0 0 0 1 0" fovy="52"/>
+
+    <!-- Floor (5m x 5m) -->
+    <geom name="floor" type="plane" size="2.6 2.6 0.1" material="floor_mat"/>
+
+    <!-- Room Walls (interior approx -2.4 to +2.4) -->
+    <geom name="wall_north" type="box" pos="0 2.45 0.6" size="2.5 0.05 0.6" material="wall_mat"/>
+    <geom name="wall_south" type="box" pos="0 -2.45 0.6" size="2.5 0.05 0.6" material="wall_mat"/>
+    <geom name="wall_east"  type="box" pos="2.45 0 0.6" size="0.05 2.5 0.6" material="wall_mat"/>
+    <geom name="wall_west"  type="box" pos="-2.45 0 0.6" size="0.05 2.5 0.6" material="wall_mat"/>
+
+    <!-- Area Rug (non-colliding visual layer) -->
+    <geom name="area_rug" type="box" pos="0.0 0.3 0.003" size="1.15 0.85 0.003" material="rug_mat" contype="0" conaffinity="0"/>
+
+    <!-- Furniture: Couch along north wall -->
+    <body name="couch" pos="0.0 1.95 0">
+      <geom name="couch_base" type="box" pos="0 0 0.18" size="1.05 0.42 0.18" material="couch_mat"/>
+      <geom name="couch_back" type="box" pos="0 0.34 0.48" size="1.05 0.10 0.32" material="couch_mat"/>
+      <geom name="couch_arm_l" type="box" pos="-0.98 0 0.34" size="0.10 0.42 0.16" material="couch_mat"/>
+      <geom name="couch_arm_r" type="box" pos="0.98 0 0.34" size="0.10 0.42 0.16" material="couch_mat"/>
+    </body>
+
+    <!-- Furniture: Low Coffee Table in front of couch -->
+    <body name="coffee_table" pos="0.1 0.85 0">
+      <geom name="table_top" type="box" pos="0 0 0.28" size="0.55 0.30 0.025" material="wood_mat"/>
+      <geom name="table_leg_1" type="box" pos="-0.48 -0.23 0.13" size="0.03 0.03 0.13" material="wood_mat"/>
+      <geom name="table_leg_2" type="box" pos="0.48 -0.23 0.13" size="0.03 0.03 0.13" material="wood_mat"/>
+      <geom name="table_leg_3" type="box" pos="-0.48 0.23 0.13" size="0.03 0.03 0.13" material="wood_mat"/>
+      <geom name="table_leg_4" type="box" pos="0.48 0.23 0.13" size="0.03 0.03 0.13" material="wood_mat"/>
+    </body>
+
+    <!-- Furniture: Low Nightstand on east wall -->
+    <body name="nightstand" pos="2.05 -0.35 0">
+      <geom name="nightstand_body" type="box" pos="0 0 0.22" size="0.28 0.28 0.22" material="wood_mat"/>
+    </body>
+
+    <!-- Furniture: Storage Ottoman on west side -->
+    <body name="ottoman" pos="-1.75 0.55 0">
+      <geom name="ottoman_body" type="cylinder" pos="0 0 0.19" size="0.30 0.19" rgba="0.36 0.42 0.38 1"/>
+    </body>
+
+    <!-- ================================================================ -->
+    <!-- TARGET & DECOY OBJECTS (great for testing "No, it's bigger" etc) -->
+    <!-- ================================================================ -->
+
+    <!-- 1a. Small red mug on the floor near the rug (decoy/target pair) -->
+    <body name="small_red_mug" pos="0.72 -0.35 0.045">
+      <geom name="small_red_mug_geom" type="cylinder" size="0.04 0.045" rgba="0.88 0.14 0.14 1"/>
+    </body>
+
+    <!-- 1b. Large red water bottle on the coffee table (bigger red item!) -->
+    <body name="large_red_bottle" pos="0.35 0.82 0.415">
+      <geom name="large_red_bottle_body" type="cylinder" size="0.055 0.11" rgba="0.90 0.12 0.12 1"/>
+      <geom name="large_red_bottle_cap" type="cylinder" pos="0 0 0.125" size="0.035 0.02" rgba="0.12 0.12 0.14 1"/>
+    </body>
+
+    <!-- 2a. Small blue ball on the floor (decoy for blue headphones) -->
+    <body name="small_blue_ball" pos="-0.85 -0.65 0.045">
+      <geom name="small_blue_ball_geom" type="sphere" size="0.045" rgba="0.12 0.42 0.92 1"/>
+    </body>
+
+    <!-- 2b. Blue headphones on the couch -->
+    <body name="blue_headphones" pos="-0.38 1.82 0.40">
+      <geom name="hp_ear_l" type="cylinder" pos="-0.07 0 0" euler="0 90 0" size="0.045 0.022" rgba="0.10 0.45 0.95 1"/>
+      <geom name="hp_ear_r" type="cylinder" pos="0.07 0 0" euler="0 90 0" size="0.045 0.022" rgba="0.10 0.45 0.95 1"/>
+      <geom name="hp_band" type="capsule" fromto="-0.07 0 0.04 0.07 0 0.04" size="0.014" rgba="0.12 0.14 0.18 1"/>
+    </body>
+
+    <!-- 3. Yellow notebook on the floor near the ottoman -->
+    <body name="yellow_notebook" pos="-1.15 0.25 0.015">
+      <geom name="yellow_notebook_geom" type="box" size="0.12 0.16 0.015" rgba="0.96 0.82 0.14 1"/>
+    </body>
+
+    <!-- 4. Green backpack near the nightstand -->
+    <body name="green_backpack" pos="1.62 -0.95 0.18">
+      <geom name="green_backpack_geom" type="box" size="0.16 0.11 0.18" rgba="0.16 0.56 0.28 1"/>
+      <geom name="green_backpack_pocket" type="box" pos="-0.17 0 -0.05" size="0.03 0.08 0.09" rgba="0.12 0.44 0.22 1"/>
+    </body>
+
+    <!-- 5. Orange game controller / remote on the nightstand -->
+    <body name="orange_remote" pos="1.95 -0.35 0.455">
+      <geom name="orange_remote_geom" type="box" size="0.09 0.035 0.015" rgba="0.96 0.46 0.10 1"/>
+    </body>
+
+    <!-- ================================================================ -->
+    <!-- ADHD FLOOR CLUTTER OBSTACLES (shoes, cardboard box, laundry pile)-->
+    <!-- ================================================================ -->
+    <body name="clutter_box" pos="-0.65 -1.45 0.11">
+      <geom name="clutter_box_geom" type="box" size="0.20 0.16 0.11" rgba="0.68 0.55 0.39 1"/>
+    </body>
+    <body name="clutter_shoe_1" pos="0.35 -1.25 0.045">
+      <geom name="clutter_shoe_1_geom" type="box" size="0.12 0.05 0.045" euler="0 0 28" rgba="0.25 0.25 0.28 1"/>
+    </body>
+    <body name="clutter_laundry" pos="1.15 0.45 0.07">
+      <geom name="clutter_laundry_geom" type="ellipsoid" size="0.22 0.17 0.07" rgba="0.64 0.56 0.72 1"/>
+    </body>
+
+    <!-- ================================================================ -->
+    <!-- FINDBOT 4WD ROVER WITH 3D-PRINTED MAST & PAN-TILT CAMERA         -->
+    <!-- ================================================================ -->
+    <body name="rover" pos="-0.2 -1.65 0.05">
+      <joint name="rover_x" type="slide" axis="1 0 0" range="-2.15 2.15" damping="8.0"/>
+      <joint name="rover_y" type="slide" axis="0 1 0" range="-2.15 2.15" damping="8.0"/>
+      <joint name="rover_yaw" type="hinge" axis="0 0 1" damping="2.5"/>
+
+      <!-- Main chassis & cable-deflector bumper -->
+      <geom name="rover_body" type="box" pos="0 0 0.03" size="0.13 0.095 0.032" material="rover_chassis" mass="1.2"/>
+      <geom name="rover_bumper" type="capsule" fromto="0.135 -0.09 0.015 0.135 0.09 0.015" size="0.015" material="rover_mast"/>
+
+      <!-- 4 Rubber Wheels (visual) -->
+      <geom name="wheel_fl" type="cylinder" pos="0.08 0.105 0" euler="90 0 0" size="0.042 0.018" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="wheel_fr" type="cylinder" pos="0.08 -0.105 0" euler="90 0 0" size="0.042 0.018" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="wheel_rl" type="cylinder" pos="-0.08 0.105 0" euler="90 0 0" size="0.042 0.018" material="wheel_mat" contype="0" conaffinity="0"/>
+      <geom name="wheel_rr" type="cylinder" pos="-0.08 -0.105 0" euler="90 0 0" size="0.042 0.018" material="wheel_mat" contype="0" conaffinity="0"/>
+
+      <!-- Ultrasonic / ToF Rangefinder Sites (pointing +Z of site) -->
+      <!-- Site +Z points forward (+X of rover) via euler="0 90 0" -->
+      <site name="rf_front_site" pos="0.155 0 0.045" euler="0 90 0" size="0.008" rgba="0.2 0.9 0.9 0.8"/>
+      <site name="rf_left_site"  pos="0.145 0.07 0.045" euler="-30 90 0" size="0.008" rgba="0.2 0.9 0.9 0.8"/>
+      <site name="rf_right_site" pos="0.145 -0.07 0.045" euler="30 90 0" size="0.008" rgba="0.2 0.9 0.9 0.8"/>
+
+      <!-- 3D-Printed Elevated Camera Mast (18cm tall to see over clutter & onto low tables) -->
+      <geom name="camera_mast" type="cylinder" pos="0.02 0 0.15" size="0.016 0.09" material="rover_mast"/>
+
+      <!-- Beacon LED Dome -->
+      <geom name="beacon_led" type="sphere" pos="-0.07 0 0.085" size="0.024" material="beacon_off" contype="0" conaffinity="0"/>
+
+      <!-- Pan-Tilt Gimbal Head -->
+      <body name="cam_pan_body" pos="0.02 0 0.255">
+        <joint name="cam_pan" type="hinge" axis="0 0 1" range="-75 75" damping="0.8"/>
+        <geom name="pan_bracket" type="box" size="0.022 0.022 0.012" material="rover_chassis" contype="0" conaffinity="0"/>
+        <body name="cam_tilt_body" pos="0 0 0.02">
+          <joint name="cam_tilt" type="hinge" axis="0 1 0" range="-35 35" damping="0.8"/>
+          <geom name="cam_housing" type="box" size="0.022 0.030 0.018" material="rover_chassis" contype="0" conaffinity="0"/>
+          <geom name="cam_lens" type="cylinder" pos="0.024 0 0" euler="0 90 0" size="0.011 0.006" rgba="0.05 0.05 0.08 1" contype="0" conaffinity="0"/>
+          <!-- Rover Eye Camera: looks along +X (cam -Z = +X, cam +X = -Y, cam +Y = +Z) -->
+          <camera name="rover_cam" pos="0.032 0 0" xyaxes="0 -1 0 0 0 1" fovy="68"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <position name="act_x" joint="rover_x" kp="60" ctrlrange="-2.15 2.15"/>
+    <position name="act_y" joint="rover_y" kp="60" ctrlrange="-2.15 2.15"/>
+    <position name="act_yaw" joint="rover_yaw" kp="25"/>
+    <position name="act_pan" joint="cam_pan" kp="15" ctrlrange="-1.31 1.31"/>
+    <position name="act_tilt" joint="cam_tilt" kp="15" ctrlrange="-0.61 0.61"/>
+  </actuator>
+
+  <sensor>
+    <rangefinder name="rf_front" site="rf_front_site" cutoff="3.5"/>
+    <rangefinder name="rf_left"  site="rf_left_site"  cutoff="3.5"/>
+    <rangefinder name="rf_right" site="rf_right_site" cutoff="3.5"/>
+  </sensor>
+</mujoco>
