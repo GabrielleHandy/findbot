@@ -1,0 +1,399 @@
+"""Stateful search session orchestrating RoverInterface + OllamaVLMClient + human feedback."""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+from dataclasses import asdict
+from typing import Any, Awaitable, Callable
+
+from findbot.agent.schemas import AgentDecision, RejectedCandidate
+from findbot.agent.vlm_client import VLMClient
+from findbot.config import settings
+from findbot.rover.base import RoverInterface
+
+EventCallback = Callable[[dict[str, Any]], Awaitable[None]]
+
+
+class SearchSession:
+    """Manages the explore -> confirm -> refine -> beacon lifecycle."""
+
+    def __init__(self, rover: RoverInterface, vlm: VLMClient) -> None:
+        self.rover = rover
+        self.vlm = vlm
+        self._listeners: set[EventCallback] = set()
+        self._task: asyncio.Task[None] | None = None
+
+        self.state: str = "idle"  # idle | searching | awaiting_confirmation | found
+        self.target_query: str = ""
+        self.refinements: list[str] = []
+        self.rejections: list[RejectedCandidate] = []
+        self.recent_actions: list[str] = []
+        self.step_num: int = 0
+        self.pending_candidate: AgentDecision | None = None
+        self.pending_image_b64: str | None = None
+        self.visited_locations: set[tuple[float, float]] = set()  # (x, y) coordinates of visited rover poses
+
+    def add_listener(self, cb: EventCallback) -> None:
+        self._listeners.add(cb)
+
+    def remove_listener(self, cb: EventCallback) -> None:
+        self._listeners.discard(cb)
+
+    async def _emit(self, event: dict[str, Any]) -> None:
+        dead: list[EventCallback] = []
+        for cb in list(self._listeners):
+            try:
+                await cb(event)
+            except Exception:
+                dead.append(cb)
+        for cb in dead:
+            self._listeners.discard(cb)
+
+    def snapshot(self) -> dict[str, Any]:
+        tel = self.rover.get_telemetry()
+        return {
+            "type": "state",
+            "state": self.state,
+            "target_query": self.target_query,
+            "refinements": list(self.refinements),
+            "step_num": self.step_num,
+            "telemetry": asdict(tel),
+            "pending_candidate": (
+                {
+                    "description": self.pending_candidate.candidate_description,
+                    "question": self.pending_candidate.question
+                    or f"Is this your {self.target_query}?",
+                    "confidence": self.pending_candidate.confidence,
+                    "image_b64": self.pending_image_b64,
+                    "target_bbox": self._normalize_bbox(self.pending_candidate.target_bbox),
+                }
+                if self.pending_candidate and self.state == "awaiting_confirmation"
+                else None
+            ),
+        }
+
+    async def start_search(self, query: str) -> None:
+        await self.stop()
+        self.rover.set_beacon(False)
+        self.target_query = query.strip()
+        self.refinements = []
+        self.rejections = []
+        self.recent_actions = []
+        self.step_num = 0
+        self.pending_candidate = None
+        self.pending_image_b64 = None
+        self.state = "searching"
+        self.visited_locations = set()
+        self.active_target:str = self.target_query
+
+        await self._emit(
+            {
+                "type": "chat",
+                "sender": "bot",
+                "text": f"On it! Looking for: {self.target_query}. I'll send you a photo as soon as I spot a candidate.",
+            }
+        )
+        await self._emit(self.snapshot())
+        self._task = asyncio.create_task(self._search_loop())
+
+    async def handle_confirmation(self, confirmed: bool, feedback: str = "") -> None:
+        if self.state != "awaiting_confirmation":
+            return
+
+        if confirmed:
+            self.state = "found"
+            self.pending_candidate = None
+            self.pending_image_b64 = None
+            self.rover.set_beacon(True)
+            await self._emit(
+                {
+                    "type": "chat",
+                    "sender": "bot",
+                    "text": "Awesome — Beacon Mode ON! Follow my chime and blinking LED to grab it.",
+                }
+            )
+            await self._emit(self.snapshot())
+            return
+
+        # User said NO (optionally with extra specification like "no, it's bigger than that")
+        tel = self.rover.get_telemetry()
+        fb_clean = feedback.strip() or "Not the right object."
+        if self.pending_candidate:
+            self.rejections.append(
+                RejectedCandidate(
+                    description=self.pending_candidate.candidate_description or "previous object",
+                    user_feedback=fb_clean,
+                    rover_x=tel.pose.x,
+                    rover_y=tel.pose.y,
+                    rover_yaw_deg=tel.pose.yaw_deg,
+                )
+            )
+        if feedback.strip():
+            self.refinements.append(feedback.strip())
+            self.active_target = await self.vlm.rewrite_target_description(
+                self.active_target,
+                self.rejections,
+                self.refinements
+            )
+            await self._emit(
+                {
+                    "type": "chat",
+                    "sender": "bot",
+                    "text": f"Thanks for the feedback! I've updated my search criteria to: {self.active_target}.",
+                }
+            )
+
+        self.pending_candidate = None
+        self.pending_image_b64 = None
+        self.state = "searching"
+
+        # Turn away slightly from the rejected object so the next frame explores fresh ground
+        await asyncio.to_thread(self.rover.turn, 55.0)
+        self.recent_actions.append("turn_left(55° after rejection)")
+
+        await self._emit(
+            {
+                "type": "chat",
+                "sender": "bot",
+                "text": f"Got it — noted ({fb_clean}). Turning away and continuing the search!",
+            }
+        )
+        await self._emit(self.snapshot())
+        self._task = asyncio.create_task(self._search_loop())
+
+    async def stop(self) -> None:
+        if self._task and not self._task.done():
+            self._task.cancel()
+            try:
+                await self._task
+            except asyncio.CancelledError:
+                pass
+        self._task = None
+        if self.state == "searching":
+            self.state = "idle"
+        await self._emit(self.snapshot())
+
+    async def manual_control(self, cmd: str, value: float = 0.0, tilt: float = 6.0) -> None:
+        """Pause autonomous search and execute a manual rescue/joystick command."""
+        if self.state == "searching":
+            await self.stop()
+
+        if cmd == "forward":
+            await asyncio.to_thread(self.rover.drive, value or 0.35)
+        elif cmd == "backward":
+            await asyncio.to_thread(self.rover.drive, -(value or 0.35))
+        elif cmd == "left":
+            await asyncio.to_thread(self.rover.turn, value or 35.0)
+        elif cmd == "right":
+            await asyncio.to_thread(self.rover.turn, -(value or 35.0))
+        elif cmd == "pan_tilt":
+            await asyncio.to_thread(self.rover.pan_tilt, value, tilt)
+        elif cmd == "beacon_off":
+            await asyncio.to_thread(self.rover.set_beacon, False)
+            self.state = "idle"
+        elif cmd == "reset":
+            await self.stop()
+            await asyncio.to_thread(self.rover.reset)
+            self.state = "idle"
+            self.pending_candidate = None
+            self.pending_image_b64 = None
+
+        await self._emit(self.snapshot())
+    async def resume_search(self) -> None:
+        """Resume the search after a manual control pause."""
+        if self.state == "idle" and self.target_query:
+            self.state = "searching"
+            await self._emit(
+                {
+                    "type": "chat",
+                    "sender": "bot",
+                    "text": f"Resuming search for: {self.target_query}.",
+                }
+            )
+            await self._emit(self.snapshot())
+            self._task = asyncio.create_task(self._search_loop())
+    async def _search_loop(self) -> None:
+        try:
+            while self.state == "searching" and self.step_num < settings.max_search_steps:
+                self.step_num += 1
+                tel = await asyncio.to_thread(self.rover.get_telemetry)
+                frame_jpg = await asyncio.to_thread(self.rover.capture_frame_jpeg, "rover_cam", 82)
+                location_key = (round(tel.pose.x/ settings.rover_grid_size), round(tel.pose.y/ settings.rover_grid_size))
+                already_visited = location_key in self.visited_locations
+
+                self.visited_locations.add(location_key)
+                await self._emit(
+                    {
+                        "type": "log",
+                        "step": self.step_num,
+                        "text": f"Step {self.step_num}: Analyzing view with {self.vlm.model}..." if not already_visited else f"Step {self.step_num}: Already visited this location ({location_key}), turning to explore new ground...",
+                    }
+                )
+
+                try:
+                    decision = await self.vlm.decide(
+                        image_jpeg=frame_jpg,
+                        target_query=self.active_target,
+                        refinements=self.refinements,
+                        rejections=self.rejections,
+                        telemetry=tel,
+                        step_num=self.step_num,
+                        recent_actions=self.recent_actions,
+                        visited_count=len(self.visited_locations),
+                        already_visited=already_visited,
+                    )
+                except Exception as exc:
+                    await self._emit(
+                        {
+                            "type": "chat",
+                            "sender": "system",
+                            "text": (
+                                f"Local VLM error ({exc}) from {self.vlm.model}. "
+                                "Check the model selector at the top: it should say Ready."
+                            ),
+                        }
+                    )
+                    self.state = "idle"
+                    await self._emit(self.snapshot())
+                    return
+
+                await self._emit(
+                    {
+                        "type": "log",
+                        "step": self.step_num,
+                        "action": decision.action,
+                        "confidence": f"{decision.confidence:.2f}",
+                        "text": f"[{decision.action}] {decision.thought}",
+                    }
+                )
+                if decision.action == "ask_user" and decision.confidence < 0.6:
+                    if tel.obstacles.front < 0.6:
+                        decision.action, decision.value = self._avoid_obstacles(tel)
+                    else:
+                        decision.action, decision.value = "drive_forward", 0.7
+                    await self._emit({"type": "log", "step": self.step_num, "text": f"Confidence guardrail ({decision.confidence:.0%}): moving closer to inspect..."})
+
+                if decision.action == "ask_user":
+                    guardrail = self._bbox_guardrail(decision.target_bbox, tel)
+                    if guardrail.get("override") == "true":
+                        decision.action = guardrail.get("action", "drive_forward")
+                        decision.value = guardrail.get("value", 0.5)
+                        await self._emit({"type": "log", "step": self.step_num, "text": "Guardrail: too far, approaching first..."})
+
+                if decision.action == "ask_user": 
+                    self.state = "awaiting_confirmation"
+                    self.pending_candidate = decision
+                    self.pending_image_b64 = base64.b64encode(frame_jpg).decode("ascii")
+                    await self._emit(self.snapshot())
+                    return
+
+                # Execute rover motion
+                if decision.action == "drive_forward" and tel.obstacles.front < 0.4:
+                    decision.action, decision.value = self._avoid_obstacles(tel)
+                await self._execute_motion(decision)
+                await self._emit(self.snapshot())
+                await asyncio.sleep(0.15)
+
+            if self.state == "searching":
+                self.state = "idle"
+                await self._emit(
+                    {
+                        "type": "chat",
+                        "sender": "bot",
+                        "text": (
+                            f"I searched for {settings.max_search_steps} steps and couldn't find it yet. "
+                            "You can give me a more specific hint or drive me to another part of the room!"
+                        ),
+                    }
+                )
+                await self._emit(self.snapshot())
+        except asyncio.CancelledError:
+            raise
+
+    async def _execute_motion(self, d: AgentDecision) -> None:
+        if d.action == "drive_forward":
+            dist = max(0.15, min(1.8, abs(d.value) or 0.9))
+            await asyncio.to_thread(self.rover.drive, dist)
+            self.recent_actions.append(f"drive_forward({dist:.2f}m)")
+        elif d.action == "backup":
+            dist = max(0.15, min(1.8, abs(d.value) or 0.3))
+            await asyncio.to_thread(self.rover.drive, -dist)
+            self.recent_actions.append(f"backup({dist:.2f}m)")
+        elif d.action == "turn_left":
+            ang = max(20.0, min(120.0, abs(d.value) or 45.0))
+            await asyncio.to_thread(self.rover.turn, ang)
+            self.recent_actions.append(f"turn_left({ang:.0f}°)")
+        elif d.action == "turn_right":
+            ang = max(20.0, min(120.0, abs(d.value) or 45.0))
+            await asyncio.to_thread(self.rover.turn, -ang)
+            self.recent_actions.append(f"turn_right({ang:.0f}°)")
+        elif d.action == "pan_tilt":
+            await asyncio.to_thread(self.rover.pan_tilt, d.pan_deg, d.tilt_deg)
+            self.recent_actions.append(f"pan_tilt({d.pan_deg:.0f}°,{d.tilt_deg:.0f}°)")
+    def _avoid_obstacles(self,tel)-> tuple[str,float]:
+        """Check telemetry for nearby obstacles and return a safe action if needed."""
+        if tel.obstacles.front < 0.3:
+            return ("backup", 0.35)
+        elif tel.obstacles.front_right > tel.obstacles.front_left:
+            return ("turn_right", 45.0)
+        else:
+            return ("turn_left", 45.0)
+        
+    def _normalize_bbox(self, bbox: list[float]) -> list[float]| None:
+        """Normalize bounding box coordinates to [0.0, 1.0] scale."""
+        if len(bbox) != 4:
+            return None
+        x1, y1, x2, y2 = bbox
+        if x1 >= x2 or y1 >= y2:
+            return None
+        if max(bbox) > 1:  # assume it's in pixel coordinates
+            return [
+                max(0.0, min(1.0, x1 / settings.camera_width)),
+                max(0.0, min(1.0, y1 / settings.camera_height)),
+                max(0.0, min(1.0, x2 / settings.camera_width)),
+                max(0.0, min(1.0, y2 / settings.camera_height)),
+            ]
+        else:
+            return [
+                max(0.0, min(1.0, x1)),
+                max(0.0, min(1.0, y1)),
+                max(0.0, min(1.0, x2)),
+                max(0.0, min(1.0, y2)),
+            ]
+    def _bbox_guardrail(self, bbox: list[float], tel) -> dict[str, str]:
+        """Return a human-readable description of where the bounding box is in the frame."""
+        if len(bbox) != 4:
+            return {"override":"false"}
+        normalized_bbox = self._normalize_bbox(bbox)
+        if normalized_bbox is None:
+            return {"override":"false"}
+        x1, y1, x2, y2 = normalized_bbox
+        cx = (x1 + x2) / 2
+        cy = (y1 + y2) / 2
+        bbox_width = x2 - x1
+        bbox_height = y2 - y1
+
+        if cx < 0.33:
+            horiz = "left"
+        elif cx > 0.66:
+            horiz = "right"
+        else:
+            horiz = "center"
+        if cy < 0.33:
+            vert = "top"
+        elif cy > 0.66:
+            vert = "bottom"
+        else:
+            vert = "middle"
+
+        if max(bbox_width, bbox_height) < .16 and tel.obstacles.front <= 0.75:
+            safe_action, safe_value = self._avoid_obstacles(tel)
+            return {"override": "true", "action": safe_action, "value": safe_value}
+        if max(bbox_width, bbox_height) < 0.16 and tel.obstacles.front > 0.75:
+            return {"override": "true", "action": f"turn_{horiz}" if horiz != "center" else "drive_forward", "value": min(1.6, max(0.45, tel.obstacles.front - 0.45)) if horiz == "center" else 25}
+        else:
+            return {"override": "false", "action": "continue"}
+
+
+    
