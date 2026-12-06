@@ -1,20 +1,22 @@
-# FindBot — Next Build Tasks
+# FindBot — Build Tracker
 
-## Completed So Far
+## Completed
 - [x] MuJoCo cluttered-room rover simulation (`SimulatedRover` with dedicated OpenGL thread)
-- [x] Local VLM structured JSON output + Model Selector dropdown
-- [x] Mobile-friendly local web app (PWA) with double-buffered camera feed, Beacon Mode chime, and manual rescue joystick
+- [x] Local VLM structured JSON output + live Model Selector dropdown
+- [x] Mobile-friendly local web app (PWA) with double-buffered camera feed, Beacon Mode chime, manual rescue joystick, and **Resume Search** ("Return to Auto")
 - [x] Visual grounding (`target_bbox` in native `640x480` pixel coordinates) + bounding box overlay
-- [x] Approach guardrail (`_bbox_guardrail`) + Visited-Cell Memory + **Resume Search** ("Return to Auto")
+- [x] Approach guardrail (`_bbox_guardrail`), Visited-Cell Memory, and Longer-Stride Movement
+- [x] Query Rewriting / State Condensation (`rewrite_target_description` + `active_target`)
+- [x] Reactive Obstacle Maneuvering (`_avoid_obstacles`) + Confidence Guardrail
+- [x] Initialized GitHub repo (`https://github.com/GabrielleHandy/findbot`) with clean Conventional Commits
 
-## Tomorrow's Tasks
-1. **Query Rewriting / State Condensation** (`src/findbot/agent/session.py`, `src/findbot/agent/vlm_client.py`)
-   - Prevent recency bias when refining (e.g., `"red cup"` + rejected `"tall red bottle"` + `"no, it's smaller"` → rewritten `active_target`: `"small red cup, smaller than the tall red bottle"`).
-2. **Longer-Stride Movement (Faster Across-Room Travel)** (`src/findbot/sim/rover.py`, `src/findbot/agent/session.py`, `src/findbot/agent/schemas.py`)
-   - Increase max single-step `drive_forward` from `0.85m`/`1.2m` up to `2.0m` when open space is ahead.
-   - Dynamically scale approach stride by ultrasonic clearance (e.g., `min(1.8, max(0.35, tel.obstacles.front - 0.4))`) so the rover covers long open distances in 1 step instead of crawling incrementally.
-3. **Reactive Obstacle Maneuvering + Confidence Guardrail** (`src/findbot/agent/session.py`)
-   - Add `_avoid_obstacle(tel)`: if `front < 0.30m` → `backup(0.35)`, else turn toward whichever side (`front_left` vs `front_right`) has more clearance.
-   - Reject `ask_user` if `decision.confidence < 0.6`.
-4. **Portfolio Eval Harness** (`evals/`)
-   - Run automated tests across multiple target items & models from the Model Selector, logging success rate, average steps, false-positive rate, and latency.
+## Next Session Tasks
+1. **Force Required Schema Fields** (`src/findbot/agent/schemas.py`, `src/findbot/agent/vlm_client.py`)
+   - Remove defaults on `confidence` and `target_bbox` so Ollama's structured-output grammar forces `qwen2.5vl:7b` to populate them every turn (fixes the `0%` confidence / missing bbox issue).
+   - Update `parse_decision` fallback in `vlm_client.py` to pass `confidence=0.0, target_bbox=[]`.
+2. **Candidate Waypoint / Sighting Memory** (`src/findbot/agent/session.py`, `src/findbot/agent/vlm_client.py`)
+   - Add `self.sightings: list[dict]` storing `(x, y, yaw, horiz, description, confidence)` whenever a candidate is spotted (`confidence >= 0.5` or non-empty `target_bbox`).
+   - Also keep a rolling **ReAct observation + action** log in `recent_actions` so if an object leaves the frame while approaching or dodging an obstacle, the robot remembers its first plotted course and turns back toward it.
+3. **Portfolio Eval Harness** (`evals/`)
+   - Automated simulation benchmark across multiple targets (e.g., `small red mug`, `large red bottle`, `blue ball`, `blue headphones`, `yellow notebook`, `green backpack`) comparing models from `models.json`.
+   - Measure & log: **Success Rate**, **Average Steps**, **False-Positive Rate**, and **p50/p95 Latency** — ready to showcase in `README.md`.

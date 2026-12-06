@@ -7,7 +7,7 @@ import base64
 from dataclasses import asdict
 from typing import Any, Awaitable, Callable
 
-from findbot.agent.schemas import AgentDecision, RejectedCandidate
+from findbot.agent.schemas import AgentDecision, RejectedCandidate, Sighting
 from findbot.agent.vlm_client import VLMClient
 from findbot.config import settings
 from findbot.rover.base import RoverInterface
@@ -33,6 +33,8 @@ class SearchSession:
         self.pending_candidate: AgentDecision | None = None
         self.pending_image_b64: str | None = None
         self.visited_locations: set[tuple[float, float]] = set()  # (x, y) coordinates of visited rover poses
+        self.sightings: list[Sighting] = []
+        self.stuck_turns:int = 0
 
     def add_listener(self, cb: EventCallback) -> None:
         self._listeners.add(cb)
@@ -86,6 +88,9 @@ class SearchSession:
         self.state = "searching"
         self.visited_locations = set()
         self.active_target:str = self.target_query
+        self.sightings = []
+        self.stuck_turns = 0
+
 
         await self._emit(
             {
@@ -242,7 +247,25 @@ class SearchSession:
                         recent_actions=self.recent_actions,
                         visited_count=len(self.visited_locations),
                         already_visited=already_visited,
+                        sightings = self.sightings
                     )
+                    self.recent_actions.append(
+                        f"Step {self.step_num} [{decision.action} conf={decision.confidence:.2f}]: {decision.thought}"
+                    )
+                    bbox = self._normalize_bbox(decision.target_bbox)
+                    if decision.confidence >= .45 or bbox is not None:
+                        self.sightings.append(
+                            Sighting(
+                                step=self.step_num,
+                                description=decision.candidate_description or "unknown object",
+                                confidence=decision.confidence,
+                                rover_x=tel.pose.x,
+                                rover_y=tel.pose.y,
+                                rover_yaw_deg=tel.pose.yaw_deg,
+                                horiz="left" if bbox and (bbox[0] + bbox[2]) / 2 < 0.33 else "right" if bbox and (bbox[0] + bbox[2]) / 2 > 0.66 else "center",
+                            )
+                        )
+                    
                 except Exception as exc:
                     await self._emit(
                         {
@@ -279,8 +302,19 @@ class SearchSession:
                     if guardrail.get("override") == "true":
                         decision.action = guardrail.get("action", "drive_forward")
                         decision.value = guardrail.get("value", 0.5)
-                        await self._emit({"type": "log", "step": self.step_num, "text": "Guardrail: too far, approaching first..."})
+                        # stuck turn counter to avoid Ping Pong Oscillation
+                        if "turn" in decision.action:
+                            self.stuck_turns+=1
+                        else: 
+                            self.stuck_turns = 0
+                        if self.stuck_turns >= 2:
+                            if tel.obstacles.front >=.45:
+                                decision.action, decision.value = "drive_forward", 0.8
+                            else:
+                                decision.action, decision.value = "backup", .5
+                            self.stuck_turns = 0
 
+                        await self._emit({"type": "log", "step": self.step_num, "text": f"Guardrail: too far → {decision.action}({decision.value:.2f})"})
                 if decision.action == "ask_user": 
                     self.state = "awaiting_confirmation"
                     self.pending_candidate = decision

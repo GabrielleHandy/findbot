@@ -58,3 +58,12 @@ class RejectedCandidate(BaseModel):
     rover_x: float
     rover_y: float
     rover_yaw_deg: float
+
+class Sighting(BaseModel):
+    step:int
+    description: str
+    confidence: float
+    rover_x: float
+    rover_y: float
+    rover_yaw_deg: float
+    horiz: Literal["left", "center", "right"] = Field(description="Horizontal position of the sighting.")

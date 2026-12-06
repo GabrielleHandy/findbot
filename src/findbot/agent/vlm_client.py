@@ -9,7 +9,7 @@ from typing import Any
 
 import httpx
 
-from findbot.agent.schemas import AgentDecision, RejectedCandidate
+from findbot.agent.schemas import AgentDecision, RejectedCandidate, Sighting
 from findbot.config import settings
 from findbot.rover.base import RoverTelemetry
 
@@ -36,6 +36,7 @@ def build_user_prompt(
     step_num: int,
     recent_actions: list[str],
     already_visited: bool = False,
+    sightings: list[Sighting] | None = None
 ) -> str:
     """Build the per-step text prompt shared by every VLM backend."""
     refinement_block = (
@@ -52,9 +53,17 @@ def build_user_prompt(
         if rejections
         else "None yet."
     )
-    history_block = ", ".join(recent_actions[-6:]) if recent_actions else "none"
-
+    history_block = ", ".join(recent_actions[-4:]) if recent_actions else "none"
+    sightings_block = (
+    "\n".join(
+        f"- Step {s.step}: '{s.description}' (conf={s.confidence:.2f}, to your {s.horiz} from ({s.rover_x:.1f}, {s.rover_y:.1f}) yaw={s.rover_yaw_deg:.0f}°)"
+        for s in sightings[-3:]
+    )
+    if sightings
+    else "None yet."
+)
     user_prompt = (
+        f"Recent Candidate Sightings (turn back toward these if you drove past them!):\n {sightings_block} \n"
         f"{'[ALREADY VISITED THIS LOCATION]' if already_visited else ''}\n"
         f"Search Step: {step_num}\n"
         f"ACTIVE TARGET (MUST match ALL traits): {target_query}\n"
@@ -119,12 +128,13 @@ class OllamaVLMClient:
         step_num: int,
         recent_actions: list[str],
         already_visited: bool = False,
+        sightings: list[Sighting] | None = None,
         visited_count: int = 0
     ) -> AgentDecision:
         """Send the current camera frame + search state to local Ollama and return a structured action."""
         img_b64 = base64.b64encode(image_jpeg).decode("ascii")
         user_prompt = build_user_prompt(
-            target_query, refinements, rejections, telemetry, step_num, recent_actions, already_visited
+            target_query, refinements, rejections, telemetry, step_num, recent_actions, already_visited, sightings=sightings
         )
 
         payload = {
@@ -228,11 +238,12 @@ class OpenAICompatVLMClient:
         step_num: int,
         recent_actions: list[str],
         already_visited: bool = False,
+        sightings: list[Sighting] | None = None, 
         visited_count: int = 0
     ) -> AgentDecision:
         img_b64 = base64.b64encode(image_jpeg).decode("ascii")
         user_prompt = build_user_prompt(
-            target_query, refinements, rejections, telemetry, step_num, recent_actions, already_visited
+            target_query, refinements, rejections, telemetry, step_num, recent_actions, already_visited, sightings=sightings
         )
         payload: dict[str, Any] = {
             "model": self.model,
