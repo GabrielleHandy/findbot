@@ -1,0 +1,65 @@
+{
+  "model": "qwen2.5vl:7b",
+  "summary": {
+    "success_rate": 16.666666666666664,
+    "false_positive_rate": 33.33333333333333,
+    "avg_steps": 7.666666666666667,
+    "avg_step_latency_s": 2.4039130434782607
+  },
+  "results": [
+    {
+      "case": "small_red_mug",
+      "query": "small red cup on the floor",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 2.529,
+      "elapsed_s": 36.03
+    },
+    {
+      "case": "large_red_bottle",
+      "query": "large red water bottle on the table",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 2,
+      "distance_m": 1.039,
+      "elapsed_s": 4.51
+    },
+    {
+      "case": "blue_ball",
+      "query": "blue ball",
+      "outcome": "false_positive",
+      "state": "awaiting_confirmation",
+      "steps": 6,
+      "distance_m": 1.129,
+      "elapsed_s": 15.99
+    },
+    {
+      "case": "blue_headphones",
+      "query": "blue headphones on the couch",
+      "outcome": "false_positive",
+      "state": "awaiting_confirmation",
+      "steps": 2,
+      "distance_m": 3.028,
+      "elapsed_s": 3.54
+    },
+    {
+      "case": "yellow_notebook",
+      "query": "yellow notebook",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 0.971,
+      "elapsed_s": 29.49
+    },
+    {
+      "case": "green_backpack",
+      "query": "green backpack",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 2.296,
+      "elapsed_s": 21.02
+    }
+  ]
+}
