@@ -189,6 +189,16 @@ class SimulatedRover(RoverInterface):
     def get_telemetry(self) -> RoverTelemetry:
         return self._run(self._build_telemetry_unlocked)
 
+    def get_object_distance(self, body_name: str) -> float:
+        """Return exact 2D ground-truth distance (meters) from rover to a named room body."""
+        def _op() -> float:
+            mujoco.mj_forward(self._model, self._data)
+            rover_xy = self._data.body("rover").xpos[:2].copy()
+            target_xy = self._data.body(body_name).xpos[:2].copy()
+            return round(float(np.linalg.norm(rover_xy - target_xy)), 3)
+
+        return self._run(_op)
+
     def set_beacon(self, active: bool) -> RoverTelemetry:
         def _op() -> RoverTelemetry:
             self._beacon_active = bool(active)

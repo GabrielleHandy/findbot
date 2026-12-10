@@ -24,7 +24,7 @@ Rules:
 5. Use pan_tilt (tilt_deg from -20 looking up at couches/tables to +20 looking down at the floor) to inspect surfaces when nearby.
 6. Keep thoughts concise (1-2 sentences). Always respond with valid JSON matching the schema.
 7. Only choose action="ask_user" when object is close up. If you are far away, drive_forward or turn to get closer.
-8. When a candidate object is in view, include its bounding box coordinates as [x1, y1, x2, y2] pixel coordinates based on the image dimensions so the user can see it in the photo. around a single object, do not include the entire cluttered scene. If no candidate is in view, leave target_bbox empty.
+8. When a candidate object is in view, include its bounding box coordinates as 0 to 1000 normalized coordinates ([x1, y1, x2, y2] where 0,0 is top-left and 1000,1000 is bottom-right)
 """
 
 

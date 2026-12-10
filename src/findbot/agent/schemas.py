@@ -47,7 +47,7 @@ class AgentDecision(BaseModel):
         description="Friendly confirmation question to send with the photo when action is ask_user.",
     )
     target_bbox: list[float] = Field(
-        description="Bounding box [x1, y1, x2, y2] in pixel coordinates of the candidate object, or [] if none is visible."
+        description="0 to 1000 normalized coordinates ([x1, y1, x2, y2] where 0,0 is top-left and 1000,1000 is bottom-right)"
     )
 
 class RejectedCandidate(BaseModel):

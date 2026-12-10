@@ -6,7 +6,7 @@ import asyncio
 import base64
 from dataclasses import asdict
 from typing import Any, Awaitable, Callable
-
+import math
 from findbot.agent.schemas import AgentDecision, RejectedCandidate, Sighting
 from findbot.agent.vlm_client import VLMClient
 from findbot.config import settings
@@ -35,6 +35,9 @@ class SearchSession:
         self.visited_locations: set[tuple[float, float]] = set()  # (x, y) coordinates of visited rover poses
         self.sightings: list[Sighting] = []
         self.stuck_turns:int = 0
+        self.last_drive_stalled:bool = False
+        self.initial_scan_turns:int = 0
+
 
     def add_listener(self, cb: EventCallback) -> None:
         self._listeners.add(cb)
@@ -90,6 +93,8 @@ class SearchSession:
         self.active_target:str = self.target_query
         self.sightings = []
         self.stuck_turns = 0
+        self.initial_scan_turns = 0
+        self.last_drive_stalled = False
 
 
         await self._emit(
@@ -265,7 +270,10 @@ class SearchSession:
                                 horiz="left" if bbox and (bbox[0] + bbox[2]) / 2 < 0.33 else "right" if bbox and (bbox[0] + bbox[2]) / 2 > 0.66 else "center",
                             )
                         )
-                    
+                    if len(self.sightings) == 0 or (decision.confidence <.45 and decision.action != "ask_user"):
+                        scan = await self._scan_room()
+                        if scan is not None:
+                            decision.action, decision.value = scan
                 except Exception as exc:
                     await self._emit(
                         {
@@ -288,6 +296,7 @@ class SearchSession:
                         "action": decision.action,
                         "confidence": f"{decision.confidence:.2f}",
                         "text": f"[{decision.action}] {decision.thought}",
+                        "bbox": f"{decision.target_bbox}"
                     }
                 )
                 if decision.action == "ask_user" and decision.confidence < 0.6:
@@ -299,7 +308,7 @@ class SearchSession:
 
                 if decision.action == "ask_user":
                     guardrail = self._bbox_guardrail(decision.target_bbox, tel)
-                    if guardrail.get("override") == "true":
+                    if guardrail.get("override") == "true" and not self.last_drive_stalled:
                         decision.action = guardrail.get("action", "drive_forward")
                         decision.value = guardrail.get("value", 0.5)
                         # stuck turn counter to avoid Ping Pong Oscillation
@@ -321,8 +330,19 @@ class SearchSession:
                     self.pending_image_b64 = base64.b64encode(frame_jpg).decode("ascii")
                     await self._emit(self.snapshot())
                     return
+                
+                if decision.action == "drive_forward" and decision.confidence >= 0.70:
+                    bbox = self._normalize_bbox(decision.target_bbox)
+                    if bbox is not None and (bbox[2] - bbox[0]) < 0.8:
+                        cx = (bbox[0] + bbox[2]) / 2
+                        if cx < 0.33:
+                            decision.action, decision.value = ("turn_left", 25.0)
+                        elif cx > 0.66:
+                            decision.action, decision.value = ("turn_right", 25.0)
 
                 # Execute rover motion
+                if decision.action =="drive_forward" and self.last_drive_stalled:
+                    decision.action, decision.value = ("turn_right", 75)
                 if decision.action == "drive_forward" and tel.obstacles.front < 0.4:
                     decision.action, decision.value = self._avoid_obstacles(tel)
                 await self._execute_motion(decision)
@@ -346,9 +366,17 @@ class SearchSession:
             raise
 
     async def _execute_motion(self, d: AgentDecision) -> None:
+        before = self.rover.get_telemetry().pose
+        self.last_drive_stalled = False
+        already_tilted_twice = False
+        if len(self.recent_actions) >= 3:
+            already_tilted_twice = "pan_tilt" in self.recent_actions[-2] and "pan_tilt" in self.recent_actions[-3]
         if d.action == "drive_forward":
             dist = max(0.15, min(1.8, abs(d.value) or 0.9))
             await asyncio.to_thread(self.rover.drive, dist)
+            after = self.rover.get_telemetry().pose
+            moved = math.hypot(after.x -before.x, after.y-before.y)
+            self.last_drive_stalled = moved <.08
             self.recent_actions.append(f"drive_forward({dist:.2f}m)")
         elif d.action == "backup":
             dist = max(0.15, min(1.8, abs(d.value) or 0.3))
@@ -363,8 +391,15 @@ class SearchSession:
             await asyncio.to_thread(self.rover.turn, -ang)
             self.recent_actions.append(f"turn_right({ang:.0f}°)")
         elif d.action == "pan_tilt":
-            await asyncio.to_thread(self.rover.pan_tilt, d.pan_deg, d.tilt_deg)
-            self.recent_actions.append(f"pan_tilt({d.pan_deg:.0f}°,{d.tilt_deg:.0f}°)")
+            if already_tilted_twice:
+                ang = 65
+                await asyncio.to_thread(self.rover.turn, ang)
+                self.recent_actions.append(f"turn_left({ang:.0f}°)")
+            else:
+                await asyncio.to_thread(self.rover.pan_tilt, d.pan_deg, d.tilt_deg)
+                self.recent_actions.append(f"pan_tilt({d.pan_deg:.0f}°,{d.tilt_deg:.0f}°)")
+
+       
     def _avoid_obstacles(self,tel)-> tuple[str,float]:
         """Check telemetry for nearby obstacles and return a safe action if needed."""
         if tel.obstacles.front < 0.3:
@@ -373,7 +408,19 @@ class SearchSession:
             return ("turn_right", 45.0)
         else:
             return ("turn_left", 45.0)
-        
+    async def _scan_room(self) -> tuple[str,float] | None:
+        if self.initial_scan_turns < 3:
+            await self._emit(
+                    {
+                        "type": "log",
+                        "step": self.step_num,
+                        "text": "Scanning the room for possible matches",
+                    }
+                )
+            self.initial_scan_turns += 1
+            return ("turn_right", 90)
+        return None   
+            
     def _normalize_bbox(self, bbox: list[float]) -> list[float]| None:
         """Normalize bounding box coordinates to [0.0, 1.0] scale."""
         if len(bbox) != 4:
@@ -383,10 +430,10 @@ class SearchSession:
             return None
         if max(bbox) > 1:  # assume it's in pixel coordinates
             return [
-                max(0.0, min(1.0, x1 / settings.camera_width)),
-                max(0.0, min(1.0, y1 / settings.camera_height)),
-                max(0.0, min(1.0, x2 / settings.camera_width)),
-                max(0.0, min(1.0, y2 / settings.camera_height)),
+                max(0.0, min(1.0, x1 / 1000)),
+                max(0.0, min(1.0, y1 / 1000)),
+                max(0.0, min(1.0, x2 / 1000)),
+                max(0.0, min(1.0, y2 / 1000)),
             ]
         else:
             return [
