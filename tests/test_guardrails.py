@@ -1,0 +1,78 @@
+"""Unit tests for FindBot's deterministic guardrails (pytest)."""
+
+import pytest
+
+from findbot.agent.session import SearchSession
+from findbot.rover.base import ObstacleDistances, RoverPose, RoverTelemetry
+
+
+@pytest.fixture
+def session() -> SearchSession:
+    """Like Jest's beforeEach: gives every test a fresh SearchSession (no MuJoCo/Ollama needed)."""
+    return SearchSession(rover=None, vlm=None)  # type: ignore[arg-type]
+
+
+def make_telemetry(
+    front: float = 2.0,
+    front_left: float = 2.0,
+    front_right: float = 2.0,
+) -> RoverTelemetry:
+    """Helper to build a RoverTelemetry snapshot with custom obstacle distances."""
+    return RoverTelemetry(
+        pose=RoverPose(x=0.0, y=0.0, yaw_deg=90.0, pan_deg=0.0, tilt_deg=6.0),
+        obstacles=ObstacleDistances(
+            front=front,
+            front_left=front_left,
+            front_right=front_right,
+        ),
+    )
+
+
+# --- Test 1 (Done together!) ---
+def test_normalize_bbox_1000_scale(session: SearchSession) -> None:
+    result = session._normalize_bbox([200, 820, 330, 990])
+
+    assert result == pytest.approx([0.2, 0.82, 0.33, 0.99])
+
+# --- Test 2 (Your turn!) ---
+# Check that [] and an inverted box like [800, 500, 200, 900] both return None.
+def test_normalize_bbox_invalid(session: SearchSession) -> None:
+    emptyResult = session._normalize_bbox([])
+    invertedResult = session._normalize_bbox([800, 500, 200, 900])
+
+    assert emptyResult is None
+    assert invertedResult is None
+
+# --- Test 3 (Your turn!) ---
+# Small centered box [450, 450, 550, 550] with clear front=2.0 ->
+# override == "true" and action == "drive_forward"
+def test_bbox_guardrail_drives_when_centered_and_far(session: SearchSession) -> None:
+    test_tel = make_telemetry()    
+    result = session._bbox_guardrail([450, 450, 550, 550], test_tel)
+
+    assert result
+    assert result["override"] == "true"
+    assert result["action"] == "drive_forward"
+
+# --- Test 4 (Your turn!) ---
+# Small left-side box [50, 450, 150, 550] with clear front=2.0 ->
+# override == "true" and action == "turn_left"
+def test_bbox_guardrail_turns_left_when_off_center(session: SearchSession) -> None:
+    test_tel = make_telemetry()    
+    result = session._bbox_guardrail([50, 450, 150, 550], test_tel)
+    assert result 
+    assert result["override"] == "true"
+    assert result["action"] == "turn_left"
+
+# --- Test 5 (Your turn!) ---
+# Check both cases of session._avoid_obstacles(tel):
+#   1) front=0.2 -> ("backup", 0.35)
+#   2) front=0.5, front_left=0.3, front_right=1.2 -> ("turn_right", 45.0)
+def test_avoid_obstacles(session: SearchSession) -> None:
+    test_tel = make_telemetry(front = .2)    
+   
+    assert session._avoid_obstacles(test_tel) == ("backup", .35)
+
+    test_tel = make_telemetry(.5, .3,1.2)
+    assert session._avoid_obstacles(test_tel) == ("turn_right", 45)
+
