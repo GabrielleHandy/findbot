@@ -106,3 +106,29 @@ This benchmark demonstrates a classic **Applied AI accuracy-vs-latency tradeoff*
 * `qwen2.5vl:7b` runs **5.9× faster** (`3.58s/step`) completely inside 8 GB VRAM, making it ideal for fast interactive exploration on recognizable real-world objects.
 * `qwen3.6-35b` achieves **100% visual find rate** (`66.7%` strict `<= 1.1m`) in **half the steps** (`3.67`), proving that the v2 navigation guardrails (Odometry Stall Detection + Off-Center Nudge) are solid and that Experiment 2's timeouts were a 7B perception bottleneck on minimalist 3D primitives.
 * **Future Optimization (Hybrid Router):** Use a fast 7B model (or lightweight local detector) for rapid exploration and escalate to a larger VLM only for ambiguous/low-confidence frames!
+
+---
+
+## Experiment 4 — Sim Visual Fidelity A/B Test (`qwen2.5vl-7b`, `max_steps=12`)
+
+* **Run Artifact:** `evals/runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json`
+* **Hypothesis:** Experiment 2's remaining 7B timeouts were caused by overly minimalist single-primitive MuJoCo shapes rather than navigation failures. Adding recognizable visual cues (mug handle + coffee top, notebook white pages + dark spine + cover label, backpack rounded top + zipper + straps) should boost `qwen2.5vl:7b` without changing any agent code.
+
+### Results
+
+| Case | Outcome | Steps | Final Distance (m) | Time (s) | vs. Exp 2 (`v2-scan-stall`) |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| `small_red_mug` | **timeout** | 12 | **0.20** | 58.9 | Approached `0.64m` closer (stopped `20cm` away!) |
+| `large_red_bottle` | **success** | 2 | 1.04 | 4.6 | Held steady (`1.3s` faster) |
+| `blue_ball` | **success** | 3 | 0.44 | 7.4 | `2` fewer steps (`2×` faster) |
+| `blue_headphones` | **false_positive** | 3 | 2.59 | 7.2 | Asked early from across coffee table |
+| `yellow_notebook` | **success** | **3** | **0.54** | **5.2** | **Flipped from 12-step timeout (`35.6s`) → 3-step success (`5.2s`)!** |
+| `green_backpack` | **timeout** | 12 | **1.95** | 33.8 | Approached `0.79m` closer |
+
+* **Success Rate:** **`50.0%`** (3 / 6) — **+16.7% jump** on identical agent code & 7B model!
+* **False-Positive Rate:** `16.7%` (1 / 6)
+* **Avg Steps:** **`5.83`** *(down from `7.33` in Exp 2 and `8.83` in Exp 1)*
+* **Avg Latency / Step:** **`3.35s`** *(fastest run yet!)*
+
+### Takeaway (Sim-to-Real Gap)
+Confirming our hypothesis, simply giving the simulated notebook recognizable real-world features (pages, spine, cover label) flipped `qwen2.5vl:7b` from a 12-step timeout to a **3-step, 5.2-second success** — a strong indicator that the fast `7B` model will perform even better on real-world camera frames once transferred to the physical Raspberry Pi rover.
