@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import socket
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -19,6 +20,7 @@ from findbot.config import settings
 from findbot.sim.rover import SimulatedRover
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+EVALS_RUNS_DIR= settings.eval_folder_path
 
 rover: SimulatedRover | None = None
 vlm_client: OllamaVLMClient | None = None
@@ -80,6 +82,12 @@ class ControlRequest(BaseModel):
     value: float = 0.0
     tilt: float = 6.0
 
+class EvalRun(BaseModel):
+    filename:str
+    timestamp:str
+    model:str
+    tag:str=""
+    summary:str
 
 @app.get("/")
 async def index() -> FileResponse:
@@ -177,7 +185,32 @@ async def manual_control(req: ControlRequest) -> JSONResponse:
     await session.manual_control(req.cmd, req.value, req.tilt)
     return JSONResponse({"ok": True, "state": session.snapshot()})
 
+@app.get("/api/evals")
+async def fetch_all_evals()->JSONResponse:
+    folder = Path(EVALS_RUNS_DIR)
+    if not folder.exists() or not folder.is_dir():
+        return JSONResponse({"ok": True, "runs": []})
+    runs = []
+    for p in sorted(folder.glob("*.json"), reverse=True):
+        data = json.loads(p.read_text(encoding="utf-8"))
+        runs.append({
+            "filename": p.name,
+            "timestamp": data.get("timestamp", ""),
+            "model": data.get("model", ""),
+            "tag": data.get("tag", ""),
+            "summary": data.get("summary", {}),
+        })
+    return JSONResponse({"ok": True, "runs": runs})
 
+@app.get("/api/evals/{filename}")
+async def fetch_eval(filename: str) -> JSONResponse:
+    if Path(filename).name != filename or not filename.endswith(".json"):
+        return JSONResponse({"error": "Invalid filename"}, status_code=400)
+    path = Path(EVALS_RUNS_DIR) / filename
+    if not path.is_file():
+        return JSONResponse({"error": "Eval run not found"}, status_code=404)
+    return JSONResponse(json.loads(path.read_text(encoding="utf-8")))  
+    
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket) -> None:
     assert session is not None

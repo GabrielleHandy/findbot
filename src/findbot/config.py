@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -24,5 +25,5 @@ class Settings:
     camera_height: int = 480
 
     rover_grid_size: float = .6
-
+    eval_folder_path:str =str(Path(__file__).resolve().parents[2] / "evals" / "runs") 
 settings = Settings()
