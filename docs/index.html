@@ -588,8 +588,16 @@
           const finished = steps.length > 0 && stepIdx >= steps.length - 1 && (stepIdx > 0 || !timer);
           const clamped = Math.min(stepIdx, Math.max(0, steps.length - 1));
           const item = steps[clamped] || {};
-          $(`dualMeta${s}`).textContent = `${c.outcome.toUpperCase()} · ${c.steps} steps · ${c.distance_m}m`;
-          $(`dualMeta${s}`).className = `fp-status ${c.outcome}`;
+          const distStr = `${Number(c.distance_m).toFixed(2)}m`;
+
+          if (finished) {
+            $(`dualMeta${s}`).textContent = `${c.outcome.toUpperCase()} · ${c.steps} steps · ${distStr}`;
+            $(`dualMeta${s}`).className = `fp-status ${c.outcome}`;
+          } else {
+            $(`dualMeta${s}`).textContent = `STEP ${item.step || 1} · EVENT ${clamped + 1}/${steps.length}`;
+            $(`dualMeta${s}`).className = "ver-pill";
+          }
+
           paintViewport($(`dualImg${s}`), $(`dualBbox${s}`), $(`dualTag${s}`), item, NICE_NAMES[c.case] || c.case);
           $(`dualThought${s}`).textContent = item.text || "";
 
@@ -597,7 +605,7 @@
           if (finished) {
             $(`dualEndTitle${s}`).textContent = titles[c.outcome] || "RUN COMPLETE";
             $(`dualEndTitle${s}`).className = `end-title ${c.outcome}`;
-            $(`dualEndMeta${s}`).textContent = `${c.steps} steps · ${c.distance_m}m · ${c.elapsed_s}s`;
+            $(`dualEndMeta${s}`).textContent = `${c.steps} steps · ${distStr} · ${Number(c.elapsed_s).toFixed(1)}s`;
             overlay.classList.add("visible");
           } else {
             overlay.classList.remove("visible");
