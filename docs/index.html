@@ -473,6 +473,17 @@
         green_backpack: "Backpack",
       };
 
+      const OUTCOME_LABELS = {
+        success: "SUCCESS",
+        false_positive: "SPOTTED (>1.1m)",
+        timeout: "TIMEOUT",
+      };
+      const END_TITLES = {
+        success: "✓ TARGET FOUND — BEACON ON",
+        false_positive: "✓ SPOTTED — ASKED TOO FAR (> 1.1m)",
+        timeout: "⏱ STEP LIMIT REACHED",
+      };
+
       let liveRuns = [], benchRuns = [];
       let mode = "7b", caseIdx = 1, stepIdx = 0, timer = null;
       const $ = (id) => document.getElementById(id);
@@ -530,7 +541,7 @@
         $("singleModelChip").textContent = meta.chip;
         $("singleModelChip").className = `model-chip ${meta.cls}`;
         $("singleTime").textContent = `${String(clamped + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
-        $("singleStatusPill").textContent = `${c.distance_m}m · ${c.outcome.toUpperCase()}`;
+        $("singleStatusPill").textContent = `${Number(c.distance_m).toFixed(2)}m · ${OUTCOME_LABELS[c.outcome] || c.outcome}`;
         $("singleStatusPill").className = `fp-status ${c.outcome}`;
 
         paintViewport($("singleImg"), $("singleBbox"), $("singleBboxTag"), item, NICE_NAMES[c.case] || c.case);
@@ -565,8 +576,7 @@
 
         const atEnd = clamped >= steps.length - 1 && steps.length > 0 && !timer;
         if (atEnd) {
-          const titles = { success: "✓ TARGET FOUND — BEACON ON", false_positive: "⚠ FALSE POSITIVE", timeout: "⏱ STEP LIMIT REACHED" };
-          $("singleEndTitle").textContent = titles[c.outcome] || "RUN COMPLETE";
+          $("singleEndTitle").textContent = END_TITLES[c.outcome] || "RUN COMPLETE";
           $("singleEndTitle").className = `end-title ${c.outcome}`;
           $("singleEndOverlay").classList.add("visible");
           $("singleCenterPlay").classList.add("hidden");
@@ -577,11 +587,6 @@
       }
 
       function renderDual() {
-        const titles = {
-          success: "✓ TARGET FOUND — BEACON ON",
-          false_positive: "⚠ FALSE POSITIVE",
-          timeout: "⏱ STEP LIMIT REACHED",
-        };
         [{ run: liveRuns[0], s: "A" }, { run: liveRuns[1], s: "B" }].forEach(({ run, s }) => {
           const c = run.results[caseIdx];
           const steps = c.trace || [];
@@ -591,7 +596,7 @@
           const distStr = `${Number(c.distance_m).toFixed(2)}m`;
 
           if (finished) {
-            $(`dualMeta${s}`).textContent = `${c.outcome.toUpperCase()} · ${c.steps} steps · ${distStr}`;
+            $(`dualMeta${s}`).textContent = `${OUTCOME_LABELS[c.outcome] || c.outcome} · ${c.steps} steps · ${distStr}`;
             $(`dualMeta${s}`).className = `fp-status ${c.outcome}`;
           } else {
             $(`dualMeta${s}`).textContent = `STEP ${item.step || 1} · EVENT ${clamped + 1}/${steps.length}`;
@@ -603,7 +608,7 @@
 
           const overlay = $(`dualEnd${s}`);
           if (finished) {
-            $(`dualEndTitle${s}`).textContent = titles[c.outcome] || "RUN COMPLETE";
+            $(`dualEndTitle${s}`).textContent = END_TITLES[c.outcome] || "RUN COMPLETE";
             $(`dualEndTitle${s}`).className = `end-title ${c.outcome}`;
             $(`dualEndMeta${s}`).textContent = `${c.steps} steps · ${distStr} · ${Number(c.elapsed_s).toFixed(1)}s`;
             overlay.classList.add("visible");
@@ -631,7 +636,7 @@
         `;
         $("benchBody").innerHTML = a.results.map((ra, i) => {
           const rb = b.results[i] || {};
-          return `<tr><td><strong>${NICE_NAMES[ra.case] || ra.case}</strong></td><td><span class="fp-status ${ra.outcome}">${ra.outcome}</span></td><td>${ra.steps} steps · ${ra.distance_m}m</td><td><span class="fp-status ${rb.outcome}">${rb.outcome}</span></td><td>${rb.steps} steps · ${rb.distance_m}m</td></tr>`;
+          return `<tr><td><strong>${NICE_NAMES[ra.case] || ra.case}</strong></td><td><span class="fp-status ${ra.outcome}">${OUTCOME_LABELS[ra.outcome] || ra.outcome}</span></td><td>${ra.steps} steps · ${Number(ra.distance_m).toFixed(2)}m</td><td><span class="fp-status ${rb.outcome}">${OUTCOME_LABELS[rb.outcome] || rb.outcome}</span></td><td>${rb.steps} steps · ${Number(rb.distance_m).toFixed(2)}m</td></tr>`;
         }).join("");
       }
 
