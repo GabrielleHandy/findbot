@@ -129,9 +129,17 @@
         border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; pointer-events: none;
       }
       .trace-list {
-        max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.55rem;
-        padding-right: 0.25rem;
+        max-height: 410px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;
+        padding-right: 0.35rem;
       }
+      .trace-list::-webkit-scrollbar { width: 6px; }
+      .trace-list::-webkit-scrollbar-track { background: transparent; }
+      .trace-list::-webkit-scrollbar-thumb { background: rgba(126, 238, 255, 0.3); border-radius: 999px; }
+      .meta-strip {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.85rem;
+        font-family: "Share Tech Mono", monospace; font-size: 0.82rem; color: var(--muted);
+      }
+      .meta-query { color: var(--cyan); font-weight: 600; }
       .trace-item {
         padding: 0.65rem 0.8rem; border-radius: 10px; background: rgba(10, 14, 26, 0.75);
         border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.85rem; line-height: 1.45;
@@ -185,14 +193,14 @@
       <!-- TAB 1: INTERACTIVE RUN REPLAYER -->
       <section class="panel" id="replayPanel">
         <div class="controls">
-          <label>Experiment: <select id="runSelect"></select></label>
-          <label>Target Case: <select id="caseSelect"></select></label>
-          <button class="pill-btn" id="playBtn">▶ Play Run</button>
+          <select id="caseSelect" aria-label="Target Case"></select>
+          <button class="pill-btn active" id="playBtn">▶ Play Run</button>
           <button class="pill-btn" id="prevBtn">← Prev</button>
           <button class="pill-btn" id="nextBtn">Next →</button>
+          <select id="runSelect" class="hidden" aria-label="Experiment"></select>
         </div>
 
-        <div class="kpi-row" id="caseSummary"></div>
+        <div class="meta-strip" id="caseSummary"></div>
 
         <div class="grid-2">
           <div>
@@ -363,10 +371,10 @@
         currentStepIdx = 0;
 
         $("caseSummary").innerHTML = `
-          <div class="kpi"><div class="kpi-label">QUERY</div><div class="kpi-val" style="font-size:0.95rem">${c.query}</div></div>
-          <div class="kpi"><div class="kpi-label">OUTCOME</div><div class="kpi-val"><span class="badge ${c.outcome}">${c.outcome}</span></div></div>
-          <div class="kpi"><div class="kpi-label">STEPS / FINAL DIST</div><div class="kpi-val">${c.steps} steps · ${c.distance_m}m</div></div>
-          <div class="kpi"><div class="kpi-label">ELAPSED TIME</div><div class="kpi-val">${c.elapsed_s}s</div></div>
+          <span class="meta-query">"${c.query}"</span>
+          <span>·</span>
+          <span class="badge ${c.outcome}">${c.outcome}</span>
+          <span>${c.steps} steps · ${c.distance_m}m · ${c.elapsed_s}s</span>
         `;
 
         $("traceList").innerHTML = (c.trace || []).map((t, idx) => `
@@ -393,7 +401,9 @@
         $("caseSelect").innerHTML = run.results.map((r, i) =>
           `<option value="${i}">${r.case} (${r.outcome}, ${r.steps} steps)</option>`
         ).join("");
-        currentCaseIdx = 0;
+        const firstWin = run.results.findIndex((r) => r.outcome === "success");
+        currentCaseIdx = firstWin >= 0 ? firstWin : 0;
+        $("caseSelect").value = String(currentCaseIdx);
         renderCase();
       }
 
