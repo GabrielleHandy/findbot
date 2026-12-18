@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FindBot — Interactive AI Run Replayer &amp; Eval Dashboard</title>
+    <title>FindBot — Local VLM Robotics Replay &amp; Evals</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -12,16 +12,17 @@
     />
     <style>
       :root {
-        --bg: #080b14;
-        --panel: rgba(20, 26, 42, 0.76);
-        --border: rgba(126, 238, 255, 0.25);
+        --bg: #080412;
+        --glass: linear-gradient(180deg, rgba(30, 36, 52, 0.56) 0%, rgba(16, 20, 32, 0.74) 100%);
+        --border: rgba(150, 220, 255, 0.24);
+        --rose: #f3b8d0;
         --cyan: #38f2ff;
         --pink: #ff3ea5;
         --green: #2ef2a2;
         --amber: #ffbe3b;
         --red: #ff5c7a;
-        --text: #eef3ff;
-        --muted: #98a6c4;
+        --text: #f4f6fc;
+        --muted: #9aa7c2;
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
@@ -29,340 +30,405 @@
         font-family: "Space Grotesk", system-ui, sans-serif;
         color: var(--text);
         background:
-          radial-gradient(circle at 15% 15%, rgba(56, 242, 255, 0.12), transparent 45%),
-          radial-gradient(circle at 85% 20%, rgba(255, 62, 165, 0.12), transparent 45%),
+          radial-gradient(circle at 15% 10%, rgba(255, 62, 165, 0.16), transparent 42%),
+          radial-gradient(circle at 85% 15%, rgba(56, 242, 255, 0.14), transparent 44%),
+          radial-gradient(circle at 50% 90%, rgba(130, 42, 190, 0.14), transparent 50%),
           var(--bg);
-        padding: 1.5rem;
+        padding: 1.15rem 1.4rem 2rem;
       }
-      .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
-      header {
-        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
-        padding: 1rem 1.25rem; border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
-        backdrop-filter: blur(18px);
+      .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+
+      /* Top Header */
+      .topbar {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem;
+        padding: 0.75rem 1.1rem; border-radius: 14px;
+        background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       }
-      h1 {
-        font-family: "Orbitron", sans-serif; font-size: 1.35rem; letter-spacing: 0.1em;
-        background: linear-gradient(90deg, #fff, var(--cyan), var(--pink));
+      .brand { display: flex; align-items: baseline; gap: 0.55rem; }
+      .brand h1 {
+        font-family: "Orbitron", sans-serif; font-size: 1.15rem; letter-spacing: 0.14em;
+        background: linear-gradient(90deg, #fff, var(--rose), var(--cyan));
         -webkit-background-clip: text; background-clip: text; color: transparent;
       }
-      .sub { color: var(--muted); font-size: 0.88rem; margin-top: 0.2rem; }
-      .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-      .pill-btn {
-        padding: 0.42rem 0.9rem; border-radius: 999px; border: 1px solid var(--border);
-        background: rgba(56, 242, 255, 0.1); color: var(--cyan); font-size: 0.82rem; font-weight: 600;
-        text-decoration: none; cursor: pointer; transition: 0.15s ease;
+      .brand span { font-family: "Share Tech Mono", monospace; font-size: 0.76rem; color: var(--muted); }
+      .top-links { display: flex; gap: 0.45rem; }
+      .link-pill {
+        padding: 0.34rem 0.78rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+        color: #8eeeff; text-decoration: none;
+        background: rgba(56, 242, 255, 0.1); border: 1px solid rgba(56, 242, 255, 0.35);
+        transition: 0.15s ease;
       }
-      .pill-btn:hover, .pill-btn.active {
-        background: rgba(255, 62, 165, 0.25); border-color: var(--pink); color: #fff;
-        box-shadow: 0 0 16px rgba(255, 62, 165, 0.4);
-      }
-      .tabs { display: flex; gap: 0.6rem; }
-      .panel {
-        padding: 1.15rem 1.25rem; border-radius: 14px; background: var(--panel);
-        border: 1px solid var(--border); backdrop-filter: blur(18px);
-      }
-      .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
-      select {
-        padding: 0.48rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
-        background: #0d1324; color: var(--text); font-family: inherit; font-size: 0.86rem;
-      }
-      .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; }
-      @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+      .link-pill:hover { background: rgba(255, 62, 165, 0.22); border-color: var(--pink); color: #fff; }
 
-      /* Simulated Camera Viewport + BBox Overlay */
+      /* Centered Segmented Model Switcher (Layout 2 Hero Control!) */
+      .mode-bar {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem;
+        padding: 0.4rem; border-radius: 999px; margin: 0 auto;
+        background: rgba(18, 22, 34, 0.78); backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .seg-btn {
+        padding: 0.48rem 1.05rem; border-radius: 999px; border: 1px solid transparent;
+        background: transparent; color: var(--muted); font-family: inherit; font-size: 0.84rem;
+        font-weight: 600; cursor: pointer; transition: 0.18s ease; display: inline-flex; align-items: center; gap: 0.4rem;
+      }
+      .seg-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+      .seg-btn.active-7b {
+        color: #fff; border-color: var(--cyan); background: rgba(56, 242, 255, 0.18);
+        box-shadow: 0 0 18px rgba(56, 242, 255, 0.35);
+      }
+      .seg-btn.active-35b {
+        color: #fff; border-color: var(--pink); background: rgba(255, 62, 165, 0.22);
+        box-shadow: 0 0 18px rgba(255, 62, 165, 0.42);
+      }
+      .seg-btn.active-dual {
+        color: #fff; border-color: var(--rose);
+        background: linear-gradient(135deg, rgba(56, 242, 255, 0.2), rgba(255, 62, 165, 0.26));
+        box-shadow: 0 0 18px rgba(255, 62, 165, 0.35);
+      }
+      .seg-sub { font-family: "Share Tech Mono", monospace; font-size: 0.72rem; opacity: 0.8; }
+
+      /* Target Case Pill Bar */
+      .case-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
+      .case-pill {
+        display: inline-flex; align-items: center; gap: 0.42rem;
+        padding: 0.36rem 0.82rem; border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(24, 30, 44, 0.62);
+        color: var(--muted); font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: 0.15s ease;
+      }
+      .case-pill:hover { color: #fff; border-color: rgba(243, 184, 208, 0.45); }
+      .case-pill.active {
+        color: #fff; border-color: var(--cyan); background: rgba(56, 242, 255, 0.15);
+        box-shadow: 0 0 14px rgba(56, 242, 255, 0.25);
+      }
+      .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+      .dot.success { background: var(--green); box-shadow: 0 0 8px var(--green); }
+      .dot.timeout { background: var(--amber); }
+      .dot.false_positive { background: var(--red); }
+
+      /* Cinema Focus Grid (65% Video / 35% Reasoning) */
+      .cinema-grid { display: grid; grid-template-columns: 1.75fr 1fr; gap: 1rem; align-items: stretch; }
+      .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+      @media (max-width: 860px) { .cinema-grid, .dual-grid { grid-template-columns: 1fr; } }
+
+      .glass-card {
+        border-radius: 14px; overflow: hidden;
+        background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        display: flex; flex-direction: column;
+      }
+      .glass-card.cyan-accent { border-color: rgba(56, 242, 255, 0.45); }
+      .glass-card.pink-accent { border-color: rgba(255, 62, 165, 0.48); }
+
+      /* Viewport */
       .viewport {
-        position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden;
-        background:
-          linear-gradient(to right, rgba(56, 242, 255, 0.06) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(56, 242, 255, 0.06) 1px, transparent 1px),
-          radial-gradient(circle at 50% 60%, #1b243c 0%, #090d18 80%);
-        background-size: 32px 32px, 32px 32px, 100% 100%;
-        border: 1px solid rgba(56, 242, 255, 0.35);
+        position: relative; aspect-ratio: 4 / 3; background: #0a0e1b; overflow: hidden;
       }
       .viewport img {
         position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-        opacity: 0; transition: opacity 0.35s ease;
+        opacity: 0; transition: opacity 0.3s ease;
       }
       .viewport img.loaded { opacity: 1; }
+      .model-chip {
+        position: absolute; top: 12px; left: 12px; z-index: 3;
+        padding: 0.28rem 0.72rem; border-radius: 999px;
+        font-family: "Orbitron", sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+        backdrop-filter: blur(10px);
+      }
+      .model-chip.m7b { background: rgba(8, 28, 42, 0.78); color: var(--cyan); border: 1px solid var(--cyan); }
+      .model-chip.m35b { background: rgba(42, 10, 34, 0.8); color: #ff9dd2; border: 1px solid var(--pink); }
+      .step-chip {
+        position: absolute; top: 12px; right: 12px; z-index: 3;
+        padding: 0.26rem 0.65rem; border-radius: 999px;
+        font-family: "Share Tech Mono", monospace; font-size: 0.76rem; color: #fff;
+        background: rgba(10, 14, 24, 0.75); border: 1px solid rgba(255, 255, 255, 0.18);
+      }
+      .bbox {
+        position: absolute; z-index: 2; border: 2px solid var(--green); border-radius: 6px;
+        background: rgba(46, 242, 162, 0.14); box-shadow: 0 0 18px rgba(46, 242, 162, 0.45);
+        transition: all 0.3s ease; display: none;
+      }
+      .bbox-tag {
+        position: absolute; top: -22px; left: 0; padding: 1px 6px; border-radius: 4px;
+        background: var(--green); color: #051510; font-family: "Share Tech Mono", monospace;
+        font-size: 0.72rem; white-space: nowrap;
+      }
+      .play-fab {
+        position: absolute; top: 50%; left: 50%; z-index: 3; transform: translate(-50%, -50%);
+        width: 66px; height: 66px; border-radius: 50%;
+        border: 2px solid var(--cyan); background: rgba(10, 14, 26, 0.72);
+        backdrop-filter: blur(10px); color: #fff; font-size: 1.5rem; padding-left: 5px;
+        display: grid; place-items: center; cursor: pointer;
+        box-shadow: 0 0 26px rgba(56, 242, 255, 0.5), 0 0 38px rgba(255, 62, 165, 0.3);
+        transition: transform 0.16s ease, opacity 0.25s ease;
+      }
+      .play-fab:hover { transform: translate(-50%, -50%) scale(1.08); border-color: var(--pink); }
+      .play-fab.hidden { opacity: 0; pointer-events: none; }
+
       .end-overlay {
         position: absolute; inset: 0; z-index: 4;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem;
-        background: rgba(8, 11, 20, 0.74); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-        opacity: 0; pointer-events: none; transition: opacity 0.45s ease;
-        text-align: center; padding: 1.25rem;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.65rem;
+        background: rgba(8, 6, 18, 0.76); backdrop-filter: blur(8px);
+        opacity: 0; pointer-events: none; transition: opacity 0.4s ease; text-align: center; padding: 1rem;
       }
       .end-overlay.visible { opacity: 1; pointer-events: auto; }
-      .video-play-btn {
-        position: absolute; top: 50%; left: 50%; z-index: 3;
-        transform: translate(-50%, -50%);
-        width: 68px; height: 68px; border-radius: 50%;
-        border: 2px solid var(--cyan);
-        background: rgba(10, 14, 26, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-        color: #fff; font-size: 1.55rem; padding-left: 5px;
-        display: grid; place-items: center; cursor: pointer;
-        box-shadow: 0 0 26px rgba(56, 242, 255, 0.5), 0 0 40px rgba(255, 62, 165, 0.3);
-        transition: transform 0.18s ease, opacity 0.25s ease, box-shadow 0.18s ease;
-      }
-      .video-play-btn:hover {
-        transform: translate(-50%, -50%) scale(1.08);
-        border-color: var(--pink);
-        box-shadow: 0 0 32px rgba(255, 62, 165, 0.65);
-      }
-      .video-play-btn.hidden { opacity: 0; pointer-events: none; display: grid; }
-      .end-title { font-family: "Orbitron", sans-serif; font-size: 1.05rem; letter-spacing: 0.1em; }
+      .end-title { font-family: "Orbitron", sans-serif; font-size: 1rem; letter-spacing: 0.1em; }
       .end-title.success { color: var(--green); text-shadow: 0 0 14px rgba(46, 242, 162, 0.6); }
       .end-title.false_positive { color: var(--red); }
       .end-title.timeout { color: var(--amber); }
       .end-meta { font-family: "Share Tech Mono", monospace; font-size: 0.82rem; color: var(--muted); }
-      .end-actions { display: flex; gap: 0.55rem; margin-top: 0.25rem; }
-      .takeaway-box {
-        margin-top: 0.85rem; padding: 0.85rem 1rem; border-radius: 10px;
-        background: rgba(12, 18, 34, 0.78); border: 1px solid rgba(56, 242, 255, 0.28);
-        font-size: 0.86rem; line-height: 1.5; color: #dbe6ff;
+
+      /* Video Player Scrubber Bar */
+      .player-bar {
+        display: flex; align-items: center; gap: 0.65rem; padding: 0.65rem 0.9rem;
+        background: rgba(12, 16, 28, 0.82); border-top: 1px solid rgba(255, 255, 255, 0.1);
       }
-      .takeaway-box strong { color: var(--cyan); font-family: "Share Tech Mono", monospace; letter-spacing: 0.06em; }
-      .hud-top {
-        position: absolute; top: 10px; left: 12px; right: 12px; z-index: 2; display: flex; justify-content: space-between;
-        font-family: "Share Tech Mono", monospace; font-size: 0.78rem; color: var(--cyan);
-        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
-      }
-      .hud-bottom {
-        position: absolute; bottom: 10px; left: 12px; right: 12px; z-index: 2; display: flex; justify-content: space-between;
-        font-family: "Share Tech Mono", monospace; font-size: 0.78rem; color: #fff;
-        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
-      }
-      .bbox {
-        position: absolute; border: 2px solid var(--green); border-radius: 6px;
-        background: rgba(46, 242, 162, 0.14); box-shadow: 0 0 18px rgba(46, 242, 162, 0.45);
-        transition: all 0.35s ease; display: none;
-      }
-      .bbox-tag {
-        position: absolute; top: -22px; left: 0; padding: 1px 6px; border-radius: 4px;
-        background: var(--green); color: #061310; font-family: "Share Tech Mono", monospace; font-size: 0.72rem;
-        white-space: nowrap;
-      }
-      .reticle {
-        position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%);
-        border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; pointer-events: none;
-      }
-      .trace-list {
-        max-height: 410px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem;
-        padding-right: 0.35rem;
-      }
-      .trace-list::-webkit-scrollbar { width: 6px; }
-      .trace-list::-webkit-scrollbar-track { background: transparent; }
-      .trace-list::-webkit-scrollbar-thumb { background: rgba(126, 238, 255, 0.3); border-radius: 999px; }
-      .meta-strip {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.85rem;
-        font-family: "Share Tech Mono", monospace; font-size: 0.82rem; color: var(--muted);
-      }
-      .meta-query { color: var(--cyan); font-weight: 600; }
-      .trace-item {
-        padding: 0.65rem 0.8rem; border-radius: 10px; background: rgba(10, 14, 26, 0.75);
-        border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.85rem; line-height: 1.45;
+      .ctrl-btn {
+        padding: 0.34rem 0.78rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.06); color: #fff; font-size: 0.78rem; font-weight: 600;
         cursor: pointer; transition: 0.15s ease;
       }
-      .trace-item.active {
-        border-color: var(--cyan); background: rgba(56, 242, 255, 0.12);
-        box-shadow: 0 0 16px rgba(56, 242, 255, 0.2);
+      .ctrl-btn.primary { border-color: var(--pink); background: rgba(255, 62, 165, 0.22); box-shadow: 0 0 12px rgba(255, 62, 165, 0.35); }
+      .ctrl-btn:hover { filter: brightness(1.15); }
+      .timeline { flex: 1; display: flex; align-items: center; gap: 4px; overflow-x: auto; }
+      .t-dot {
+        flex: 1; min-width: 8px; height: 6px; border-radius: 999px; border: none;
+        background: rgba(255, 255, 255, 0.16); cursor: pointer; transition: 0.15s ease;
       }
-      .badge {
-        display: inline-block; padding: 0.12rem 0.5rem; border-radius: 999px; font-family: "Share Tech Mono", monospace;
-        font-size: 0.72rem; margin-right: 0.4rem;
-      }
-      .badge.success { background: rgba(46, 242, 162, 0.18); color: var(--green); border: 1px solid rgba(46, 242, 162, 0.4); }
-      .badge.timeout { background: rgba(255, 190, 59, 0.16); color: var(--amber); border: 1px solid rgba(255, 190, 59, 0.4); }
-      .badge.false_positive { background: rgba(255, 92, 122, 0.18); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.4); }
-      .badge.action { background: rgba(255, 62, 165, 0.2); color: #ffb3db; border: 1px solid rgba(255, 62, 165, 0.45); }
+      .t-dot.done { background: rgba(56, 242, 255, 0.55); }
+      .t-dot.active { background: var(--pink); box-shadow: 0 0 10px var(--pink); }
 
-      /* KPI & Compare Table */
-      .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
-      .kpi {
-        padding: 0.85rem 1rem; border-radius: 10px; background: rgba(10, 14, 26, 0.72);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+      /* Right Agent Brain Panel */
+      .brain-panel { padding: 1rem; gap: 0.75rem; }
+      .brain-head {
+        display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+        padding-bottom: 0.6rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       }
-      .kpi-label { font-family: "Share Tech Mono", monospace; font-size: 0.74rem; color: var(--muted); }
-      .kpi-val { font-family: "Orbitron", sans-serif; font-size: 1.3rem; margin-top: 0.3rem; color: var(--cyan); }
-      table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-      th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
-      th { font-family: "Share Tech Mono", monospace; color: var(--muted); font-size: 0.78rem; }
-      .hidden { display: none; }
+      .brain-title { font-family: "Orbitron", sans-serif; font-size: 0.82rem; letter-spacing: 0.12em; color: var(--rose); }
+      .badge {
+        display: inline-block; padding: 0.14rem 0.55rem; border-radius: 999px;
+        font-family: "Share Tech Mono", monospace; font-size: 0.72rem;
+      }
+      .badge.success { background: rgba(46, 242, 162, 0.18); color: var(--green); border: 1px solid rgba(46, 242, 162, 0.45); }
+      .badge.timeout { background: rgba(255, 190, 59, 0.16); color: var(--amber); border: 1px solid rgba(255, 190, 59, 0.45); }
+      .badge.false_positive { background: rgba(255, 92, 122, 0.18); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.45); }
+      .badge.action { background: rgba(255, 62, 165, 0.22); color: #ffb3db; border: 1px solid rgba(255, 62, 165, 0.45); }
+      .query-line { font-family: "Share Tech Mono", monospace; font-size: 0.84rem; color: var(--cyan); }
+      .active-thought {
+        padding: 0.8rem 0.9rem; border-radius: 10px;
+        background: rgba(42, 52, 68, 0.55); border: 1px solid rgba(56, 242, 255, 0.3);
+        font-size: 0.86rem; line-height: 1.48;
+      }
+      .step-list {
+        flex: 1; max-height: 265px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.4rem;
+        padding-right: 0.25rem;
+      }
+      .step-list::-webkit-scrollbar { width: 5px; }
+      .step-list::-webkit-scrollbar-thumb { background: rgba(243, 184, 208, 0.3); border-radius: 999px; }
+      .step-row {
+        padding: 0.5rem 0.65rem; border-radius: 8px; font-size: 0.8rem; line-height: 1.4;
+        background: rgba(12, 16, 28, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--muted); cursor: pointer; transition: 0.14s ease;
+      }
+      .step-row.active { color: #fff; border-color: var(--cyan); background: rgba(56, 242, 255, 0.12); }
+
+      /* Dual Arena Header Strip */
+      .dual-head {
+        display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .dual-head.m7b { background: linear-gradient(90deg, rgba(56, 242, 255, 0.16), transparent); }
+      .dual-head.m35b { background: linear-gradient(90deg, rgba(255, 62, 165, 0.18), transparent); }
+      .dual-thought {
+        padding: 0.7rem 0.9rem; font-size: 0.82rem; line-height: 1.45; color: #dbe6ff;
+        min-height: 76px; background: rgba(12, 16, 28, 0.7); border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      /* Benchmark Comparison Panel */
+      .bench-panel { padding: 1.15rem; gap: 0.9rem; }
+      .bench-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+      select {
+        padding: 0.45rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
+        background: #0d1324; color: var(--text); font-family: inherit; font-size: 0.84rem;
+      }
+      .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
+      .kpi { padding: 0.8rem 1rem; border-radius: 10px; background: rgba(12, 16, 28, 0.72); border: 1px solid rgba(255, 255, 255, 0.12); }
+      .kpi-label { font-family: "Share Tech Mono", monospace; font-size: 0.72rem; color: var(--muted); }
+      .kpi-val { font-family: "Orbitron", sans-serif; font-size: 1.15rem; margin-top: 0.25rem; color: var(--cyan); }
+      .takeaway-box {
+        padding: 0.85rem 1rem; border-radius: 10px; background: rgba(12, 16, 28, 0.75);
+        border: 1px solid rgba(56, 242, 255, 0.28); font-size: 0.85rem; line-height: 1.5;
+      }
+      .takeaway-box strong { color: var(--rose); font-family: "Share Tech Mono", monospace; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+      th, td { padding: 0.55rem 0.7rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+      th { font-family: "Share Tech Mono", monospace; color: var(--muted); font-size: 0.75rem; }
+      .hidden { display: none !important; }
     </style>
   </head>
   <body>
-    <div class="container">
-      <header>
-        <div>
-          <h1>FINDBOT // LIVE AI RUN REPLAYER</h1>
-          <p class="sub">Real recorded MuJoCo 3D + Local VLM ReAct evaluation traces (Qwen2.5-VL 7B vs. Qwen3.6-35B)</p>
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand">
+          <h1>FINDBOT</h1>
+          <span>// LOCAL VLM ROBOTICS REPLAY</span>
         </div>
-        <div class="nav-links">
-          <a class="pill-btn" href="https://github.com/GabrielleHandy/findbot" target="_blank" rel="noreferrer">GitHub Repo ↗</a>
-          <a class="pill-btn" href="https://gabriellehandy.github.io/portfolio/" target="_blank" rel="noreferrer">GAB.OS Portfolio ↗</a>
+        <div class="top-links">
+          <a class="link-pill" href="https://github.com/GabrielleHandy/findbot" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a class="link-pill" href="https://gabriellehandy.github.io/portfolio/" target="_blank" rel="noreferrer">GAB.OS Portfolio ↗</a>
         </div>
       </header>
 
-      <div class="tabs">
-        <button class="pill-btn active" id="tabReplayBtn">▶ Single Model</button>
-        <button class="pill-btn" id="tabSideBtn">⚡ Side-by-Side (7B vs 35B)</button>
-        <button class="pill-btn" id="tabCompareBtn">📊 Eval Comparison (4 Runs)</button>
-      </div>
+      <!-- Centered Bold Model Switcher -->
+      <nav class="mode-bar" aria-label="View Mode">
+        <button class="seg-btn active-7b" id="mode7bBtn">⚡ Qwen 2.5-VL · 7B <span class="seg-sub">Fast</span></button>
+        <button class="seg-btn" id="mode35bBtn">🧠 Qwen 3.6 · 35B <span class="seg-sub">Detailed</span></button>
+        <button class="seg-btn" id="modeDualBtn">⚡ Compare 7B vs 35B</button>
+        <button class="seg-btn" id="modeBenchBtn">📊 4-Exp Benchmarks</button>
+      </nav>
 
-      <!-- TAB 1: INTERACTIVE RUN REPLAYER -->
-      <section class="panel" id="replayPanel">
-        <div class="controls">
-          <select id="runSelect" aria-label="Model"></select>
-          <select id="caseSelect" aria-label="Target Case"></select>
-          <button class="pill-btn active" id="playBtn">▶ Play Run</button>
-          <button class="pill-btn" id="prevBtn">← Prev</button>
-          <button class="pill-btn" id="nextBtn">Next →</button>
-        </div>
+      <!-- Target Case Pills (shared across Single + Side-by-Side) -->
+      <div class="case-bar" id="caseBar"></div>
 
-        <div class="meta-strip" id="caseSummary"></div>
-
-        <div class="grid-2">
-          <div>
-            <div class="viewport">
-              <img id="viewportImg" alt="MuJoCo Rover POV" />
-              <div class="hud-top">
-                <span id="hudModel">MODEL: --</span>
-                <span id="hudStep">STEP 0 / 0</span>
-              </div>
-              <div class="reticle"></div>
-              <div class="bbox" id="bboxEl">
-                <span class="bbox-tag" id="bboxTag">TARGET</span>
-              </div>
-              <button class="video-play-btn" id="centerPlayBtn" aria-label="Play AI Run">▶</button>
-              <div class="end-overlay" id="endOverlay">
-                <div class="end-title" id="endTitle">RUN COMPLETE</div>
-                <div class="end-meta" id="endMeta"></div>
-                <div class="end-actions">
-                  <button class="pill-btn" id="replayOverlayBtn">↻ Replay</button>
-                  <button class="pill-btn" id="nextCaseOverlayBtn">Next Case →</button>
-                </div>
-              </div>
-              <div class="hud-bottom">
-                <span id="hudAction">ACTION: --</span>
-                <span id="hudConf">CONF: --</span>
+      <!-- CINEMA FOCUS SINGLE-MODEL VIEW -->
+      <section class="cinema-grid" id="singleView">
+        <div class="glass-card cyan-accent" id="singleCard">
+          <div class="viewport">
+            <img id="singleImg" alt="MuJoCo Rover POV" />
+            <span class="model-chip m7b" id="singleModelChip">QWEN 2.5-VL · 7B</span>
+            <span class="step-chip" id="singleStepChip">STEP 1 / 1</span>
+            <div class="bbox" id="singleBbox"><span class="bbox-tag" id="singleBboxTag">TARGET</span></div>
+            <button class="play-fab" id="singleCenterPlay" aria-label="Play">▶</button>
+            <div class="end-overlay" id="singleEndOverlay">
+              <div class="end-title" id="singleEndTitle">RUN COMPLETE</div>
+              <div class="end-meta" id="singleEndMeta"></div>
+              <div style="display:flex;gap:0.5rem">
+                <button class="ctrl-btn primary" id="singleReplayBtn">↻ Replay</button>
+                <button class="ctrl-btn" id="singleNextCaseBtn">Next Case →</button>
               </div>
             </div>
           </div>
-          <div>
-            <div class="trace-list" id="traceList"></div>
+          <div class="player-bar">
+            <button class="ctrl-btn primary" id="singlePlayBtn">▶ Play</button>
+            <button class="ctrl-btn" id="singlePrevBtn">←</button>
+            <div class="timeline" id="singleTimeline"></div>
+            <button class="ctrl-btn" id="singleNextBtn">→</button>
+          </div>
+        </div>
+
+        <aside class="glass-card brain-panel">
+          <div class="brain-head">
+            <span class="brain-title">AGENT REASONING</span>
+            <span class="badge" id="singleOutcomeBadge">--</span>
+          </div>
+          <div class="query-line" id="singleQuery"></div>
+          <div class="active-thought" id="singleActiveThought"></div>
+          <div class="step-list" id="singleStepList"></div>
+        </aside>
+      </section>
+
+      <!-- SIDE-BY-SIDE 7B vs 35B ARENA -->
+      <section class="hidden" id="dualView">
+        <div style="display:flex;justify-content:center;gap:0.5rem;margin-bottom:0.85rem">
+          <button class="ctrl-btn primary" id="dualPlayBtn">▶ Play Both</button>
+          <button class="ctrl-btn" id="dualPrevBtn">← Prev Step</button>
+          <button class="ctrl-btn" id="dualNextBtn">Next Step →</button>
+        </div>
+        <div class="dual-grid">
+          <div class="glass-card cyan-accent">
+            <div class="dual-head m7b">
+              <strong style="font-family:Orbitron,sans-serif;font-size:0.82rem;color:var(--cyan)">⚡ QWEN 2.5-VL · 7B</strong>
+              <span id="dualMetaA"></span>
+            </div>
+            <div class="viewport">
+              <img id="dualImgA" alt="7B POV" />
+              <span class="step-chip" id="dualStepA">1 / 1</span>
+              <div class="bbox" id="dualBboxA"><span class="bbox-tag" id="dualTagA">7B</span></div>
+            </div>
+            <div class="dual-thought" id="dualThoughtA"></div>
+          </div>
+
+          <div class="glass-card pink-accent">
+            <div class="dual-head m35b">
+              <strong style="font-family:Orbitron,sans-serif;font-size:0.82rem;color:#ff9dd2">🧠 QWEN 3.6 · 35B</strong>
+              <span id="dualMetaB"></span>
+            </div>
+            <div class="viewport">
+              <img id="dualImgB" alt="35B POV" />
+              <span class="step-chip" id="dualStepB">1 / 1</span>
+              <div class="bbox" id="dualBboxB"><span class="bbox-tag" id="dualTagB">35B</span></div>
+            </div>
+            <div class="dual-thought" id="dualThoughtB"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: SIDE-BY-SIDE (7B vs 35B) -->
-      <section class="panel hidden" id="sidePanel">
-        <div class="controls">
-          <select id="sideCaseSelect" aria-label="Target Case"></select>
-          <button class="pill-btn active" id="sidePlayBtn">▶ Play Both</button>
-          <button class="pill-btn" id="sidePrevBtn">← Prev</button>
-          <button class="pill-btn" id="sideNextBtn">Next →</button>
-        </div>
-        <div class="grid-2">
-          <div>
-            <div class="meta-strip" id="sideMetaA"></div>
-            <div class="viewport">
-              <img id="sideImgA" alt="7B Rover POV" />
-              <div class="hud-top">
-                <span>qwen2.5vl-7b (Fast · 3.4s/step)</span>
-                <span id="sideStepA">0 / 0</span>
-              </div>
-              <div class="reticle"></div>
-              <div class="bbox" id="sideBboxA"><span class="bbox-tag" id="sideTagA">7B</span></div>
-              <div class="hud-bottom">
-                <span id="sideActA">ACTION: --</span>
-                <span id="sideConfA">CONF: --</span>
-              </div>
-            </div>
-            <div class="takeaway-box" id="sideTextA" style="margin-top:0.6rem;min-height:68px"></div>
-          </div>
-          <div>
-            <div class="meta-strip" id="sideMetaB"></div>
-            <div class="viewport">
-              <img id="sideImgB" alt="35B Rover POV" />
-              <div class="hud-top">
-                <span>qwen3.6-35b (Accurate · 21s/step)</span>
-                <span id="sideStepB">0 / 0</span>
-              </div>
-              <div class="reticle"></div>
-              <div class="bbox" id="sideBboxB"><span class="bbox-tag" id="sideTagB">35B</span></div>
-              <div class="hud-bottom">
-                <span id="sideActB">ACTION: --</span>
-                <span id="sideConfB">CONF: --</span>
-              </div>
-            </div>
-            <div class="takeaway-box" id="sideTextB" style="margin-top:0.6rem;min-height:68px"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: RUN A VS RUN B EVAL COMPARISON -->
-      <section class="panel hidden" id="comparePanel">
-        <div class="controls">
+      <!-- 4-EXPERIMENT BENCHMARK COMPARISON -->
+      <section class="glass-card bench-panel hidden" id="benchView">
+        <div class="bench-controls">
           <label>Run A: <select id="runASelect"></select></label>
           <label>Run B: <select id="runBSelect"></select></label>
         </div>
-        <div class="kpi-row" id="compareKpis"></div>
-        <div class="takeaway-box" id="compareTakeaways" style="margin-bottom: 1rem"></div>
-        <div style="overflow-x: auto">
+        <div class="kpi-row" id="benchKpis"></div>
+        <div class="takeaway-box" id="benchTakeaways"></div>
+        <div style="overflow-x:auto">
           <table>
             <thead>
-              <tr>
-                <th>Case</th>
-                <th>Run A Outcome</th>
-                <th>Run A Steps / Dist</th>
-                <th>Run B Outcome</th>
-                <th>Run B Steps / Dist</th>
-              </tr>
+              <tr><th>Case</th><th>Run A</th><th>Steps / Dist</th><th>Run B</th><th>Steps / Dist</th></tr>
             </thead>
-            <tbody id="compareBody"></tbody>
+            <tbody id="benchBody"></tbody>
           </table>
         </div>
       </section>
     </div>
 
     <script>
-      const LIVE_RUN_FILES = [
-        { file: "runs/live_7b.json?v=8", label: "qwen2.5vl-7b (Live Captured · Fast)" },
-        { file: "runs/live_35b.json?v=8", label: "qwen3.6-35b (Live Captured · Detailed)" },
+      const LIVE_FILES = [
+        { file: "runs/live_7b.json?v=9", chip: "QWEN 2.5-VL · 7B", cls: "m7b", card: "cyan-accent" },
+        { file: "runs/live_35b.json?v=9", chip: "QWEN 3.6 · 35B", cls: "m35b", card: "pink-accent" },
       ];
-
-      const RUN_FILES = [
+      const BENCH_FILES = [
         {
-          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=8",
+          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=9",
           label: "Exp 3 — qwen3.6-35b (66.7% Strict / 100% Visual)",
           takeaway:
             "Running the bigger 35B model on the exact same robot code doubled strict success to 66.7% and found every single item visually with zero timeouts. The tradeoff is speed — 35B takes ~21s per step on my 8 GB GPU vs. ~3.5s for 7B, so next I'd use a hybrid setup: fast 7B to explore, bigger model only when it's unsure.",
         },
         {
-          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=8",
+          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=9",
           label: "Exp 4 — qwen2.5vl-7b Detailed Sim (50.0% Success)",
           takeaway:
             "To test my guess that the shapes weren't distinguishable enough, I added real details to the MuJoCo objects — a mug handle, notebook pages and cover/spine, and backpack straps. Without changing any AI code, 7B jumped from 33.3% to 50.0% and nailed the yellow notebook in just 3 steps (5.2s)!",
         },
         {
-          file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json?v=8",
+          file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json?v=9",
           label: "Exp 2 — qwen2.5vl-7b 360° Scan + Stall Guard (33.3%)",
           takeaway:
             "I added a preliminary 360° look-around so it could catch objects behind it, plus stall detection for the coffee table and loop breakers. That fixed the loops and got the robot within 26cm of the yellow notebook, which showed me the remaining misses were really because the 7B model couldn't tell the plain 3D shapes apart.",
         },
         {
-          file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json?v=8",
+          file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json?v=9",
           label: "Exp 1 — qwen2.5vl-7b Baseline (33.3%)",
           takeaway:
             "I noticed most of the timeouts weren't actually recognition failures — the robot was getting stuck in loops. The red cup looped on camera tilting, the blue headphones were blocked by the coffee table so the distance guardrail kept preventing it from asking me, the yellow notebook hit 85% confidence without centering or tilting down, and the green backpack was behind the robot with no way to look around the room in under 12 steps.",
         },
       ];
+      const NICE_NAMES = {
+        small_red_mug: "Red Mug",
+        large_red_bottle: "Water Bottle",
+        blue_ball: "Blue Ball",
+        blue_headphones: "Headphones",
+        yellow_notebook: "Notebook",
+        green_backpack: "Backpack",
+      };
 
-      let runs = [];
       let liveRuns = [];
-      let currentRunIdx = 0;
-      let currentCaseIdx = 0;
-      let currentStepIdx = 0;
-      let playTimer = null;
+      let benchRuns = [];
+      let mode = "7b"; // "7b" | "35b" | "dual" | "bench"
+      let caseIdx = 1; // Default to a winning case
+      let stepIdx = 0;
+      let timer = null;
 
       const $ = (id) => document.getElementById(id);
 
@@ -372,49 +438,17 @@
         try { return JSON.parse(raw); } catch { return null; }
       }
 
-      function stopPlay() {
-        if (playTimer) { clearInterval(playTimer); playTimer = null; }
-        $("playBtn").textContent = "▶ Play Run";
+      function stopTimer() {
+        if (timer) { clearInterval(timer); timer = null; }
+        $("singlePlayBtn").textContent = "▶ Play";
+        $("dualPlayBtn").textContent = "▶ Play Both";
       }
 
-      function renderStep() {
-        const run = liveRuns[currentRunIdx];
-        const c = run.results[currentCaseIdx];
-        const steps = c.trace || [];
-        const item = steps[currentStepIdx] || {};
-
-        $("hudModel").textContent = `MODEL: ${run.model}`;
-        $("hudStep").textContent = `EVENT ${currentStepIdx + 1} / ${steps.length}`;
-        $("hudAction").textContent = `ACTION: ${item.action || "observing"}`;
-        $("hudConf").textContent = `CONF: ${item.confidence ? Math.round(Number(item.confidence) * 100) + "%" : "--"}`;
-
-        const imgEl = $("viewportImg");
-        if (item.frame) {
-          imgEl.src = item.frame;
-          imgEl.classList.add("loaded");
-        } else {
-          imgEl.classList.remove("loaded");
-        }
-
-        const overlay = $("endOverlay");
-        if (currentStepIdx >= steps.length - 1 && steps.length > 0 && !playTimer) {
-          const labels = {
-            success: "✓ TARGET CONFIRMED — BEACON ACTIVE",
-            false_positive: "⚠ FALSE POSITIVE (TOO FAR / WRONG TARGET)",
-            timeout: "⏱ STEP BUDGET REACHED (12 STEPS)",
-          };
-          $("endTitle").textContent = labels[c.outcome] || "RUN COMPLETE";
-          $("endTitle").className = `end-title ${c.outcome}`;
-          $("endMeta").textContent = `${c.case} · ${c.steps} steps · ${c.distance_m}m · ${c.elapsed_s}s`;
-          overlay.classList.add("visible");
-          $("centerPlayBtn").classList.add("hidden");
-        } else {
-          overlay.classList.remove("visible");
-          $("centerPlayBtn").classList.toggle("hidden", Boolean(playTimer));
-        }
+      function paintViewport(imgEl, bboxEl, tagEl, item, label) {
+        if (item.frame) { imgEl.src = item.frame; imgEl.classList.add("loaded"); }
+        else { imgEl.classList.remove("loaded"); }
 
         const bbox = parseBbox(item.bbox);
-        const bboxEl = $("bboxEl");
         if (bbox && bbox.length === 4) {
           const [x1, y1, x2, y2] = bbox;
           bboxEl.style.display = "block";
@@ -422,245 +456,208 @@
           bboxEl.style.top = `${Math.max(0, y1 / 10)}%`;
           bboxEl.style.width = `${Math.max(4, (x2 - x1) / 10)}%`;
           bboxEl.style.height = `${Math.max(4, (y2 - y1) / 10)}%`;
-          $("bboxTag").textContent = `${c.case} (${item.confidence ? Math.round(Number(item.confidence) * 100) + "%" : "spotted"})`;
+          tagEl.textContent = `${label}${item.confidence ? " · " + Math.round(Number(item.confidence) * 100) + "%" : ""}`;
         } else {
           bboxEl.style.display = "none";
         }
-
-        document.querySelectorAll(".trace-item").forEach((el, idx) => {
-          el.classList.toggle("active", idx === currentStepIdx);
-          if (idx === currentStepIdx) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        });
       }
 
-      function renderCase() {
-        stopPlay();
-        const run = liveRuns[currentRunIdx];
-        const c = run.results[currentCaseIdx];
-        currentStepIdx = 0;
-
-        $("caseSummary").innerHTML = `
-          <span class="meta-query">"${c.query}"</span>
-          <span>·</span>
-          <span class="badge ${c.outcome}">${c.outcome}</span>
-          <span>${c.steps} steps · ${c.distance_m}m · ${c.elapsed_s}s</span>
-        `;
-
-        $("traceList").innerHTML = (c.trace || []).map((t, idx) => `
-          <div class="trace-item" data-idx="${idx}">
-            ${t.action ? `<span class="badge action">${t.action}</span>` : ""}
-            ${t.confidence ? `<span class="badge success">${Math.round(Number(t.confidence) * 100)}%</span>` : ""}
-            <span>${t.text || ""}</span>
-          </div>
+      function renderCasePills() {
+        const refRun = mode === "35b" ? liveRuns[1] : liveRuns[0];
+        $("caseBar").innerHTML = refRun.results.map((r, i) => `
+          <button class="case-pill ${i === caseIdx ? "active" : ""}" data-i="${i}">
+            <span class="dot ${r.outcome}"></span>
+            ${NICE_NAMES[r.case] || r.case}
+          </button>
         `).join("");
-
-        document.querySelectorAll(".trace-item").forEach((el) => {
-          el.addEventListener("click", () => {
-            stopPlay();
-            currentStepIdx = Number(el.dataset.idx);
-            renderStep();
+        document.querySelectorAll(".case-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            stopTimer();
+            caseIdx = Number(btn.dataset.i);
+            stepIdx = 0;
+            renderAll();
           });
         });
-
-        renderStep();
       }
 
-      function populateCases() {
-        const run = liveRuns[currentRunIdx];
-        $("caseSelect").innerHTML = run.results.map((r, i) =>
-          `<option value="${i}">${r.case} (${r.outcome}, ${r.steps} steps)</option>`
-        ).join("");
-        const firstWin = run.results.findIndex((r) => r.outcome === "success");
-        currentCaseIdx = firstWin >= 0 ? firstWin : 0;
-        $("caseSelect").value = String(currentCaseIdx);
-        renderCase();
-      }
-
-      function renderComparison() {
-        const idxA = Number($("runASelect").value);
-        const idxB = Number($("runBSelect").value);
-        const a = runs[idxA];
-        const b = runs[idxB];
-        $("compareTakeaways").innerHTML = `
-          <div style="margin-bottom:0.5rem"><strong>RUN A (${a.tag || a.model}):</strong> ${RUN_FILES[idxA].takeaway}</div>
-          <div><strong>RUN B (${b.tag || b.model}):</strong> ${RUN_FILES[idxB].takeaway}</div>
-        `;
-        const delta = (bv, av, suffix = "", lowerBetter = false) => {
-          const d = bv - av;
-          const sign = d > 0 ? "+" : "";
-          const good = lowerBetter ? d <= 0 : d >= 0;
-          return `<span style="color:${good ? "var(--green)" : "var(--red)"};font-size:0.85rem">(${sign}${d.toFixed(1)}${suffix})</span>`;
-        };
-        $("compareKpis").innerHTML = `
-          <div class="kpi"><div class="kpi-label">SUCCESS RATE (A → B)</div><div class="kpi-val">${a.summary.success_rate.toFixed(1)}% → ${b.summary.success_rate.toFixed(1)}% ${delta(b.summary.success_rate, a.summary.success_rate, "%")}</div></div>
-          <div class="kpi"><div class="kpi-label">AVG STEPS (A → B)</div><div class="kpi-val">${a.summary.avg_steps.toFixed(2)} → ${b.summary.avg_steps.toFixed(2)} ${delta(b.summary.avg_steps, a.summary.avg_steps, "", true)}</div></div>
-          <div class="kpi"><div class="kpi-label">AVG LATENCY / STEP</div><div class="kpi-val">${a.summary.avg_step_latency_s.toFixed(2)}s → ${b.summary.avg_step_latency_s.toFixed(2)}s</div></div>
-        `;
-        $("compareBody").innerHTML = a.results.map((ra, i) => {
-          const rb = b.results[i] || {};
-          return `
-            <tr>
-              <td><strong>${ra.case}</strong></td>
-              <td><span class="badge ${ra.outcome}">${ra.outcome}</span></td>
-              <td>${ra.steps} steps · ${ra.distance_m}m</td>
-              <td><span class="badge ${rb.outcome}">${rb.outcome}</span></td>
-              <td>${rb.steps} steps · ${rb.distance_m}m</td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      let sideCaseIdx = 0;
-      let sideStepIdx = 0;
-      let sideTimer = null;
-
-      function stopSidePlay() {
-        if (sideTimer) { clearInterval(sideTimer); sideTimer = null; }
-        $("sidePlayBtn").textContent = "▶ Play Both";
-      }
-
-      function renderSideHalf(run, caseIdx, stepIdx, suffix) {
-        const c = run.results[caseIdx];
+      function renderSingle() {
+        const runIdx = mode === "35b" ? 1 : 0;
+        const meta = LIVE_FILES[runIdx];
+        const c = liveRuns[runIdx].results[caseIdx];
         const steps = c.trace || [];
         const clamped = Math.min(stepIdx, Math.max(0, steps.length - 1));
         const item = steps[clamped] || {};
 
-        $(`sideMeta${suffix}`).innerHTML = `
-          <span class="badge ${c.outcome}">${c.outcome}</span>
-          <span>${c.steps} steps · ${c.distance_m}m · ${c.elapsed_s}s</span>
+        $("singleCard").className = `glass-card ${meta.card}`;
+        $("singleModelChip").textContent = meta.chip;
+        $("singleModelChip").className = `model-chip ${meta.cls}`;
+        $("singleStepChip").textContent = `EVENT ${clamped + 1} / ${steps.length}`;
+        $("singleOutcomeBadge").textContent = `${c.outcome} · ${c.distance_m}m`;
+        $("singleOutcomeBadge").className = `badge ${c.outcome}`;
+        $("singleQuery").textContent = `"${c.query}"`;
+
+        paintViewport($("singleImg"), $("singleBbox"), $("singleBboxTag"), item, NICE_NAMES[c.case] || c.case);
+
+        $("singleActiveThought").innerHTML = `
+          ${item.action ? `<span class="badge action">${item.action}</span>` : ""}
+          ${item.confidence ? `<span class="badge success">${Math.round(Number(item.confidence) * 100)}%</span>` : ""}
+          <p style="margin-top:0.35rem">${item.text || ""}</p>
         `;
-        $(`sideStep${suffix}`).textContent = `${clamped + 1} / ${steps.length}`;
-        $(`sideAct${suffix}`).textContent = `ACTION: ${item.action || "observing"}`;
-        $(`sideConf${suffix}`).textContent = `CONF: ${item.confidence ? Math.round(Number(item.confidence) * 100) + "%" : "--"}`;
-        $(`sideText${suffix}`).textContent = item.text || "";
 
-        const imgEl = $(`sideImg${suffix}`);
-        if (item.frame) {
-          imgEl.src = item.frame;
-          imgEl.classList.add("loaded");
-        } else {
-          imgEl.classList.remove("loaded");
-        }
+        $("singleTimeline").innerHTML = steps.map((_, idx) =>
+          `<button class="t-dot ${idx < clamped ? "done" : ""} ${idx === clamped ? "active" : ""}" data-s="${idx}" aria-label="Step ${idx + 1}"></button>`
+        ).join("");
+        document.querySelectorAll(".t-dot").forEach((d) => {
+          d.addEventListener("click", () => { stopTimer(); stepIdx = Number(d.dataset.s); renderSingle(); });
+        });
 
-        const bbox = parseBbox(item.bbox);
-        const bboxEl = $(`sideBbox${suffix}`);
-        if (bbox && bbox.length === 4) {
-          const [x1, y1, x2, y2] = bbox;
-          bboxEl.style.display = "block";
-          bboxEl.style.left = `${Math.max(0, x1 / 10)}%`;
-          bboxEl.style.top = `${Math.max(0, y1 / 10)}%`;
-          bboxEl.style.width = `${Math.max(4, (x2 - x1) / 10)}%`;
-          bboxEl.style.height = `${Math.max(4, (y2 - y1) / 10)}%`;
-          $(`sideTag${suffix}`).textContent = `${c.case} (${item.confidence ? Math.round(Number(item.confidence) * 100) + "%" : "spotted"})`;
+        $("singleStepList").innerHTML = steps.map((t, idx) => `
+          <div class="step-row ${idx === clamped ? "active" : ""}" data-s="${idx}">
+            ${t.action ? `<span class="badge action">${t.action}</span> ` : ""}${t.text || ""}
+          </div>
+        `).join("");
+        document.querySelectorAll(".step-row").forEach((row) => {
+          row.addEventListener("click", () => { stopTimer(); stepIdx = Number(row.dataset.s); renderSingle(); });
+          if (Number(row.dataset.s) === clamped) row.scrollIntoView({ block: "nearest" });
+        });
+
+        const atEnd = clamped >= steps.length - 1 && steps.length > 0 && !timer;
+        if (atEnd) {
+          const labels = {
+            success: "✓ TARGET CONFIRMED — BEACON ACTIVE",
+            false_positive: "⚠ ASKED TOO FAR / FALSE POSITIVE",
+            timeout: "⏱ STEP LIMIT REACHED",
+          };
+          $("singleEndTitle").textContent = labels[c.outcome] || "RUN COMPLETE";
+          $("singleEndTitle").className = `end-title ${c.outcome}`;
+          $("singleEndMeta").textContent = `${meta.chip} · ${c.steps} steps · ${c.distance_m}m · ${c.elapsed_s}s`;
+          $("singleEndOverlay").classList.add("visible");
+          $("singleCenterPlay").classList.add("hidden");
         } else {
-          bboxEl.style.display = "none";
+          $("singleEndOverlay").classList.remove("visible");
+          $("singleCenterPlay").classList.toggle("hidden", Boolean(timer));
         }
       }
 
-      function renderSideBySide() {
-        // Left = live 7B (index 0), Right = live 35B (index 1)
-        renderSideHalf(liveRuns[0], sideCaseIdx, sideStepIdx, "A");
-        renderSideHalf(liveRuns[1], sideCaseIdx, sideStepIdx, "B");
+      function renderDual() {
+        const pair = [
+          { run: liveRuns[0], suffix: "A" },
+          { run: liveRuns[1], suffix: "B" },
+        ];
+        pair.forEach(({ run, suffix }) => {
+          const c = run.results[caseIdx];
+          const steps = c.trace || [];
+          const clamped = Math.min(stepIdx, Math.max(0, steps.length - 1));
+          const item = steps[clamped] || {};
+          $(`dualMeta${suffix}`).innerHTML = `<span class="badge ${c.outcome}">${c.outcome}</span> <span style="font-family:Share Tech Mono,monospace;font-size:0.76rem;color:var(--muted)">${c.steps} steps · ${c.distance_m}m</span>`;
+          $(`dualStep${suffix}`).textContent = `${clamped + 1} / ${steps.length}`;
+          paintViewport($(`dualImg${suffix}`), $(`dualBbox${suffix}`), $(`dualTag${suffix}`), item, NICE_NAMES[c.case] || c.case);
+          $(`dualThought${suffix}`).innerHTML = `${item.action ? `<span class="badge action">${item.action}</span> ` : ""}${item.text || ""}`;
+        });
       }
 
-      function setActiveTab(tab) {
-        stopPlay();
-        stopSidePlay();
-        $("tabReplayBtn").classList.toggle("active", tab === "replay");
-        $("tabSideBtn").classList.toggle("active", tab === "side");
-        $("tabCompareBtn").classList.toggle("active", tab === "compare");
-        $("replayPanel").classList.toggle("hidden", tab !== "replay");
-        $("sidePanel").classList.toggle("hidden", tab !== "side");
-        $("comparePanel").classList.toggle("hidden", tab !== "compare");
-        if (tab === "side") renderSideBySide();
-        if (tab === "compare") renderComparison();
+      function renderBench() {
+        const ia = Number($("runASelect").value);
+        const ib = Number($("runBSelect").value);
+        const a = benchRuns[ia];
+        const b = benchRuns[ib];
+        const delta = (bv, av, suffix = "", lowerBetter = false) => {
+          const d = bv - av;
+          const good = lowerBetter ? d <= 0 : d >= 0;
+          return `<span style="color:${good ? "var(--green)" : "var(--red)"};font-size:0.82rem">(${d > 0 ? "+" : ""}${d.toFixed(1)}${suffix})</span>`;
+        };
+        $("benchKpis").innerHTML = `
+          <div class="kpi"><div class="kpi-label">SUCCESS RATE</div><div class="kpi-val">${a.summary.success_rate.toFixed(1)}% → ${b.summary.success_rate.toFixed(1)}% ${delta(b.summary.success_rate, a.summary.success_rate, "%")}</div></div>
+          <div class="kpi"><div class="kpi-label">AVG STEPS</div><div class="kpi-val">${a.summary.avg_steps.toFixed(2)} → ${b.summary.avg_steps.toFixed(2)} ${delta(b.summary.avg_steps, a.summary.avg_steps, "", true)}</div></div>
+          <div class="kpi"><div class="kpi-label">AVG LATENCY / STEP</div><div class="kpi-val">${a.summary.avg_step_latency_s.toFixed(2)}s → ${b.summary.avg_step_latency_s.toFixed(2)}s</div></div>
+        `;
+        $("benchTakeaways").innerHTML = `
+          <div style="margin-bottom:0.5rem"><strong>RUN A (${a.tag || a.model}):</strong> ${BENCH_FILES[ia].takeaway}</div>
+          <div><strong>RUN B (${b.tag || b.model}):</strong> ${BENCH_FILES[ib].takeaway}</div>
+        `;
+        $("benchBody").innerHTML = a.results.map((ra, i) => {
+          const rb = b.results[i] || {};
+          return `<tr><td><strong>${NICE_NAMES[ra.case] || ra.case}</strong></td><td><span class="badge ${ra.outcome}">${ra.outcome}</span></td><td>${ra.steps} steps · ${ra.distance_m}m</td><td><span class="badge ${rb.outcome}">${rb.outcome}</span></td><td>${rb.steps} steps · ${rb.distance_m}m</td></tr>`;
+        }).join("");
+      }
+
+      function renderAll() {
+        $("mode7bBtn").className = `seg-btn ${mode === "7b" ? "active-7b" : ""}`;
+        $("mode35bBtn").className = `seg-btn ${mode === "35b" ? "active-35b" : ""}`;
+        $("modeDualBtn").className = `seg-btn ${mode === "dual" ? "active-dual" : ""}`;
+        $("modeBenchBtn").className = `seg-btn ${mode === "bench" ? "active-dual" : ""}`;
+
+        $("caseBar").classList.toggle("hidden", mode === "bench");
+        $("singleView").classList.toggle("hidden", mode !== "7b" && mode !== "35b");
+        $("dualView").classList.toggle("hidden", mode !== "dual");
+        $("benchView").classList.toggle("hidden", mode !== "bench");
+
+        if (mode !== "bench") renderCasePills();
+        if (mode === "7b" || mode === "35b") renderSingle();
+        if (mode === "dual") renderDual();
+        if (mode === "bench") renderBench();
+      }
+
+      function togglePlay() {
+        if (timer) { stopTimer(); renderAll(); return; }
+        const max =
+          mode === "dual"
+            ? Math.max((liveRuns[0].results[caseIdx].trace || []).length, (liveRuns[1].results[caseIdx].trace || []).length) - 1
+            : (liveRuns[mode === "35b" ? 1 : 0].results[caseIdx].trace || []).length - 1;
+        if (stepIdx >= max) stepIdx = 0;
+        $("singlePlayBtn").textContent = "⏸ Pause";
+        $("dualPlayBtn").textContent = "⏸ Pause Both";
+        $("singleCenterPlay").classList.add("hidden");
+        $("singleEndOverlay").classList.remove("visible");
+        timer = setInterval(() => {
+          if (stepIdx >= max) { stopTimer(); renderAll(); return; }
+          stepIdx++;
+          if (mode === "dual") renderDual();
+          else renderSingle();
+        }, 1050);
       }
 
       async function init() {
-        [runs, liveRuns] = await Promise.all([
-          Promise.all(RUN_FILES.map((r) => fetch(r.file).then((res) => res.json()))),
-          Promise.all(LIVE_RUN_FILES.map((r) => fetch(r.file).then((res) => res.json()))),
+        [liveRuns, benchRuns] = await Promise.all([
+          Promise.all(LIVE_FILES.map((r) => fetch(r.file).then((res) => res.json()))),
+          Promise.all(BENCH_FILES.map((r) => fetch(r.file).then((res) => res.json()))),
         ]);
-        const allOpts = RUN_FILES.map((r, i) => `<option value="${i}">${r.label}</option>`).join("");
-        const videoOpts = LIVE_RUN_FILES.map((r, i) => `<option value="${i}">${r.label}</option>`).join("");
-        $("runSelect").innerHTML = videoOpts;
-        currentRunIdx = 0; // Default to live 7B
-        $("runSelect").value = "0";
-        $("runASelect").innerHTML = allOpts;
-        $("runBSelect").innerHTML = allOpts;
-        $("runASelect").value = "3"; // Baseline
-        $("runBSelect").value = "0"; // 35B Best
 
-        $("sideCaseSelect").innerHTML = liveRuns[0].results.map((r, i) => `<option value="${i}">${r.case} — "${r.query}"</option>`).join("");
-        $("sideCaseSelect").addEventListener("change", (e) => {
-          stopSidePlay();
-          sideCaseIdx = Number(e.target.value);
-          sideStepIdx = 0;
-          renderSideBySide();
-        });
-        $("sidePrevBtn").addEventListener("click", () => { stopSidePlay(); sideStepIdx = Math.max(0, sideStepIdx - 1); renderSideBySide(); });
-        $("sideNextBtn").addEventListener("click", () => {
-          stopSidePlay();
-          const max = Math.max((liveRuns[0].results[sideCaseIdx].trace || []).length, (liveRuns[1].results[sideCaseIdx].trace || []).length) - 1;
-          sideStepIdx = Math.min(max, sideStepIdx + 1);
-          renderSideBySide();
-        });
-        $("sidePlayBtn").addEventListener("click", () => {
-          if (sideTimer) { stopSidePlay(); return; }
-          const max = Math.max((liveRuns[0].results[sideCaseIdx].trace || []).length, (liveRuns[1].results[sideCaseIdx].trace || []).length) - 1;
-          if (sideStepIdx >= max) sideStepIdx = 0;
-          $("sidePlayBtn").textContent = "⏸ Pause Both";
-          sideTimer = setInterval(() => {
-            if (sideStepIdx >= max) { stopSidePlay(); return; }
-            sideStepIdx++;
-            renderSideBySide();
-          }, 1100);
-        });
+        const opts = BENCH_FILES.map((r, i) => `<option value="${i}">${r.label}</option>`).join("");
+        $("runASelect").innerHTML = opts;
+        $("runBSelect").innerHTML = opts;
+        $("runASelect").value = "3";
+        $("runBSelect").value = "0";
+        $("runASelect").addEventListener("change", renderBench);
+        $("runBSelect").addEventListener("change", renderBench);
 
-        $("runSelect").addEventListener("change", (e) => { currentRunIdx = Number(e.target.value); populateCases(); });
-        $("caseSelect").addEventListener("change", (e) => { currentCaseIdx = Number(e.target.value); renderCase(); });
-        $("runASelect").addEventListener("change", renderComparison);
-        $("runBSelect").addEventListener("change", renderComparison);
+        $("mode7bBtn").addEventListener("click", () => { stopTimer(); mode = "7b"; stepIdx = 0; renderAll(); });
+        $("mode35bBtn").addEventListener("click", () => { stopTimer(); mode = "35b"; stepIdx = 0; renderAll(); });
+        $("modeDualBtn").addEventListener("click", () => { stopTimer(); mode = "dual"; stepIdx = 0; renderAll(); });
+        $("modeBenchBtn").addEventListener("click", () => { stopTimer(); mode = "bench"; renderAll(); });
 
-        $("prevBtn").addEventListener("click", () => { stopPlay(); currentStepIdx = Math.max(0, currentStepIdx - 1); renderStep(); });
-        $("nextBtn").addEventListener("click", () => {
-          stopPlay();
-          const max = (liveRuns[currentRunIdx].results[currentCaseIdx].trace || []).length - 1;
-          currentStepIdx = Math.min(max, currentStepIdx + 1);
-          renderStep();
-        });
-        $("playBtn").addEventListener("click", () => {
-          if (playTimer) { stopPlay(); renderStep(); return; }
-          const max = (liveRuns[currentRunIdx].results[currentCaseIdx].trace || []).length - 1;
-          if (currentStepIdx >= max) currentStepIdx = 0;
-          $("endOverlay").classList.remove("visible");
-          $("centerPlayBtn").classList.add("hidden");
-          $("playBtn").textContent = "⏸ Pause";
-          playTimer = setInterval(() => {
-            if (currentStepIdx >= max) { stopPlay(); renderStep(); return; }
-            currentStepIdx++;
-            renderStep();
-          }, 1100);
-        });
-        $("centerPlayBtn").addEventListener("click", () => $("playBtn").click());
-        $("replayOverlayBtn").addEventListener("click", () => {
-          currentStepIdx = 0;
-          $("endOverlay").classList.remove("visible");
-          $("playBtn").click();
-        });
-        $("nextCaseOverlayBtn").addEventListener("click", () => {
-          const total = liveRuns[currentRunIdx].results.length;
-          currentCaseIdx = (currentCaseIdx + 1) % total;
-          $("caseSelect").value = String(currentCaseIdx);
-          renderCase();
-        });
+        $("singlePlayBtn").addEventListener("click", togglePlay);
+        $("singleCenterPlay").addEventListener("click", togglePlay);
+        $("dualPlayBtn").addEventListener("click", togglePlay);
+        $("singleReplayBtn").addEventListener("click", () => { stepIdx = 0; togglePlay(); });
+        $("singleNextCaseBtn").addEventListener("click", () => { stopTimer(); caseIdx = (caseIdx + 1) % liveRuns[0].results.length; stepIdx = 0; renderAll(); });
 
-        $("tabReplayBtn").addEventListener("click", () => setActiveTab("replay"));
-        $("tabSideBtn").addEventListener("click", () => setActiveTab("side"));
-        $("tabCompareBtn").addEventListener("click", () => setActiveTab("compare"));
+        const stepBack = () => { stopTimer(); stepIdx = Math.max(0, stepIdx - 1); renderAll(); };
+        const stepFwd = () => {
+          stopTimer();
+          const max =
+            mode === "dual"
+              ? Math.max((liveRuns[0].results[caseIdx].trace || []).length, (liveRuns[1].results[caseIdx].trace || []).length) - 1
+              : (liveRuns[mode === "35b" ? 1 : 0].results[caseIdx].trace || []).length - 1;
+          stepIdx = Math.min(max, stepIdx + 1);
+          renderAll();
+        };
+        $("singlePrevBtn").addEventListener("click", stepBack);
+        $("singleNextBtn").addEventListener("click", stepFwd);
+        $("dualPrevBtn").addEventListener("click", stepBack);
+        $("dualNextBtn").addEventListener("click", stepFwd);
 
-        populateCases();
-        renderComparison();
+        renderAll();
       }
 
       init();
