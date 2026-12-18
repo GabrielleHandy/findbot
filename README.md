@@ -47,6 +47,21 @@ Every change was measured across 6 cluttered-room search tasks (`small_red_mug`,
 
 ---
 
+## V2 Roadmap & Engineering Rationale
+
+Every planned V2 upgrade directly targets a bottleneck uncovered in the V1 MuJoCo eval traces and live replays:
+
+1. **FIFO Goal-Lock / Candidate Verification Queue (`_recover_oldest_sighting`)**
+   - *Why:* Watching the live replays revealed that when a guardrail turns the rover and pushes the first candidate out of view, a stateless VLM gets distracted by new objects and abandons the unverified sighting. Locking onto the oldest unverified sighting (`self.sightings[0]`) and steering back via shortest-angle wrap until verified or rejected prevents wasted steps.
+2. **Hybrid 7B / 35B Local VLM Router**
+   - *Why:* Exp 3 vs. Exp 4 quantified a sharp accuracy-vs-latency tradeoff on 8 GB VRAM (`qwen2.5vl:7b` runs at `3.35s/step`, while `qwen3.6-35b` achieves `100%` visual find rate with 0 timeouts). Exploring with fast 7B and escalating to 35B only on ambiguous or low-confidence frames gives both speed and accuracy.
+3. **Sim-to-Real Hardware Transfer (`ElegooRover(RoverInterface)`)**
+   - *Why:* Because the search agent only talks to `RoverInterface`, swapping `SimulatedRover` for an **ELEGOO Smart Robot Car V4.0** (Arduino UNO R3 + ESP32-CAM flashed to home Wi-Fi STA mode + HC-SR04 ultrasonic + MPU-6050 gyro, ~\$50) tests the exact same local VLM & guardrail stack on real cluttered living-room floors with zero cloud dependencies.
+4. **Overhang-Aware Distance Guardrails & Visual-Find vs. Approach Metrics**
+   - *Why:* Live replays showed that `blue_headphones` (physically blocked at `1.38m` by the coffee table) and `yellow_notebook` (recognized at `2.12m` by 35B) were visually spotted correctly but triggered premature `ask_user` calls outside the `1.10m` Beacon threshold. Tracking Visual Find Rate separately from Strict Approach Success and tightening early-ask distance checks closes this gap.
+
+---
+
 ## Quickstart (Local)
 
 ```powershell
