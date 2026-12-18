@@ -19,6 +19,7 @@ Thumbs.db
 *.png
 !docs/*.png
 !docs/*.jpg
+!docs/frames/*.jpg
 
 # Personal study notes
 LEARNING_PLAN.md
