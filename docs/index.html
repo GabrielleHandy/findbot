@@ -390,6 +390,10 @@
               <img id="dualImgA" alt="7B POV" />
               <div class="viewfinder-grid"></div>
               <div class="bbox" id="dualBboxA"><span class="bbox-tag" id="dualTagA">7B</span></div>
+              <div class="end-overlay" id="dualEndA" style="padding-bottom:0">
+                <div class="end-title" id="dualEndTitleA">RUN COMPLETE</div>
+                <div class="ver-pill" id="dualEndMetaA"></div>
+              </div>
             </div>
             <div class="dual-thought" id="dualThoughtA"></div>
           </div>
@@ -402,6 +406,10 @@
               <img id="dualImgB" alt="35B POV" />
               <div class="viewfinder-grid"></div>
               <div class="bbox" id="dualBboxB"><span class="bbox-tag" id="dualTagB">35B</span></div>
+              <div class="end-overlay" id="dualEndB" style="padding-bottom:0">
+                <div class="end-title" id="dualEndTitleB">RUN COMPLETE</div>
+                <div class="ver-pill" id="dualEndMetaB"></div>
+              </div>
             </div>
             <div class="dual-thought" id="dualThoughtB"></div>
           </div>
@@ -569,15 +577,31 @@
       }
 
       function renderDual() {
+        const titles = {
+          success: "✓ TARGET FOUND — BEACON ON",
+          false_positive: "⚠ FALSE POSITIVE",
+          timeout: "⏱ STEP LIMIT REACHED",
+        };
         [{ run: liveRuns[0], s: "A" }, { run: liveRuns[1], s: "B" }].forEach(({ run, s }) => {
           const c = run.results[caseIdx];
           const steps = c.trace || [];
+          const finished = steps.length > 0 && stepIdx >= steps.length - 1 && (stepIdx > 0 || !timer);
           const clamped = Math.min(stepIdx, Math.max(0, steps.length - 1));
           const item = steps[clamped] || {};
           $(`dualMeta${s}`).textContent = `${c.outcome.toUpperCase()} · ${c.steps} steps · ${c.distance_m}m`;
           $(`dualMeta${s}`).className = `fp-status ${c.outcome}`;
           paintViewport($(`dualImg${s}`), $(`dualBbox${s}`), $(`dualTag${s}`), item, NICE_NAMES[c.case] || c.case);
           $(`dualThought${s}`).textContent = item.text || "";
+
+          const overlay = $(`dualEnd${s}`);
+          if (finished) {
+            $(`dualEndTitle${s}`).textContent = titles[c.outcome] || "RUN COMPLETE";
+            $(`dualEndTitle${s}`).className = `end-title ${c.outcome}`;
+            $(`dualEndMeta${s}`).textContent = `${c.steps} steps · ${c.distance_m}m · ${c.elapsed_s}s`;
+            overlay.classList.add("visible");
+          } else {
+            overlay.classList.remove("visible");
+          }
         });
       }
 
