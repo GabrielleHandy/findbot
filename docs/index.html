@@ -80,8 +80,30 @@
         border: 1px solid rgba(56, 242, 255, 0.35);
       }
       .viewport img {
-        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none;
+        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+        opacity: 0; transition: opacity 0.35s ease;
       }
+      .viewport img.loaded { opacity: 1; }
+      .end-overlay {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem;
+        background: rgba(8, 11, 20, 0.74); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        opacity: 0; pointer-events: none; transition: opacity 0.45s ease;
+        text-align: center; padding: 1.25rem;
+      }
+      .end-overlay.visible { opacity: 1; pointer-events: auto; }
+      .end-title { font-family: "Orbitron", sans-serif; font-size: 1.05rem; letter-spacing: 0.1em; }
+      .end-title.success { color: var(--green); text-shadow: 0 0 14px rgba(46, 242, 162, 0.6); }
+      .end-title.false_positive { color: var(--red); }
+      .end-title.timeout { color: var(--amber); }
+      .end-meta { font-family: "Share Tech Mono", monospace; font-size: 0.82rem; color: var(--muted); }
+      .end-actions { display: flex; gap: 0.55rem; margin-top: 0.25rem; }
+      .takeaway-box {
+        margin-top: 0.85rem; padding: 0.85rem 1rem; border-radius: 10px;
+        background: rgba(12, 18, 34, 0.78); border: 1px solid rgba(56, 242, 255, 0.28);
+        font-size: 0.86rem; line-height: 1.5; color: #dbe6ff;
+      }
+      .takeaway-box strong { color: var(--cyan); font-family: "Share Tech Mono", monospace; letter-spacing: 0.06em; }
       .hud-top {
         position: absolute; top: 10px; left: 12px; right: 12px; z-index: 2; display: flex; justify-content: space-between;
         font-family: "Share Tech Mono", monospace; font-size: 0.78rem; color: var(--cyan);
@@ -184,14 +206,20 @@
               <div class="bbox" id="bboxEl">
                 <span class="bbox-tag" id="bboxTag">TARGET</span>
               </div>
+              <div class="end-overlay" id="endOverlay">
+                <div class="end-title" id="endTitle">RUN COMPLETE</div>
+                <div class="end-meta" id="endMeta"></div>
+                <div class="end-actions">
+                  <button class="pill-btn" id="replayOverlayBtn">↻ Replay</button>
+                  <button class="pill-btn" id="nextCaseOverlayBtn">Next Case →</button>
+                </div>
+              </div>
               <div class="hud-bottom">
                 <span id="hudAction">ACTION: --</span>
                 <span id="hudConf">CONF: --</span>
               </div>
             </div>
-            <p class="sub" style="margin-top: 0.6rem">
-              Normalized <code>0..1000</code> VLM bounding-box viewport &amp; ReAct telemetry replayed directly from <code>evals/runs/*.json</code>.
-            </p>
+            <div class="takeaway-box" id="replayTakeaway"></div>
           </div>
           <div>
             <div class="trace-list" id="traceList"></div>
@@ -206,6 +234,7 @@
           <label>Run B: <select id="runBSelect"></select></label>
         </div>
         <div class="kpi-row" id="compareKpis"></div>
+        <div class="takeaway-box" id="compareTakeaways" style="margin-bottom: 1rem"></div>
         <div style="overflow-x: auto">
           <table>
             <thead>
@@ -225,10 +254,30 @@
 
     <script>
       const RUN_FILES = [
-        { file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json", label: "Exp 3 — qwen3.6-35b (66.7% Strict / 100% Visual Find)" },
-        { file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json", label: "Exp 4 — qwen2.5vl-7b Detailed Sim (50.0% Success)" },
-        { file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json", label: "Exp 2 — qwen2.5vl-7b 360° Scan + Stall Guard (33.3%)" },
-        { file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json", label: "Exp 1 — qwen2.5vl-7b Baseline (33.3%)" },
+        {
+          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=3",
+          label: "Exp 3 — qwen3.6-35b (66.7% Strict / 100% Visual Find)",
+          takeaway:
+            "2× strict success (66.7%) and 100% visual find rate (0 timeouts!) in half the steps (3.67 avg) vs. 7B. Proved v2 guardrails (stall detection + off-center nudge) work cleanly and exposed the classic accuracy-vs-latency tradeoff (21.1s vs. 3.6s/step on 8 GB VRAM) — motivating a future 7B-explore / 35B-verify hybrid router.",
+        },
+        {
+          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=3",
+          label: "Exp 4 — qwen2.5vl-7b Detailed Sim (50.0% Success)",
+          takeaway:
+            "Upgrading minimalist MuJoCo primitives with realistic details (mug handle, notebook spine/pages, backpack straps) boosted the fast 7B model from 33.3% → 50.0% strict success at 3.35s/step — flipping yellow_notebook from a 12-step timeout to a 3-step (5.2s) win with zero agent code changes!",
+        },
+        {
+          file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json?v=3",
+          label: "Exp 2 — qwen2.5vl-7b 360° Scan + Stall Guard (33.3%)",
+          takeaway:
+            "Added Conditional 360° Scan-Until-Spotted, Odometry Stall Detection, and repeat pan_tilt loop breakers. Cut avg steps (8.83 → 7.33) and latency (4.67s → 3.58s), escaped coffee-table stalls (driving within 26cm of yellow_notebook), and cleanly isolated 7B visual perception as the next bottleneck.",
+        },
+        {
+          file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json?v=3",
+          label: "Exp 1 — qwen2.5vl-7b Baseline (33.3%)",
+          takeaway:
+            "0% false positives! Trace analysis revealed all 4 timeouts were control/guardrail bugs rather than VLM recognition failures: coffee-table overhang blocking ultrasonic sensors (blue_headphones), pan_tilt action loops (small_red_mug), driving past off-center boxes (yellow_notebook), and missing objects behind the rover (green_backpack).",
+        },
       ];
 
       let runs = [];
@@ -264,9 +313,24 @@
         const imgEl = $("viewportImg");
         if (item.frame) {
           imgEl.src = item.frame;
-          imgEl.style.display = "block";
+          imgEl.classList.add("loaded");
         } else {
-          imgEl.style.display = "none";
+          imgEl.classList.remove("loaded");
+        }
+
+        const overlay = $("endOverlay");
+        if (currentStepIdx >= steps.length - 1 && steps.length > 0 && !playTimer) {
+          const labels = {
+            success: "✓ TARGET CONFIRMED — BEACON ACTIVE",
+            false_positive: "⚠ FALSE POSITIVE (TOO FAR / WRONG TARGET)",
+            timeout: "⏱ STEP BUDGET REACHED (12 STEPS)",
+          };
+          $("endTitle").textContent = labels[c.outcome] || "RUN COMPLETE";
+          $("endTitle").className = `end-title ${c.outcome}`;
+          $("endMeta").textContent = `${c.case} · ${c.steps} steps · ${c.distance_m}m · ${c.elapsed_s}s`;
+          overlay.classList.add("visible");
+        } else {
+          overlay.classList.remove("visible");
         }
 
         const bbox = parseBbox(item.bbox);
@@ -318,6 +382,7 @@
           });
         });
 
+        $("replayTakeaway").innerHTML = `<strong>EXPERIMENT TAKEAWAY:</strong> ${RUN_FILES[currentRunIdx].takeaway}`;
         renderStep();
       }
 
@@ -331,8 +396,14 @@
       }
 
       function renderComparison() {
-        const a = runs[Number($("runASelect").value)];
-        const b = runs[Number($("runBSelect").value)];
+        const idxA = Number($("runASelect").value);
+        const idxB = Number($("runBSelect").value);
+        const a = runs[idxA];
+        const b = runs[idxB];
+        $("compareTakeaways").innerHTML = `
+          <div style="margin-bottom:0.5rem"><strong>RUN A (${a.tag || a.model}):</strong> ${RUN_FILES[idxA].takeaway}</div>
+          <div><strong>RUN B (${b.tag || b.model}):</strong> ${RUN_FILES[idxB].takeaway}</div>
+        `;
         const delta = (bv, av, suffix = "", lowerBetter = false) => {
           const d = bv - av;
           const sign = d > 0 ? "+" : "";
@@ -380,15 +451,27 @@
           renderStep();
         });
         $("playBtn").addEventListener("click", () => {
-          if (playTimer) { stopPlay(); return; }
+          if (playTimer) { stopPlay(); renderStep(); return; }
           const max = (runs[currentRunIdx].results[currentCaseIdx].trace || []).length - 1;
           if (currentStepIdx >= max) currentStepIdx = 0;
+          $("endOverlay").classList.remove("visible");
           $("playBtn").textContent = "⏸ Pause";
           playTimer = setInterval(() => {
-            if (currentStepIdx >= max) { stopPlay(); return; }
+            if (currentStepIdx >= max) { stopPlay(); renderStep(); return; }
             currentStepIdx++;
             renderStep();
-          }, 1200);
+          }, 1100);
+        });
+        $("replayOverlayBtn").addEventListener("click", () => {
+          currentStepIdx = 0;
+          $("endOverlay").classList.remove("visible");
+          $("playBtn").click();
+        });
+        $("nextCaseOverlayBtn").addEventListener("click", () => {
+          const total = runs[currentRunIdx].results.length;
+          currentCaseIdx = (currentCaseIdx + 1) % total;
+          $("caseSelect").value = String(currentCaseIdx);
+          renderCase();
         });
 
         $("tabReplayBtn").addEventListener("click", () => {
