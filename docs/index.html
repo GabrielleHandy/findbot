@@ -146,61 +146,88 @@
       .model-chip.m7b { background: rgba(10, 24, 38, 0.72); color: var(--cyan); border: 1px solid rgba(56, 242, 255, 0.55); }
       .model-chip.m35b { background: rgba(36, 12, 34, 0.74); color: #ff9dd2; border: 1px solid rgba(255, 62, 165, 0.6); }
 
-      /* Corner-Bracketed Bounding Box */
+      /* Corner-Bracketed Camera HUD Bounding Box (Option 2 Exact!) */
       .bbox {
-        position: absolute; z-index: 2; border: 2px solid var(--green); border-radius: 6px;
-        background: rgba(46, 242, 162, 0.12); box-shadow: 0 0 18px rgba(46, 242, 162, 0.45);
-        transition: all 0.3s ease; display: none;
+        position: absolute; z-index: 2;
+        border: 1px solid rgba(46, 242, 162, 0.65);
+        background: rgba(46, 242, 162, 0.06);
+        transition: all 0.28s ease; display: none;
+      }
+      .bbox::before, .bbox::after {
+        content: ""; position: absolute; inset: -4px; pointer-events: none;
+      }
+      .bbox::before {
+        background:
+          linear-gradient(to right, var(--green) 2px, transparent 2px) 0 0,
+          linear-gradient(to bottom, var(--green) 2px, transparent 2px) 0 0,
+          linear-gradient(to left, var(--green) 2px, transparent 2px) 100% 0,
+          linear-gradient(to bottom, var(--green) 2px, transparent 2px) 100% 0;
+        background-repeat: no-repeat;
+        background-size: 12px 12px;
+        filter: drop-shadow(0 0 6px rgba(46, 242, 162, 0.75));
+      }
+      .bbox::after {
+        background:
+          linear-gradient(to right, var(--green) 2px, transparent 2px) 0 100%,
+          linear-gradient(to top, var(--green) 2px, transparent 2px) 0 100%,
+          linear-gradient(to left, var(--green) 2px, transparent 2px) 100% 100%,
+          linear-gradient(to top, var(--green) 2px, transparent 2px) 100% 100%;
+        background-repeat: no-repeat;
+        background-size: 12px 12px;
+        filter: drop-shadow(0 0 6px rgba(46, 242, 162, 0.75));
       }
       .bbox-tag {
-        position: absolute; top: -24px; left: 0; padding: 2px 8px; border-radius: 4px;
-        background: rgba(14, 48, 36, 0.9); border: 1px solid var(--green); color: #b7ffdf;
-        font-family: "Share Tech Mono", monospace; font-size: 0.72rem; white-space: nowrap;
+        position: absolute; top: -4px; left: calc(100% + 10px);
+        padding: 3px 9px; border-radius: 5px;
+        background: rgba(24, 68, 52, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(46, 242, 162, 0.55); color: #e2fff2;
+        font-family: "Space Grotesk", sans-serif; font-size: 0.76rem; font-weight: 500; white-space: nowrap;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+      .bbox.tag-left .bbox-tag {
+        left: auto; right: calc(100% + 10px);
       }
 
-      /* Centered Frosted Play Button */
-      .play-fab {
-        position: absolute; top: 46%; left: 50%; z-index: 3; transform: translate(-50%, -50%);
-        width: 64px; height: 64px; border-radius: 50%;
-        border: 1.5px solid var(--cyan); background: rgba(12, 16, 28, 0.7);
-        backdrop-filter: blur(12px); color: #fff; font-size: 1.45rem; padding-left: 5px;
-        display: grid; place-items: center; cursor: pointer;
-        box-shadow: 0 0 26px rgba(56, 242, 255, 0.45), 0 0 36px rgba(255, 62, 165, 0.25);
-        transition: transform 0.16s ease, opacity 0.25s ease;
-      }
-      .play-fab:hover { transform: translate(-50%, -50%) scale(1.08); border-color: var(--pink); }
-      .play-fab.hidden { opacity: 0; pointer-events: none; }
-
-      /* Floating Frosted-Glass Player Bar INSIDE Bottom of Video (Option 2 Signature!) */
+      /* Floating Frosted-Glass Player Bar INSIDE Bottom of Video (Option 2 Exact!) */
       .floating-player {
         position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 4;
-        display: flex; align-items: center; gap: 0.85rem;
-        padding: 0.55rem 0.9rem; border-radius: 12px;
-        background: rgba(14, 18, 30, 0.78);
+        display: flex; align-items: center; gap: 0.9rem;
+        padding: 0.5rem 0.95rem 0.65rem; border-radius: 10px;
+        background: rgba(18, 22, 32, 0.84);
         backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-        border: 1px solid rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.14);
       }
       .fp-btn {
-        background: transparent; border: none; color: #fff; font-size: 1rem;
+        background: transparent; border: none; color: #fff; font-size: 1.05rem;
         cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center;
       }
       .fp-btn:hover { color: var(--cyan); }
-      .fp-time { font-family: "Share Tech Mono", monospace; font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+      .fp-time { font-family: "Share Tech Mono", monospace; font-size: 0.8rem; color: #d6deee; white-space: nowrap; }
       .stepper {
         flex: 1; display: flex; align-items: center; justify-content: space-between;
-        position: relative; padding: 0 6px;
+        position: relative; padding: 0 8px 14px; margin-top: 6px;
       }
       .stepper::before {
-        content: ""; position: absolute; left: 10px; right: 10px; top: 50%; height: 2px;
-        background: rgba(255, 255, 255, 0.18); transform: translateY(-50%);
+        content: ""; position: absolute; left: 12px; right: 12px; top: 5px; height: 2px;
+        background: rgba(255, 255, 255, 0.22);
       }
       .s-dot {
-        position: relative; z-index: 1; width: 11px; height: 11px; border-radius: 50%;
-        border: 2px solid rgba(255, 255, 255, 0.35); background: #141a2b;
+        position: relative; z-index: 1; width: 10px; height: 10px; border-radius: 50%;
+        border: 2px solid #7f8da6; background: #262e40;
         cursor: pointer; transition: 0.15s ease; padding: 0;
       }
-      .s-dot.done { background: var(--cyan); border-color: var(--cyan); }
-      .s-dot.active { background: var(--green); border-color: #fff; box-shadow: 0 0 12px var(--green); transform: scale(1.25); }
+      .s-dot::after {
+        content: attr(data-label);
+        position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+        font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--muted);
+      }
+      .s-dot.done { background: #8da2bf; border-color: #b7c8e0; }
+      .s-dot.active {
+        background: var(--green); border-color: #fff;
+        box-shadow: 0 0 0 3px rgba(46, 242, 162, 0.28), 0 0 12px var(--green);
+        transform: scale(1.2);
+      }
+      .s-dot.active::after { color: #fff; font-weight: 700; }
       .fp-status {
         padding: 0.22rem 0.65rem; border-radius: 999px;
         font-family: "Share Tech Mono", monospace; font-size: 0.74rem; white-space: nowrap;
@@ -337,7 +364,6 @@
           <div class="viewfinder-grid"></div>
           <span class="model-chip m7b" id="singleModelChip">● QWEN 2.5-VL · 7B</span>
           <div class="bbox" id="singleBbox"><span class="bbox-tag" id="singleBboxTag">TARGET</span></div>
-          <button class="play-fab" id="singleCenterPlay" aria-label="Play">▶</button>
           <div class="end-overlay" id="singleEndOverlay">
             <div class="end-title" id="singleEndTitle">RUN COMPLETE</div>
             <div style="display:flex;gap:0.5rem">
@@ -511,6 +537,7 @@
           bboxEl.style.top = `${Math.max(0, y1 / 10)}%`;
           bboxEl.style.width = `${Math.max(4, (x2 - x1) / 10)}%`;
           bboxEl.style.height = `${Math.max(4, (y2 - y1) / 10)}%`;
+          bboxEl.classList.toggle("tag-left", x2 > 700);
           tagEl.textContent = `${label}${item.confidence ? " [" + Math.round(Number(item.confidence) * 100) + "%]" : ""}`;
         } else {
           bboxEl.style.display = "none";
@@ -551,11 +578,11 @@
         $("singleActionPill").textContent = `CURRENT ACTION: ${item.action || "observing"}${confStr}`;
         $("singleThought").textContent = item.text || "";
 
-        // Dot stepper (cap visual dots nicely if long)
-        const stride = steps.length > 14 ? 2 : 1;
+        // Numbered dot stepper (Option 2 exact!)
+        const stride = steps.length > 10 ? Math.ceil(steps.length / 8) : 1;
         $("singleStepper").innerHTML = steps
           .map((_, s) => (s % stride === 0 || s === steps.length - 1
-            ? `<button class="s-dot ${s < clamped ? "done" : ""} ${s === clamped ? "active" : ""}" data-s="${s}" title="Event ${s + 1}"></button>`
+            ? `<button class="s-dot ${s < clamped ? "done" : ""} ${s === clamped ? "active" : ""}" data-s="${s}" data-label="${s + 1}" title="Event ${s + 1}"></button>`
             : ""))
           .join("");
         document.querySelectorAll(".s-dot").forEach((d) => {
@@ -579,10 +606,8 @@
           $("singleEndTitle").textContent = END_TITLES[c.outcome] || "RUN COMPLETE";
           $("singleEndTitle").className = `end-title ${c.outcome}`;
           $("singleEndOverlay").classList.add("visible");
-          $("singleCenterPlay").classList.add("hidden");
         } else {
           $("singleEndOverlay").classList.remove("visible");
-          $("singleCenterPlay").classList.toggle("hidden", Boolean(timer));
         }
       }
 
@@ -663,7 +688,6 @@
         if (stepIdx >= max) stepIdx = 0;
         $("singlePlayBtn").textContent = "⏸";
         $("dualPlayBtn").textContent = "⏸ Pause Both";
-        $("singleCenterPlay").classList.add("hidden");
         $("singleEndOverlay").classList.remove("visible");
         timer = setInterval(() => {
           if (stepIdx >= max) { stopTimer(); renderAll(); return; }
@@ -689,7 +713,7 @@
         $("modeBenchBtn").addEventListener("click", () => { stopTimer(); mode = "bench"; stepIdx = 0; renderAll(); });
 
         $("singlePlayBtn").addEventListener("click", togglePlay);
-        $("singleCenterPlay").addEventListener("click", togglePlay);
+        $("singleImg").addEventListener("click", togglePlay);
         $("dualPlayBtn").addEventListener("click", togglePlay);
         $("singleReplayBtn").addEventListener("click", () => { stepIdx = 0; togglePlay(); });
         $("singleNextCaseBtn").addEventListener("click", () => { stopTimer(); caseIdx = (caseIdx + 1) % liveRuns[0].results.length; stepIdx = 0; renderAll(); });
