@@ -254,15 +254,15 @@
     <script>
       const RUN_FILES = [
         {
-          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=5",
+          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=6",
           label: "Exp 3 — qwen3.6-35b (66.7% Strict / 100% Visual Find)",
-          hasVideo: true,
+          hasVideo: false,
           takeaway:
             "Running the bigger 35B model on the exact same robot code doubled strict success to 66.7% and found every single item visually with zero timeouts. The tradeoff is speed — 35B takes ~21s per step on my 8 GB GPU vs. ~3.5s for 7B, so next I'd use a hybrid setup: fast 7B to explore, bigger model only when it's unsure.",
         },
         {
-          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=5",
-          label: "Exp 4 — qwen2.5vl-7b Detailed Sim (50.0% Success)",
+          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=6",
+          label: "Exp 4 — qwen2.5vl-7b Detailed Sim (Live Captured)",
           hasVideo: true,
           takeaway:
             "To test my guess that the shapes weren't distinguishable enough, I added real details to the MuJoCo objects — a mug handle, notebook pages and cover/spine, and backpack straps. Without changing any AI code, 7B jumped from 33.3% to 50.0% and nailed the yellow notebook in just 3 steps (5.2s)!",
@@ -436,6 +436,8 @@
         const allOpts = RUN_FILES.map((r, i) => `<option value="${i}">${r.label}</option>`).join("");
         const videoOpts = RUN_FILES.map((r, i) => (r.hasVideo ? `<option value="${i}">${r.label}</option>` : "")).join("");
         $("runSelect").innerHTML = videoOpts;
+        currentRunIdx = RUN_FILES.findIndex((r) => r.hasVideo);
+        $("runSelect").value = String(currentRunIdx);
         $("runASelect").innerHTML = allOpts;
         $("runBSelect").innerHTML = allOpts;
         $("runASelect").value = "3"; // Baseline
