@@ -203,18 +203,19 @@
       </header>
 
       <div class="tabs">
-        <button class="pill-btn active" id="tabReplayBtn">▶ AI Run Replayer</button>
+        <button class="pill-btn active" id="tabReplayBtn">▶ Single Model</button>
+        <button class="pill-btn" id="tabSideBtn">⚡ Side-by-Side (7B vs 35B)</button>
         <button class="pill-btn" id="tabCompareBtn">📊 Eval Comparison (4 Runs)</button>
       </div>
 
       <!-- TAB 1: INTERACTIVE RUN REPLAYER -->
       <section class="panel" id="replayPanel">
         <div class="controls">
+          <select id="runSelect" aria-label="Model"></select>
           <select id="caseSelect" aria-label="Target Case"></select>
           <button class="pill-btn active" id="playBtn">▶ Play Run</button>
           <button class="pill-btn" id="prevBtn">← Prev</button>
           <button class="pill-btn" id="nextBtn">Next →</button>
-          <select id="runSelect" class="hidden" aria-label="Experiment"></select>
         </div>
 
         <div class="meta-strip" id="caseSummary"></div>
@@ -252,7 +253,53 @@
         </div>
       </section>
 
-      <!-- TAB 2: RUN A VS RUN B EVAL COMPARISON -->
+      <!-- TAB 2: SIDE-BY-SIDE (7B vs 35B) -->
+      <section class="panel hidden" id="sidePanel">
+        <div class="controls">
+          <select id="sideCaseSelect" aria-label="Target Case"></select>
+          <button class="pill-btn active" id="sidePlayBtn">▶ Play Both</button>
+          <button class="pill-btn" id="sidePrevBtn">← Prev</button>
+          <button class="pill-btn" id="sideNextBtn">Next →</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="meta-strip" id="sideMetaA"></div>
+            <div class="viewport">
+              <img id="sideImgA" alt="7B Rover POV" />
+              <div class="hud-top">
+                <span>qwen2.5vl-7b (Fast · 3.4s/step)</span>
+                <span id="sideStepA">0 / 0</span>
+              </div>
+              <div class="reticle"></div>
+              <div class="bbox" id="sideBboxA"><span class="bbox-tag" id="sideTagA">7B</span></div>
+              <div class="hud-bottom">
+                <span id="sideActA">ACTION: --</span>
+                <span id="sideConfA">CONF: --</span>
+              </div>
+            </div>
+            <div class="takeaway-box" id="sideTextA" style="margin-top:0.6rem;min-height:68px"></div>
+          </div>
+          <div>
+            <div class="meta-strip" id="sideMetaB"></div>
+            <div class="viewport">
+              <img id="sideImgB" alt="35B Rover POV" />
+              <div class="hud-top">
+                <span>qwen3.6-35b (Accurate · 21s/step)</span>
+                <span id="sideStepB">0 / 0</span>
+              </div>
+              <div class="reticle"></div>
+              <div class="bbox" id="sideBboxB"><span class="bbox-tag" id="sideTagB">35B</span></div>
+              <div class="hud-bottom">
+                <span id="sideActB">ACTION: --</span>
+                <span id="sideConfB">CONF: --</span>
+              </div>
+            </div>
+            <div class="takeaway-box" id="sideTextB" style="margin-top:0.6rem;min-height:68px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RUN A VS RUN B EVAL COMPARISON -->
       <section class="panel hidden" id="comparePanel">
         <div class="controls">
           <label>Run A: <select id="runASelect"></select></label>
@@ -278,38 +325,40 @@
     </div>
 
     <script>
+      const LIVE_RUN_FILES = [
+        { file: "runs/live_7b.json?v=8", label: "qwen2.5vl-7b (Live Captured · Fast)" },
+        { file: "runs/live_35b.json?v=8", label: "qwen3.6-35b (Live Captured · Detailed)" },
+      ];
+
       const RUN_FILES = [
         {
-          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=6",
-          label: "Exp 3 — qwen3.6-35b (66.7% Strict / 100% Visual Find)",
-          hasVideo: false,
+          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=8",
+          label: "Exp 3 — qwen3.6-35b (66.7% Strict / 100% Visual)",
           takeaway:
             "Running the bigger 35B model on the exact same robot code doubled strict success to 66.7% and found every single item visually with zero timeouts. The tradeoff is speed — 35B takes ~21s per step on my 8 GB GPU vs. ~3.5s for 7B, so next I'd use a hybrid setup: fast 7B to explore, bigger model only when it's unsure.",
         },
         {
-          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=6",
-          label: "Exp 4 — qwen2.5vl-7b Detailed Sim (Live Captured)",
-          hasVideo: true,
+          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=8",
+          label: "Exp 4 — qwen2.5vl-7b Detailed Sim (50.0% Success)",
           takeaway:
             "To test my guess that the shapes weren't distinguishable enough, I added real details to the MuJoCo objects — a mug handle, notebook pages and cover/spine, and backpack straps. Without changing any AI code, 7B jumped from 33.3% to 50.0% and nailed the yellow notebook in just 3 steps (5.2s)!",
         },
         {
-          file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json?v=5",
+          file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json?v=8",
           label: "Exp 2 — qwen2.5vl-7b 360° Scan + Stall Guard (33.3%)",
-          hasVideo: false,
           takeaway:
             "I added a preliminary 360° look-around so it could catch objects behind it, plus stall detection for the coffee table and loop breakers. That fixed the loops and got the robot within 26cm of the yellow notebook, which showed me the remaining misses were really because the 7B model couldn't tell the plain 3D shapes apart.",
         },
         {
-          file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json?v=5",
+          file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json?v=8",
           label: "Exp 1 — qwen2.5vl-7b Baseline (33.3%)",
-          hasVideo: false,
           takeaway:
             "I noticed most of the timeouts weren't actually recognition failures — the robot was getting stuck in loops. The red cup looped on camera tilting, the blue headphones were blocked by the coffee table so the distance guardrail kept preventing it from asking me, the yellow notebook hit 85% confidence without centering or tilting down, and the green backpack was behind the robot with no way to look around the room in under 12 steps.",
         },
       ];
 
       let runs = [];
+      let liveRuns = [];
       let currentRunIdx = 0;
       let currentCaseIdx = 0;
       let currentStepIdx = 0;
@@ -329,7 +378,7 @@
       }
 
       function renderStep() {
-        const run = runs[currentRunIdx];
+        const run = liveRuns[currentRunIdx];
         const c = run.results[currentCaseIdx];
         const steps = c.trace || [];
         const item = steps[currentStepIdx] || {};
@@ -386,7 +435,7 @@
 
       function renderCase() {
         stopPlay();
-        const run = runs[currentRunIdx];
+        const run = liveRuns[currentRunIdx];
         const c = run.results[currentCaseIdx];
         currentStepIdx = 0;
 
@@ -417,7 +466,7 @@
       }
 
       function populateCases() {
-        const run = runs[currentRunIdx];
+        const run = liveRuns[currentRunIdx];
         $("caseSelect").innerHTML = run.results.map((r, i) =>
           `<option value="${i}">${r.case} (${r.outcome}, ${r.steps} steps)</option>`
         ).join("");
@@ -461,17 +510,112 @@
         }).join("");
       }
 
+      let sideCaseIdx = 0;
+      let sideStepIdx = 0;
+      let sideTimer = null;
+
+      function stopSidePlay() {
+        if (sideTimer) { clearInterval(sideTimer); sideTimer = null; }
+        $("sidePlayBtn").textContent = "▶ Play Both";
+      }
+
+      function renderSideHalf(run, caseIdx, stepIdx, suffix) {
+        const c = run.results[caseIdx];
+        const steps = c.trace || [];
+        const clamped = Math.min(stepIdx, Math.max(0, steps.length - 1));
+        const item = steps[clamped] || {};
+
+        $(`sideMeta${suffix}`).innerHTML = `
+          <span class="badge ${c.outcome}">${c.outcome}</span>
+          <span>${c.steps} steps · ${c.distance_m}m · ${c.elapsed_s}s</span>
+        `;
+        $(`sideStep${suffix}`).textContent = `${clamped + 1} / ${steps.length}`;
+        $(`sideAct${suffix}`).textContent = `ACTION: ${item.action || "observing"}`;
+        $(`sideConf${suffix}`).textContent = `CONF: ${item.confidence ? Math.round(Number(item.confidence) * 100) + "%" : "--"}`;
+        $(`sideText${suffix}`).textContent = item.text || "";
+
+        const imgEl = $(`sideImg${suffix}`);
+        if (item.frame) {
+          imgEl.src = item.frame;
+          imgEl.classList.add("loaded");
+        } else {
+          imgEl.classList.remove("loaded");
+        }
+
+        const bbox = parseBbox(item.bbox);
+        const bboxEl = $(`sideBbox${suffix}`);
+        if (bbox && bbox.length === 4) {
+          const [x1, y1, x2, y2] = bbox;
+          bboxEl.style.display = "block";
+          bboxEl.style.left = `${Math.max(0, x1 / 10)}%`;
+          bboxEl.style.top = `${Math.max(0, y1 / 10)}%`;
+          bboxEl.style.width = `${Math.max(4, (x2 - x1) / 10)}%`;
+          bboxEl.style.height = `${Math.max(4, (y2 - y1) / 10)}%`;
+          $(`sideTag${suffix}`).textContent = `${c.case} (${item.confidence ? Math.round(Number(item.confidence) * 100) + "%" : "spotted"})`;
+        } else {
+          bboxEl.style.display = "none";
+        }
+      }
+
+      function renderSideBySide() {
+        // Left = live 7B (index 0), Right = live 35B (index 1)
+        renderSideHalf(liveRuns[0], sideCaseIdx, sideStepIdx, "A");
+        renderSideHalf(liveRuns[1], sideCaseIdx, sideStepIdx, "B");
+      }
+
+      function setActiveTab(tab) {
+        stopPlay();
+        stopSidePlay();
+        $("tabReplayBtn").classList.toggle("active", tab === "replay");
+        $("tabSideBtn").classList.toggle("active", tab === "side");
+        $("tabCompareBtn").classList.toggle("active", tab === "compare");
+        $("replayPanel").classList.toggle("hidden", tab !== "replay");
+        $("sidePanel").classList.toggle("hidden", tab !== "side");
+        $("comparePanel").classList.toggle("hidden", tab !== "compare");
+        if (tab === "side") renderSideBySide();
+        if (tab === "compare") renderComparison();
+      }
+
       async function init() {
-        runs = await Promise.all(RUN_FILES.map((r) => fetch(r.file).then((res) => res.json())));
+        [runs, liveRuns] = await Promise.all([
+          Promise.all(RUN_FILES.map((r) => fetch(r.file).then((res) => res.json()))),
+          Promise.all(LIVE_RUN_FILES.map((r) => fetch(r.file).then((res) => res.json()))),
+        ]);
         const allOpts = RUN_FILES.map((r, i) => `<option value="${i}">${r.label}</option>`).join("");
-        const videoOpts = RUN_FILES.map((r, i) => (r.hasVideo ? `<option value="${i}">${r.label}</option>` : "")).join("");
+        const videoOpts = LIVE_RUN_FILES.map((r, i) => `<option value="${i}">${r.label}</option>`).join("");
         $("runSelect").innerHTML = videoOpts;
-        currentRunIdx = RUN_FILES.findIndex((r) => r.hasVideo);
-        $("runSelect").value = String(currentRunIdx);
+        currentRunIdx = 0; // Default to live 7B
+        $("runSelect").value = "0";
         $("runASelect").innerHTML = allOpts;
         $("runBSelect").innerHTML = allOpts;
         $("runASelect").value = "3"; // Baseline
         $("runBSelect").value = "0"; // 35B Best
+
+        $("sideCaseSelect").innerHTML = liveRuns[0].results.map((r, i) => `<option value="${i}">${r.case} — "${r.query}"</option>`).join("");
+        $("sideCaseSelect").addEventListener("change", (e) => {
+          stopSidePlay();
+          sideCaseIdx = Number(e.target.value);
+          sideStepIdx = 0;
+          renderSideBySide();
+        });
+        $("sidePrevBtn").addEventListener("click", () => { stopSidePlay(); sideStepIdx = Math.max(0, sideStepIdx - 1); renderSideBySide(); });
+        $("sideNextBtn").addEventListener("click", () => {
+          stopSidePlay();
+          const max = Math.max((liveRuns[0].results[sideCaseIdx].trace || []).length, (liveRuns[1].results[sideCaseIdx].trace || []).length) - 1;
+          sideStepIdx = Math.min(max, sideStepIdx + 1);
+          renderSideBySide();
+        });
+        $("sidePlayBtn").addEventListener("click", () => {
+          if (sideTimer) { stopSidePlay(); return; }
+          const max = Math.max((liveRuns[0].results[sideCaseIdx].trace || []).length, (liveRuns[1].results[sideCaseIdx].trace || []).length) - 1;
+          if (sideStepIdx >= max) sideStepIdx = 0;
+          $("sidePlayBtn").textContent = "⏸ Pause Both";
+          sideTimer = setInterval(() => {
+            if (sideStepIdx >= max) { stopSidePlay(); return; }
+            sideStepIdx++;
+            renderSideBySide();
+          }, 1100);
+        });
 
         $("runSelect").addEventListener("change", (e) => { currentRunIdx = Number(e.target.value); populateCases(); });
         $("caseSelect").addEventListener("change", (e) => { currentCaseIdx = Number(e.target.value); renderCase(); });
@@ -481,13 +625,13 @@
         $("prevBtn").addEventListener("click", () => { stopPlay(); currentStepIdx = Math.max(0, currentStepIdx - 1); renderStep(); });
         $("nextBtn").addEventListener("click", () => {
           stopPlay();
-          const max = (runs[currentRunIdx].results[currentCaseIdx].trace || []).length - 1;
+          const max = (liveRuns[currentRunIdx].results[currentCaseIdx].trace || []).length - 1;
           currentStepIdx = Math.min(max, currentStepIdx + 1);
           renderStep();
         });
         $("playBtn").addEventListener("click", () => {
           if (playTimer) { stopPlay(); renderStep(); return; }
-          const max = (runs[currentRunIdx].results[currentCaseIdx].trace || []).length - 1;
+          const max = (liveRuns[currentRunIdx].results[currentCaseIdx].trace || []).length - 1;
           if (currentStepIdx >= max) currentStepIdx = 0;
           $("endOverlay").classList.remove("visible");
           $("centerPlayBtn").classList.add("hidden");
@@ -505,21 +649,15 @@
           $("playBtn").click();
         });
         $("nextCaseOverlayBtn").addEventListener("click", () => {
-          const total = runs[currentRunIdx].results.length;
+          const total = liveRuns[currentRunIdx].results.length;
           currentCaseIdx = (currentCaseIdx + 1) % total;
           $("caseSelect").value = String(currentCaseIdx);
           renderCase();
         });
 
-        $("tabReplayBtn").addEventListener("click", () => {
-          $("tabReplayBtn").classList.add("active"); $("tabCompareBtn").classList.remove("active");
-          $("replayPanel").classList.remove("hidden"); $("comparePanel").classList.add("hidden");
-        });
-        $("tabCompareBtn").addEventListener("click", () => {
-          $("tabCompareBtn").classList.add("active"); $("tabReplayBtn").classList.remove("active");
-          $("comparePanel").classList.remove("hidden"); $("replayPanel").classList.add("hidden");
-          renderComparison();
-        });
+        $("tabReplayBtn").addEventListener("click", () => setActiveTab("replay"));
+        $("tabSideBtn").addEventListener("click", () => setActiveTab("side"));
+        $("tabCompareBtn").addEventListener("click", () => setActiveTab("compare"));
 
         populateCases();
         renderComparison();

@@ -1,0 +1,947 @@
+{
+  "timestamp": "20261217_214700",
+  "model": "qwen2.5vl-7b",
+  "tag": "v2-detailed-sim",
+  "max_steps": 12,
+  "summary": {
+    "success_rate": 33.33333333333333,
+    "false_positive_rate": 0.0,
+    "avg_steps": 8.833333333333334,
+    "avg_step_latency_s": 2.3147169811320754
+  },
+  "results": [
+    {
+      "case": "small_red_mug",
+      "query": "small red cup on the floor",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 0.244,
+      "elapsed_s": 28.24,
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward.",
+          "bbox": "[900.0, 433.0, 960.0, 480.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[600.0, 418.0, 620.0, 453.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[636.0, 447.0, 694.0, 505.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[376.0, 450.0, 435.0, 505.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[269.0, 530.0, 378.0, 641.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Already visited this location ((1, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[535.0, 531.0, 637.0, 640.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[64.0, 208.0, 150.0, 340.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((1, -1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_14.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[738.0, 435.0, 1036.0, 543.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_15.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((1, -1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_16.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[70.0, 210.0, 153.0, 341.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_17.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((1, -1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_18.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[738.0, 435.0, 1036.0, 543.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_19.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((1, -1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_20.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[72.0, 210.0, 150.0, 340.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_21.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((1, -1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_small_red_mug_22.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The red cup is on the floor, and the front obstacle distance is safe to move forward. I should drive forward to get closer to the red cup.",
+          "bbox": "[738.0, 435.0, 1036.0, 540.0]",
+          "frame": "frames/v2-detailed-sim_small_red_mug_23.jpg"
+        }
+      ]
+    },
+    {
+      "case": "large_red_bottle",
+      "query": "large red water bottle on the table",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 2,
+      "distance_m": 1.039,
+      "elapsed_s": 3.2,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          858.0,
+          148.0,
+          962.0,
+          343.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_large_red_bottle_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table in the center of the room. It matches the user's specifications.",
+          "bbox": "[635.0, 269.0, 662.0, 337.0]",
+          "frame": "frames/v2-detailed-sim_large_red_bottle_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/v2-detailed-sim_large_red_bottle_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_large_red_bottle_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table, matching the user's specifications.",
+          "bbox": "[858.0, 148.0, 962.0, 343.0]",
+          "frame": "frames/v2-detailed-sim_large_red_bottle_04.jpg"
+        }
+      ]
+    },
+    {
+      "case": "blue_ball",
+      "query": "blue ball",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 1.524,
+      "elapsed_s": 28.16,
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_blue_ball_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is visible on the floor to the left. It matches the user's specifications for a blue ball.",
+          "bbox": "[98.0, 471.0, 164.0, 532.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 turn_left(25.00)",
+          "frame": "frames/v2-detailed-sim_blue_ball_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_ball_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is visible on the floor to the left, and it matches the user's specifications for a blue ball.",
+          "bbox": "[411.0, 450.0, 457.0, 497.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/v2-detailed-sim_blue_ball_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_blue_ball_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[949.0, 284.0, 1036.0, 315.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 turn_right(25.00)",
+          "frame": "frames/v2-detailed-sim_blue_ball_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_ball_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[638.0, 291.0, 699.0, 318.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_ball_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[300.0, 200.0, 500.0, 400.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_ball_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[328.0, 280.0, 408.0, 315.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_14.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_blue_ball_15.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[259.0, 266.0, 358.0, 312.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_16.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((-1, 1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_ball_17.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[521.0, 273.0, 610.0, 315.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_18.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((-1, 1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_ball_19.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[523.0, 275.0, 609.0, 314.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_20.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((-1, 1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_ball_21.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[600.0, 396.0, 728.0, 460.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_22.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((-1, 1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_ball_23.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[338.0, 395.0, 466.0, 462.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_24.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_blue_ball_25.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[265.0, 419.0, 445.0, 512.0]",
+          "frame": "frames/v2-detailed-sim_blue_ball_26.jpg"
+        }
+      ]
+    },
+    {
+      "case": "blue_headphones",
+      "query": "blue headphones on the couch",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 2.993,
+      "elapsed_s": 30.24,
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] The front obstacle distance is safe, so I can proceed forward to inspect the couch for the blue headphones.",
+          "bbox": "[352.0, 255.0, 758.0, 413.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "pan_tilt",
+          "confidence": "0.90",
+          "text": "[pan_tilt] The couch is visible, and I need to check if there are blue headphones on it.",
+          "bbox": "[324.0, 242.0, 797.0, 333.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "pan_tilt",
+          "confidence": "0.90",
+          "text": "[pan_tilt] The couch is visible, and I need to check if there are blue headphones on it.",
+          "bbox": "[308.0, 78.0, 823.0, 256.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "pan_tilt",
+          "confidence": "0.90",
+          "text": "[pan_tilt] The couch is visible, and I need to check if there are blue headphones on it.",
+          "bbox": "[624.0, 355.0, 687.0, 420.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "pan_tilt",
+          "confidence": "0.90",
+          "text": "[pan_tilt] The couch is visible, and I need to check if there are blue headphones on it.",
+          "bbox": "[627.0, 504.0, 694.0, 574.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "pan_tilt",
+          "confidence": "0.90",
+          "text": "[pan_tilt] I need to check the couch for blue headphones as per the user's specifications.",
+          "bbox": "[300.0, 400.0, 860.0, 780.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "turn_left",
+          "confidence": "0.95",
+          "text": "[turn_left] The front obstacle distance is very close, so I should turn left to avoid collision and check other areas.",
+          "bbox": "[270.0, 410.0, 862.0, 784.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_14.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "turn_left",
+          "confidence": "0.95",
+          "text": "[turn_left] The front obstacle distance is very close, so I should turn left to avoid collision and check other areas.",
+          "bbox": "[504.0, 420.0, 1036.0, 784.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_15.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_16.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "turn_left",
+          "confidence": "0.95",
+          "text": "[turn_left] The front obstacle distance is very close, so I should turn left to avoid collision and check other areas.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_17.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_18.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "turn_left",
+          "confidence": "0.95",
+          "text": "[turn_left] I need to turn left to check other areas as the front obstacle distance is very close.",
+          "bbox": "[]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_19.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_20.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Scanning the room for possible matches",
+          "frame": "frames/v2-detailed-sim_blue_headphones_21.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "turn_right",
+          "confidence": "0.10",
+          "text": "[turn_right] The room is empty, and there are no visible objects that match the user's specifications. I should continue searching other areas.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_22.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_blue_headphones_23.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Scanning the room for possible matches",
+          "frame": "frames/v2-detailed-sim_blue_headphones_24.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "turn_right",
+          "confidence": "0.10",
+          "text": "[turn_right] The room is empty, and there are no visible objects that match the user's specifications. I should continue searching other areas.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_blue_headphones_25.jpg"
+        }
+      ]
+    },
+    {
+      "case": "yellow_notebook",
+      "query": "yellow notebook",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 3,
+      "distance_m": 0.539,
+      "elapsed_s": 4.81,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.9,
+        "target_bbox": [
+          174.0,
+          569.0,
+          630.0,
+          784.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_yellow_notebook_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The yellow notebook is visible on the floor to the left, which matches the user's specifications.",
+          "bbox": "[153.0, 412.0, 286.0, 442.0]",
+          "frame": "frames/v2-detailed-sim_yellow_notebook_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 turn_left(25.00)",
+          "frame": "frames/v2-detailed-sim_yellow_notebook_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_yellow_notebook_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The yellow notebook is visible on the floor to the left, which matches the user's specifications.",
+          "bbox": "[411.0, 451.0, 457.0, 497.0]",
+          "frame": "frames/v2-detailed-sim_yellow_notebook_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/v2-detailed-sim_yellow_notebook_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_yellow_notebook_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The yellow notebook is clearly visible on the floor to the left, which matches the user's specifications.",
+          "bbox": "[174.0, 569.0, 630.0, 784.0]",
+          "frame": "frames/v2-detailed-sim_yellow_notebook_07.jpg"
+        }
+      ]
+    },
+    {
+      "case": "green_backpack",
+      "query": "green backpack",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 1.889,
+      "elapsed_s": 28.03,
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_green_backpack_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The room is empty of any green backpacks. I should move forward to explore other areas.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_green_backpack_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The room is empty of any green backpacks. I should move forward to explore other areas.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_green_backpack_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The current camera image does not show any green backpacks. I should continue exploring other areas of the room.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_green_backpack_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring other areas of the room to find the green backpack.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_green_backpack_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The current camera image does not show any green backpacks. I should continue exploring other areas of the room.",
+          "bbox": "[134.0, 185.0, 949.0, 467.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_green_backpack_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring other areas of the room to find the green backpack.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((0, 1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_green_backpack_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The current camera image does not show any green backpacks. I should continue exploring other areas of the room.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((0, 1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_green_backpack_14.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring other areas of the room to find the green backpack.",
+          "bbox": "[602.0, 408.0, 765.0, 490.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_15.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((0, 1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_green_backpack_16.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The current camera image does not show any green backpacks. I should continue exploring other areas of the room.",
+          "bbox": "[565.0, 447.0, 812.0, 582.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_17.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/v2-detailed-sim_green_backpack_18.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring other areas of the room to find the green backpack.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_19.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((1, 1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_green_backpack_20.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The current camera image does not show any green backpacks. I should continue exploring other areas of the room.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_21.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((1, 1)), turning to explore new ground...",
+          "frame": "frames/v2-detailed-sim_green_backpack_22.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The current camera image does not show any green backpacks. I should continue exploring other areas of the room.",
+          "bbox": "[468.0, 510.0, 911.0, 784.0]",
+          "frame": "frames/v2-detailed-sim_green_backpack_23.jpg"
+        }
+      ]
+    }
+  ]
+}
