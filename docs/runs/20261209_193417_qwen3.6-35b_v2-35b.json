@@ -1,0 +1,466 @@
+{
+  "timestamp": "20261209_193417",
+  "model": "qwen3.6-35b",
+  "tag": "v2-35b",
+  "max_steps": 12,
+  "summary": {
+    "success_rate": 66.66666666666666,
+    "false_positive_rate": 33.33333333333333,
+    "avg_steps": 3.6666666666666665,
+    "avg_step_latency_s": 21.08227272727273
+  },
+  "results": [
+    {
+      "case": "small_red_mug",
+      "query": "small red cup on the floor",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 0.55,
+      "elapsed_s": 73.94,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.65,
+        "target_bbox": [
+          680.0,
+          680.0,
+          1000.0,
+          1000.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I see a small red cup on the floor to the right of the rug. It matches the target description perfectly. I will drive forward to get closer to it before asking the user.",
+          "bbox": "[875.0, 530.0, 930.0, 605.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I have identified a small red cup on the floor that matches the target description perfectly. I am currently at a distance where I can see it clearly, but I should move closer to confirm it is the correct item before asking the user.",
+          "bbox": "[580.0, 510.0, 620.0, 560.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the small red cup on the floor as requested. I am now close enough to confirm it matches the target description perfectly. I will ask the user to confirm if this is the correct item.",
+          "bbox": "[620.0, 570.0, 670.0, 650.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.65",
+          "text": "[ask_user] I have moved closer to the purple ottoman, which is the only object in my immediate vicinity that could be the target. Although it is purple and not red, I am close enough to inspect it and ask the user for confirmation as per my previous steps.",
+          "bbox": "[680.0, 680.0, 1000.0, 1000.0]"
+        }
+      ]
+    },
+    {
+      "case": "large_red_bottle",
+      "query": "large red water bottle on the table",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 2,
+      "distance_m": 1.039,
+      "elapsed_s": 43.36,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          820.0,
+          185.0,
+          920.0,
+          430.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I see a large red water bottle on the coffee table directly ahead, which matches the active target description perfectly. Since it is clearly visible and matches all criteria, I will ask the user to confirm.",
+          "bbox": "[590.0, 320.0, 630.0, 420.0]"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The active target is a large red water bottle on the table. The previous candidate sighting was an 'unknown object' at step 1, but the current image clearly shows a large red water bottle on the coffee table. Since the user's target matches this object perfectly and there are no rejected candidates to avoid, I should confirm this object with the user.",
+          "bbox": "[820.0, 185.0, 920.0, 430.0]"
+        }
+      ]
+    },
+    {
+      "case": "blue_ball",
+      "query": "blue ball",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 0.819,
+      "elapsed_s": 79.88,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          0.0,
+          290.0,
+          330.0,
+          1000.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I see the blue ball on the floor to my left. It matches the target description perfectly. Since it is visible and close enough to confirm, I will ask the user to verify.",
+          "bbox": "[95.0, 605.0, 155.0, 675.0]"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 turn_left(25.00)"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is clearly visible in the center-left of the image, matching the target description perfectly. The ultrasonic distance is 3.50m, which is too far to ask the user to confirm the object's identity. I need to drive forward to get closer to the ball.",
+          "bbox": "[390.0, 600.0, 440.0, 650.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The blue ball is clearly visible in the foreground and matches the target description perfectly. Since I am now close enough to confirm its identity, I will ask the user to verify.",
+          "bbox": "[310.0, 640.0, 380.0, 730.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully navigated to the blue ball and am now in close proximity to it. The object matches the target description perfectly. I will now ask the user to confirm if this is the item they are looking for.",
+          "bbox": "[0.0, 290.0, 330.0, 1000.0]"
+        }
+      ]
+    },
+    {
+      "case": "blue_headphones",
+      "query": "blue headphones on the couch",
+      "outcome": "false_positive",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 1.383,
+      "elapsed_s": 86.15,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          380.0,
+          340.0,
+          460.0,
+          390.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I see the blue headphones on the couch as requested. They are clearly visible and match the target description perfectly. Since I have a clear view and the object is relatively close, I can confirm the find.",
+          "bbox": "[460.0, 380.0, 500.0, 410.0]"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The blue headphones are clearly visible on the couch in the center of the image. Since I am already close enough to see them clearly and they match the target description perfectly, I will ask the user to confirm.",
+          "bbox": "[410.0, 360.0, 470.0, 400.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(0.99)"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue headphones on the couch as requested. The object is clearly visible in the center of the image, matching the target description perfectly. Since I am close enough to see the details and have not received any rejection for this item, I will ask the user for confirmation.",
+          "bbox": "[380.0, 340.0, 460.0, 400.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(0.48)"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The blue headphones are clearly visible on the couch in the center of the image, matching the target description perfectly. Since I am already close enough to see them clearly and they match the target description perfectly, I will ask the user to confirm.",
+          "bbox": "[380.0, 340.0, 460.0, 390.0]"
+        }
+      ]
+    },
+    {
+      "case": "yellow_notebook",
+      "query": "yellow notebook",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 3,
+      "distance_m": 0.539,
+      "elapsed_s": 66.84,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.9,
+        "target_bbox": [
+          170.0,
+          720.0,
+          610.0,
+          1000.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] I see a yellow object on the floor to the left that matches the description of a yellow notebook. I need to get closer to confirm its identity before asking the user.",
+          "bbox": "[140.0, 530.0, 270.0, 580.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.85",
+          "text": "[ask_user] I see a yellow object on the floor that matches the description of a yellow notebook. It is located at approximately [420, 510, 530, 540]. I am currently at a distance where I can clearly see it, so I will ask the user to confirm if this is the item.",
+          "bbox": "[420.0, 510.0, 530.0, 540.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] I have moved closer to the yellow object on the floor. It is now clearly visible in the foreground and matches the description of a yellow notebook. Since I am close enough to inspect it, I will ask the user for confirmation.",
+          "bbox": "[170.0, 720.0, 610.0, 1000.0]"
+        }
+      ]
+    },
+    {
+      "case": "green_backpack",
+      "query": "green backpack",
+      "outcome": "false_positive",
+      "state": "awaiting_confirmation",
+      "steps": 5,
+      "distance_m": 1.549,
+      "elapsed_s": 113.64,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.85,
+        "target_bbox": [
+          495.0,
+          385.0,
+          615.0,
+          585.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "turn_right",
+          "confidence": "0.80",
+          "text": "[turn_right] I am currently facing a coffee table with a red bottle and blue glasses. The target is a green backpack, which is not visible in my current view. I need to scan the room to locate the backpack. I will turn right to look towards the right side of the room where there is a purple cushion and a red cylinder, as the backpack might be nearby or on the floor.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "turn_right",
+          "confidence": "0.90",
+          "text": "[turn_right] I am currently facing the coffee table and sofa, but the target is a green backpack. I have already scanned this area and did not find it. I need to turn right to scan the rest of the room, specifically the area near the purple cushion and the red cylinder on the floor, as well as the furniture on the right side.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.75",
+          "text": "[drive_forward] I have scanned the room and spotted a green object on the right side that matches the description of a green backpack. It is located near a brown box. Since it is visible and matches the target description, I will move closer to confirm.",
+          "bbox": "[750.0, 400.0, 880.0, 550.0]"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have spotted a green object that matches the description of a green backpack. It is located near a brown box. I will drive forward to get closer and confirm the object.",
+          "bbox": "[490.0, 400.0, 580.0, 560.0]"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "ask_user",
+          "confidence": "0.85",
+          "text": "[ask_user] I have approached the green object and it clearly resembles a green backpack sitting next to a brown box. Since I am close enough to confirm the visual match and no previous candidates were rejected, I will ask the user to verify.",
+          "bbox": "[495.0, 385.0, 615.0, 585.0]"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,725 @@
+{
+  "timestamp": "20261209_191814",
+  "model": "qwen2.5vl:7b",
+  "tag": "v2-scan-stall",
+  "max_steps": 12,
+  "summary": {
+    "success_rate": 33.33333333333333,
+    "false_positive_rate": 16.666666666666664,
+    "avg_steps": 7.333333333333333,
+    "avg_step_latency_s": 3.576363636363636
+  },
+  "results": [
+    {
+      "case": "small_red_mug",
+      "query": "small red cup on the floor",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 0.84,
+      "elapsed_s": 51.6,
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The front obstacle distance is too far, so I should drive forward to get closer to the objects on the floor.",
+          "bbox": "[911.0, 431.0, 961.0, 481.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to drive forward to get closer to the objects on the floor.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to get closer to the objects on the floor to inspect them.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The red object on the table is not the small red cup on the floor. I need to drive forward to get closer to the objects on the floor.",
+          "bbox": "[342.0, 336.0, 1036.0, 541.0]"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The red object on the table is not the small red cup on the floor. I need to drive forward to get closer to the objects on the floor.",
+          "bbox": "[952.0, 132.0, 1036.0, 348.0]"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to drive forward to get closer to the objects on the floor.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((0, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The red object on the table is not the small red cup on the floor. I need to drive forward to get closer to the objects on the floor.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((0, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to drive forward to get closer to the objects on the floor.",
+          "bbox": "[602.0, 408.0, 765.0, 492.0]"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((0, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The object on the floor is not the small red cup. I need to continue searching for the correct object.",
+          "bbox": "[565.0, 447.0, 812.0, 605.0]"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue searching for the small red cup on the floor. The current object in view is not the correct one.",
+          "bbox": "[454.0, 528.0, 976.0, 784.0]"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The object on the floor is not the small red cup. I need to continue searching for the correct object.",
+          "bbox": "[500.0, 450.0, 750.0, 600.0]"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The current object in view is not the small red cup. I need to continue searching for the correct object.",
+          "bbox": "[524.0, 548.0, 890.0, 780.0]"
+        }
+      ]
+    },
+    {
+      "case": "large_red_bottle",
+      "query": "large red water bottle on the table",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 2,
+      "distance_m": 1.039,
+      "elapsed_s": 5.93,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          856.0,
+          147.0,
+          961.0,
+          343.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table in the center of the room.",
+          "bbox": "[635.0, 268.0, 663.0, 337.0]"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table, and it matches the user's specifications.",
+          "bbox": "[856.0, 147.0, 961.0, 343.0]"
+        }
+      ]
+    },
+    {
+      "case": "blue_ball",
+      "query": "blue ball",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 5,
+      "distance_m": 0.461,
+      "elapsed_s": 16.03,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.9,
+        "target_bbox": [
+          144.0,
+          189.0,
+          785.0,
+          460.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is visible on the floor to the left. It matches the user's specifications.",
+          "bbox": "[100.0, 470.0, 163.0, 530.0]"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 turn_left(25.00)"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is visible on the floor to the left, and it matches the user's specifications.",
+          "bbox": "[411.0, 451.0, 458.0, 498.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is visible on the floor to the left, and it matches the user's specifications.",
+          "bbox": "[889.0, 284.0, 1036.0, 317.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 turn_right(25.00)"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((-1, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[638.0, 293.0, 699.0, 319.0]"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Guardrail: too far \u2192 drive_forward(0.80)"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((-1, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is already identified and matches the user's specifications. No further action is needed.",
+          "bbox": "[144.0, 189.0, 785.0, 460.0]"
+        }
+      ]
+    },
+    {
+      "case": "blue_headphones",
+      "query": "blue headphones on the couch",
+      "outcome": "false_positive",
+      "state": "awaiting_confirmation",
+      "steps": 1,
+      "distance_m": 3.475,
+      "elapsed_s": 2.21,
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.7,
+        "target_bbox": [
+          458.0,
+          255.0,
+          748.0,
+          415.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.70",
+          "text": "[ask_user] The couch is visible in the background, and there are blue objects on it. I should check if they are the blue headphones.",
+          "bbox": "[458.0, 255.0, 748.0, 415.0]"
+        }
+      ]
+    },
+    {
+      "case": "yellow_notebook",
+      "query": "yellow notebook",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 0.261,
+      "elapsed_s": 35.55,
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The yellow notebook is not visible in the current image. I need to move forward to explore more of the room.",
+          "bbox": "[157.0, 411.0, 282.0, 441.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] The yellow notebook is not visible in the current image. I need to move forward to explore more of the room.",
+          "bbox": "[30.0, 436.0, 217.0, 506.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring the room to find the yellow notebook.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring the room to find the yellow notebook.",
+          "bbox": "[341.0, 334.0, 1036.0, 540.0]"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring the room to find the yellow notebook.",
+          "bbox": "[137.0, 185.0, 950.0, 468.0]"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "turn_left",
+          "confidence": "0.60",
+          "text": "[turn_left] The front obstacle distance is too close, so I should turn left to explore other areas.",
+          "bbox": "[417.0, 274.0, 480.0, 307.0]"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((0, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring the room to find the yellow notebook.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((0, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring the room to find the yellow notebook.",
+          "bbox": "[0.0, 342.0, 1036.0, 784.0]"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((0, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to continue exploring the room to find the yellow notebook.",
+          "bbox": "[382.0, 260.0, 1036.0, 708.0]"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((0, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to get closer to the yellow object to confirm if it's the correct item.",
+          "bbox": "[245.0, 482.0, 476.0, 573.0]"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "drive_forward",
+          "confidence": "0.50",
+          "text": "[drive_forward] I need to get closer to the yellow object to confirm if it's the correct item.",
+          "bbox": "[0.0, 583.0, 409.0, 784.0]"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "turn_left",
+          "confidence": "0.50",
+          "text": "[turn_left] The front obstacle is close, so I should turn to search for the yellow notebook.",
+          "bbox": "[0.0, 240.0, 565.0, 771.0]"
+        }
+      ]
+    },
+    {
+      "case": "green_backpack",
+      "query": "green backpack",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 2.744,
+      "elapsed_s": 46.04,
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Scanning the room for possible matches"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "turn_right",
+          "confidence": "0.30",
+          "text": "[turn_right] The room is clear of any green backpacks. I need to explore further to find one.",
+          "bbox": "[157.0, 412.0, 283.0, 442.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Scanning the room for possible matches"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "turn_right",
+          "confidence": "0.30",
+          "text": "[turn_right] I need to explore further to find a green backpack as none are visible in the current view.",
+          "bbox": "[232.0, 316.0, 348.0, 453.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Scanning the room for possible matches"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "turn_right",
+          "confidence": "0.30",
+          "text": "[turn_right] The room is clear of any green backpacks. I need to explore further to find one.",
+          "bbox": "[0.0, 0.0, 1000.0, 750.0]"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.30",
+          "text": "[drive_forward] I need to continue exploring the room to find a green backpack as none are visible in the current view.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.30",
+          "text": "[drive_forward] The room is clear of any green backpacks. I need to explore further to find one.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "drive_forward",
+          "confidence": "0.30",
+          "text": "[drive_forward] I need to continue exploring the room to find a green backpack as none are visible in the current view.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.30",
+          "text": "[drive_forward] I need to continue exploring the room to find a green backpack as none are visible in the current view.",
+          "bbox": "[200.0, 312.0, 350.0, 417.0]"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.30",
+          "text": "[drive_forward] I need to continue searching for the green backpack as none are visible in the current view.",
+          "bbox": "[154.0, 525.0, 239.0, 605.0]"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.30",
+          "text": "[drive_forward] I need to continue searching for the green backpack as none are visible in the current view.",
+          "bbox": "[157.0, 454.0, 360.0, 512.0]"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((-1, -1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.30",
+          "text": "[drive_forward] I need to continue searching for the green backpack as none are visible in the current view.",
+          "bbox": "[0.0, 514.0, 282.0, 648.0]"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "drive_forward",
+          "confidence": "0.30",
+          "text": "[drive_forward] I need to continue searching for the green backpack as none are visible in the current view.",
+          "bbox": "[0.0, 695.0, 57.0, 773.0]"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Analyzing view with qwen2.5vl:7b..."
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "drive_forward",
+          "confidence": "0.30",
+          "text": "[drive_forward] I need to continue searching for the green backpack as none are visible in the current view.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]"
+        }
+      ]
+    }
+  ]
+}
