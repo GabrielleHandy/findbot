@@ -23,6 +23,7 @@ from findbot.config import settings
 from findbot.sim.rover import SimulatedRover
 
 RUNS_DIR = Path(__file__).parent / "runs"
+DOCS_DIR = Path(__file__).resolve().parents[1] / "docs"
 
 
 @dataclass(frozen=True)
@@ -116,6 +117,8 @@ async def run_single_case(
     vlm: VLMClient,
     case: EvalCase,
     max_steps: int,
+    frames_dir: Path | None = None,
+    frame_prefix: str = "",
 ) -> dict[str, Any]:
     """Run one headless search trial and return raw measurements, grade, and step trace."""
     rover.reset()
@@ -124,6 +127,10 @@ async def run_single_case(
 
     async def record_event(event: dict[str, Any]) -> None:
         if event.get("type") == "log":
+            if frames_dir is not None:
+                fname = f"{frame_prefix}_{case.name}_{len(trace):02d}.jpg"
+                (frames_dir / fname).write_bytes(rover.capture_frame_jpeg())
+                event = {**event, "frame": f"frames/{fname}"}
             trace.append(event)
 
     session.add_listener(record_event)
@@ -186,6 +193,11 @@ async def main() -> None:
     parser.add_argument("--model", default=settings.vlm_model, help="Direct Ollama model name if --model-id is not set")
     parser.add_argument("--max-steps", type=int, default=12, help="Max search steps per eval case")
     parser.add_argument("--tag", default="", help="Optional experiment tag (e.g. baseline, v2)")
+    parser.add_argument(
+        "--save-frames",
+        action="store_true",
+        help="Capture real MuJoCo camera JPEGs into docs/frames/ for pixel-accurate web replay.",
+    )
     args = parser.parse_args()
 
     mgr: ModelManager | None = None
@@ -203,11 +215,23 @@ async def main() -> None:
 
     rover = SimulatedRover(width=settings.camera_width, height=settings.camera_height)
     results: list[dict[str, Any]] = []
+    frames_dir: Path | None = None
+    frame_prefix = re.sub(r"[^a-zA-Z0-9._-]+", "-", args.tag or model_label)
+    if args.save_frames:
+        frames_dir = DOCS_DIR / "frames"
+        frames_dir.mkdir(parents=True, exist_ok=True)
 
     try:
         for case in EVAL_CASES:
             print(f"Running [{case.name}] query='{case.query}'...")
-            res = await run_single_case(rover, vlm, case, max_steps=args.max_steps)
+            res = await run_single_case(
+                rover,
+                vlm,
+                case,
+                max_steps=args.max_steps,
+                frames_dir=frames_dir,
+                frame_prefix=frame_prefix,
+            )
             print(f"  -> {res['outcome']} in {res['steps']} steps (dist={res['distance_m']}m, {res['elapsed_s']}s)")
             results.append(res)
     finally:
@@ -224,21 +248,28 @@ async def main() -> None:
     tag_suffix = f"_{re.sub(r'[^a-zA-Z0-9._-]+', '-', args.tag)}" if args.tag else ""
     out_path = RUNS_DIR / f"{stamp}_{safe_model}{tag_suffix}.json"
 
-    out_path.write_text(
-        json.dumps(
-            {
-                "timestamp": stamp,
-                "model": model_label,
-                "tag": args.tag,
-                "max_steps": args.max_steps,
-                "summary": summary,
-                "results": results,
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
+    payload = json.dumps(
+        {
+            "timestamp": stamp,
+            "model": model_label,
+            "tag": args.tag,
+            "max_steps": args.max_steps,
+            "summary": summary,
+            "results": results,
+        },
+        indent=2,
     )
+    out_path.write_text(payload, encoding="utf-8")
     print(f"Saved full traced results to {out_path}")
+
+    if args.save_frames:
+        docs_runs_dir = DOCS_DIR / "runs"
+        docs_runs_dir.mkdir(parents=True, exist_ok=True)
+        # Update matching tagged run in docs/runs if present, else write a new live-captured JSON
+        existing = list(docs_runs_dir.glob(f"*_{frame_prefix}.json"))
+        docs_out = existing[0] if existing else docs_runs_dir / f"{stamp}_{safe_model}{tag_suffix}.json"
+        docs_out.write_text(payload, encoding="utf-8")
+        print(f"Synced live-framed replay JSON to {docs_out}")
 
 
 if __name__ == "__main__":

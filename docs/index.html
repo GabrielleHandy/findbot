@@ -219,7 +219,6 @@
                 <span id="hudConf">CONF: --</span>
               </div>
             </div>
-            <div class="takeaway-box" id="replayTakeaway"></div>
           </div>
           <div>
             <div class="trace-list" id="traceList"></div>
@@ -255,25 +254,25 @@
     <script>
       const RUN_FILES = [
         {
-          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=3",
+          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=4",
           label: "Exp 3 — qwen3.6-35b (66.7% Strict / 100% Visual Find)",
           takeaway:
             "Running the bigger 35B model on the exact same robot code doubled strict success to 66.7% and found every single item visually with zero timeouts. The tradeoff is speed — 35B takes ~21s per step on my 8 GB GPU vs. ~3.5s for 7B, so next I'd use a hybrid setup: fast 7B to explore, bigger model only when it's unsure.",
         },
         {
-          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=3",
+          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=4",
           label: "Exp 4 — qwen2.5vl-7b Detailed Sim (50.0% Success)",
           takeaway:
             "To test my guess that the shapes weren't distinguishable enough, I added real details to the MuJoCo objects — a mug handle, notebook pages and cover/spine, and backpack straps. Without changing any AI code, 7B jumped from 33.3% to 50.0% and nailed the yellow notebook in just 3 steps (5.2s)!",
         },
         {
-          file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json?v=3",
+          file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json?v=4",
           label: "Exp 2 — qwen2.5vl-7b 360° Scan + Stall Guard (33.3%)",
           takeaway:
             "I added a preliminary 360° look-around so it could catch objects behind it, plus stall detection for the coffee table and loop breakers. That fixed the loops and got the robot within 26cm of the yellow notebook, which showed me the remaining misses were really because the 7B model couldn't tell the plain 3D shapes apart.",
         },
         {
-          file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json?v=3",
+          file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json?v=4",
           label: "Exp 1 — qwen2.5vl-7b Baseline (33.3%)",
           takeaway:
             "I noticed most of the timeouts weren't actually recognition failures — the robot was getting stuck in loops. The red cup looped on camera tilting, the blue headphones were blocked by the coffee table so the distance guardrail kept preventing it from asking me, the yellow notebook hit 85% confidence without centering or tilting down, and the green backpack was behind the robot with no way to look around the room in under 12 steps.",
@@ -382,7 +381,6 @@
           });
         });
 
-        $("replayTakeaway").innerHTML = `<strong>EXPERIMENT TAKEAWAY:</strong> ${RUN_FILES[currentRunIdx].takeaway}`;
         renderStep();
       }
 
