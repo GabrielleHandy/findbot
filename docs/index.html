@@ -258,25 +258,25 @@
           file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=3",
           label: "Exp 3 — qwen3.6-35b (66.7% Strict / 100% Visual Find)",
           takeaway:
-            "2× strict success (66.7%) and 100% visual find rate (0 timeouts!) in half the steps (3.67 avg) vs. 7B. Proved v2 guardrails (stall detection + off-center nudge) work cleanly and exposed the classic accuracy-vs-latency tradeoff (21.1s vs. 3.6s/step on 8 GB VRAM) — motivating a future 7B-explore / 35B-verify hybrid router.",
+            "Running the bigger 35B model on the exact same robot code doubled strict success to 66.7% and found every single item visually with zero timeouts. The tradeoff is speed — 35B takes ~21s per step on my 8 GB GPU vs. ~3.5s for 7B, so next I'd use a hybrid setup: fast 7B to explore, bigger model only when it's unsure.",
         },
         {
           file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=3",
           label: "Exp 4 — qwen2.5vl-7b Detailed Sim (50.0% Success)",
           takeaway:
-            "Upgrading minimalist MuJoCo primitives with realistic details (mug handle, notebook spine/pages, backpack straps) boosted the fast 7B model from 33.3% → 50.0% strict success at 3.35s/step — flipping yellow_notebook from a 12-step timeout to a 3-step (5.2s) win with zero agent code changes!",
+            "To test my guess that the shapes weren't distinguishable enough, I added real details to the MuJoCo objects — a mug handle, notebook pages and cover/spine, and backpack straps. Without changing any AI code, 7B jumped from 33.3% to 50.0% and nailed the yellow notebook in just 3 steps (5.2s)!",
         },
         {
           file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json?v=3",
           label: "Exp 2 — qwen2.5vl-7b 360° Scan + Stall Guard (33.3%)",
           takeaway:
-            "Added Conditional 360° Scan-Until-Spotted, Odometry Stall Detection, and repeat pan_tilt loop breakers. Cut avg steps (8.83 → 7.33) and latency (4.67s → 3.58s), escaped coffee-table stalls (driving within 26cm of yellow_notebook), and cleanly isolated 7B visual perception as the next bottleneck.",
+            "I added a preliminary 360° look-around so it could catch objects behind it, plus stall detection for the coffee table and loop breakers. That fixed the loops and got the robot within 26cm of the yellow notebook, which showed me the remaining misses were really because the 7B model couldn't tell the plain 3D shapes apart.",
         },
         {
           file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json?v=3",
           label: "Exp 1 — qwen2.5vl-7b Baseline (33.3%)",
           takeaway:
-            "0% false positives! Trace analysis revealed all 4 timeouts were control/guardrail bugs rather than VLM recognition failures: coffee-table overhang blocking ultrasonic sensors (blue_headphones), pan_tilt action loops (small_red_mug), driving past off-center boxes (yellow_notebook), and missing objects behind the rover (green_backpack).",
+            "I noticed most of the timeouts weren't actually recognition failures — the robot was getting stuck in loops. The red cup looped on camera tilting, the blue headphones were blocked by the coffee table so the distance guardrail kept preventing it from asking me, the yellow notebook hit 85% confidence without centering or tilting down, and the green backpack was behind the robot with no way to look around the room in under 12 steps.",
         },
       ];
 
