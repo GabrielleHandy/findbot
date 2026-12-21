@@ -24,6 +24,7 @@ Thumbs.db
 # Personal study notes
 LEARNING_PLAN.md
 
-# Hardware Wi-Fi credentials (never commit!)
+# Hardware Wi-Fi credentials & local env (never commit!)
 firmware/walle_esp32/secrets.h
+.env
 walle_esp32.ino
