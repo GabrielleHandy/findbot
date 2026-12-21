@@ -17,12 +17,14 @@ from findbot.agent.model_manager import ModelManager
 from findbot.agent.session import SearchSession
 from findbot.agent.vlm_client import OllamaVLMClient
 from findbot.config import settings
+from findbot.rover.base import RoverInterface
+from findbot.rover.elegoo import ElegooRover
 from findbot.sim.rover import SimulatedRover
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 EVALS_RUNS_DIR= settings.eval_folder_path
 
-rover: SimulatedRover | None = None
+rover: RoverInterface | None = None
 vlm_client: OllamaVLMClient | None = None
 models: ModelManager | None = None
 _bg_tasks: set[asyncio.Task[None]] = set()
@@ -41,7 +43,10 @@ def _get_lan_ip() -> str:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     global rover, vlm_client, session, models
-    rover = SimulatedRover(width=settings.camera_width, height=settings.camera_height)
+    if settings.rover_mode == "elegoo":
+        rover = ElegooRover(base_url=settings.elegoo_rover_url)
+    else:
+        rover = SimulatedRover(width=settings.camera_width, height=settings.camera_height)
     vlm_client = OllamaVLMClient()
     session = SearchSession(rover=rover, vlm=vlm_client)
 

@@ -4,6 +4,7 @@ import pytest
 
 from findbot.agent.session import SearchSession
 from findbot.rover.base import ObstacleDistances, RoverPose, RoverTelemetry
+from findbot.agent.schemas import Sighting
 
 
 @pytest.fixture
@@ -76,3 +77,19 @@ def test_avoid_obstacles(session: SearchSession) -> None:
     test_tel = make_telemetry(.5, .3,1.2)
     assert session._avoid_obstacles(test_tel) == ("turn_right", 45)
 
+def test_recover_best_sighting(session):
+    tel = make_telemetry()
+    weakest = Sighting(step=1, description="blur", confidence=0.50, rover_x=0, rover_y=0, rover_yaw_deg=180, horiz="center")
+    closest = Sighting(step=2, description="mug", confidence=0.90, rover_x=0, rover_y=0, rover_yaw_deg=20, horiz="center")
+    runner_up = Sighting(step=3, description="mug?", confidence=0.90, rover_x=0, rover_y=0, rover_yaw_deg=200, horiz="center")
+    
+    session.sightings= [weakest]
+        
+    assert session._recover_best_sighting(tel) is None
+    
+    session.sightings= [weakest, closest, runner_up]
+
+    assert session._recover_best_sighting(tel) == ("turn_right", 70.0)
+
+
+                        

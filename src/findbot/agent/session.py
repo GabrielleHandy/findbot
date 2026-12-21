@@ -270,10 +270,15 @@ class SearchSession:
                                 horiz="left" if bbox and (bbox[0] + bbox[2]) / 2 < 0.33 else "right" if bbox and (bbox[0] + bbox[2]) / 2 > 0.66 else "center",
                             )
                         )
-                    if len(self.sightings) == 0 or (decision.confidence <.45 and decision.action != "ask_user"):
+                    if self.initial_scan_turns < 3 and decision.confidence < 0.85 and decision.action != "ask_user":
                         scan = await self._scan_room()
                         if scan is not None:
                             decision.action, decision.value = scan
+                    elif decision.confidence < 0.60 and decision.action != "ask_user":
+                        recovery = self._recover_best_sighting(tel)
+                        if recovery is not None:
+                            decision.action, decision.value = recovery
+
                 except Exception as exc:
                     await self._emit(
                         {
@@ -475,6 +480,16 @@ class SearchSession:
             return {"override": "true", "action": f"turn_{horiz}" if horiz != "center" else "drive_forward", "value": min(1.6, max(0.45, tel.obstacles.front - 0.45)) if horiz == "center" else 25}
         else:
             return {"override": "false", "action": "continue"}
-
+        
+    def _recover_best_sighting(self, tel)-> tuple[str,float] |None:
+        best = None
+        diff = None
+        if(len(self.sightings)>0):
+            best = max(self.sightings, key=lambda s: (s.confidence, -s.step))
+            if(best.confidence >= .6 ):
+                diff = ((best.rover_yaw_deg - tel.pose.yaw_deg + 180) % 360) - 180
+                if(abs(diff) > 15):
+                    return ("turn_left", min(90.0, diff)) if (diff > 0) else ("turn_right", min(90.0, abs(diff)))       
+        return None    
 
     
