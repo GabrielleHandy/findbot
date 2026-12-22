@@ -71,13 +71,14 @@ class ElegooRover(RoverInterface):
     #     `self._last_front_m`, and return it!
     # ------------------------------------------------------------------
     def _read_ultrasonic_m(self) -> float:
-        raw = self._send_cmd({"N": 21, "D1": 2})
-        parsed = re.search(r"(\d+)", raw)
+        raw = self._send_cmd({"H": "1", "N": 21, "D1": 2})
+        # Matches both "{42}" (legacy) and "{1_42}" (2025/2026 V4.0-New firmware)
+        parsed = re.search(r"(?:_|\{)(\d+)\}", raw)
         if parsed:
             cm = int(parsed.group(1))
             if cm != 0:
                 self._last_front_m = max(0.02, min(4.0, cm / 100.0))
-                
+
         return self._last_front_m
 
     # ------------------------------------------------------------------
@@ -101,7 +102,7 @@ class ElegooRover(RoverInterface):
         speed = min(DEFAULT_PWM_SPEED, MAX_PWM_SPEED)
         duration = min(1.5, abs(distance_m) * SECONDS_PER_METER)
         try:
-            self._send_cmd({"N": 3 , "D1": d1, "D2":speed})
+            self._send_cmd({"H": "1", "N": 3, "D1": d1, "D2": speed})
             time.sleep(duration)
         finally:
             self._stop_motors()
@@ -114,10 +115,10 @@ class ElegooRover(RoverInterface):
         """Turn in place (+left / CCW, -right / CW) with guaranteed stop."""
         if abs(angle_deg) < 1.0:
             return self.get_telemetry()
-        d1 = 2 if angle_deg > 0 else 1  # 2=left, 1=right
+        d1 = 1 if angle_deg > 0 else 2  # V4.0-New: 1=Left, 2=Right
         duration = min(1.2, abs(angle_deg) * SECONDS_PER_DEGREE)
         try:
-            self._send_cmd({"N": 3, "D1": d1, "D2": min(DEFAULT_PWM_SPEED, MAX_PWM_SPEED)})
+            self._send_cmd({"H": "1", "N": 3, "D1": d1, "D2": min(DEFAULT_PWM_SPEED, MAX_PWM_SPEED)})
             time.sleep(duration)
         finally:
             self._stop_motors()
@@ -125,10 +126,10 @@ class ElegooRover(RoverInterface):
         return self.get_telemetry()
 
     def pan_tilt(self, pan_deg: float, tilt_deg: float) -> RoverTelemetry:
-        """Aim the single-axis front servo (tilt is fixed on stock ELEGOO V4.0)."""
+        """Aim the single-axis front servo (V4.0-New expects angle * 10, so 90° = 900)."""
         clamped_pan = max(-70.0, min(70.0, pan_deg))
-        servo_angle = int(round(90.0 + clamped_pan))
-        self._send_cmd({"N": 5, "D1": 1, "D2": max(20, min(160, servo_angle))})
+        servo_angle = max(20, min(160, int(round(90.0 + clamped_pan))))
+        self._send_cmd({"H": "1", "N": 5, "D1": 1, "D2": servo_angle * 10})
         self._pose.pan_deg = clamped_pan
         self._pose.tilt_deg = max(-35.0, min(35.0, tilt_deg))
         return self.get_telemetry()
