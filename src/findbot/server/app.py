@@ -55,6 +55,16 @@ async def lifespan(_app: FastAPI):
         session.vlm = client
 
     models = ModelManager(on_change=_use_client)
+
+    async def _escalate_to_strong_vlm():
+        assert models is not None
+        strong = next((s for s in models.specs if "35b" in s.id.lower()), None)
+        if strong is None or (models.current and models.current.id == strong.id):
+            return None
+        await models.switch(strong.id)
+        return models.client if models.status == "ready" else None
+
+    session._escalate_vlm = _escalate_to_strong_vlm
     switch_task = asyncio.create_task(models.switch(models.default_id))
     yield
     switch_task.cancel()

@@ -18,9 +18,15 @@ EventCallback = Callable[[dict[str, Any]], Awaitable[None]]
 class SearchSession:
     """Manages the explore -> confirm -> refine -> beacon lifecycle."""
 
-    def __init__(self, rover: RoverInterface, vlm: VLMClient) -> None:
+    def __init__(
+        self,
+        rover: RoverInterface,
+        vlm: VLMClient,
+        escalate_vlm: Callable[[], Awaitable[VLMClient | None]] | None = None,
+    ) -> None:
         self.rover = rover
         self.vlm = vlm
+        self._escalate_vlm = escalate_vlm
         self._listeners: set[EventCallback] = set()
         self._task: asyncio.Task[None] | None = None
 
@@ -34,6 +40,8 @@ class SearchSession:
         self.pending_image_b64: str | None = None
         self.visited_locations: set[tuple[float, float]] = set()  # (x, y) coordinates of visited rover poses
         self.sightings: list[Sighting] = []
+        self.candidate_frames: list[tuple[Sighting, bytes]] = []
+        self.escalated: bool = False
         self.stuck_turns:int = 0
         self.last_drive_stalled:bool = False
         self.initial_scan_turns:int = 0
@@ -92,6 +100,8 @@ class SearchSession:
         self.visited_locations = set()
         self.active_target:str = self.target_query
         self.sightings = []
+        self.candidate_frames = []
+        self.escalated = False
         self.stuck_turns = 0
         self.initial_scan_turns = 0
         self.last_drive_stalled = False
@@ -259,22 +269,26 @@ class SearchSession:
                     )
                     bbox = self._normalize_bbox(decision.target_bbox)
                     if decision.confidence >= .45 or bbox is not None:
-                        self.sightings.append(
-                            Sighting(
-                                step=self.step_num,
-                                description=decision.candidate_description or "unknown object",
-                                confidence=decision.confidence,
-                                rover_x=tel.pose.x,
-                                rover_y=tel.pose.y,
-                                rover_yaw_deg=tel.pose.yaw_deg,
-                                horiz="left" if bbox and (bbox[0] + bbox[2]) / 2 < 0.33 else "right" if bbox and (bbox[0] + bbox[2]) / 2 > 0.66 else "center",
-                            )
+                        sighting = Sighting(
+                            step=self.step_num,
+                            description=decision.candidate_description or "unknown object",
+                            confidence=decision.confidence,
+                            rover_x=tel.pose.x,
+                            rover_y=tel.pose.y,
+                            rover_yaw_deg=tel.pose.yaw_deg,
+                            horiz="left" if bbox and (bbox[0] + bbox[2]) / 2 < 0.33 else "right" if bbox and (bbox[0] + bbox[2]) / 2 > 0.66 else "center",
                         )
+                        self.sightings.append(sighting)
+                        self.candidate_frames.append((sighting, frame_jpg))
                     if self.initial_scan_turns < 3 and decision.confidence < 0.85 and decision.action != "ask_user":
                         scan = await self._scan_room()
                         if scan is not None:
                             decision.action, decision.value = scan
                     elif decision.confidence < 0.60 and decision.action != "ask_user":
+                        # Phase 2: if the 360° scan finished without a high-confidence hit,
+                        # swap to the bigger VLM ONCE to batch-verify every saved frame!
+                        if self.initial_scan_turns >= 3 and not self.escalated and self._escalate_vlm:
+                            await self._batch_verify_candidates(tel)
                         recovery = self._recover_best_sighting(tel)
                         if recovery is not None:
                             decision.action, decision.value = recovery
@@ -490,6 +504,46 @@ class SearchSession:
                 diff = ((best.rover_yaw_deg - tel.pose.yaw_deg + 180) % 360) - 180
                 if(abs(diff) > 15):
                     return ("turn_left", min(90.0, diff)) if (diff > 0) else ("turn_right", min(90.0, abs(diff)))       
-        return None    
+        return None
 
+    # ------------------------------------------------------------------
+    # TODO (Hybrid Two-Phase Batch Escalation):
+    #   1. Guard: if `self.escalated` or `not self._escalate_vlm` or `not self.candidate_frames`:
+    #        return None
+    #   2. Set `self.escalated = True` (guarantees at most ONE model swap per search!)
+    #   3. Load the bigger VLM once: `strong_vlm = await self._escalate_vlm()`
+    #      If `strong_vlm is None`, return None.
+    #   4. Loop `for sighting, jpg in self.candidate_frames:`:
+    #        call `verdict = await strong_vlm.decide(image_jpeg=jpg, target_query=self.active_target,
+    #            refinements=self.refinements, rejections=self.rejections, telemetry=tel,
+    #            step_num=sighting.step, recent_actions=self.recent_actions,
+    #            visited_count=len(self.visited_locations), already_visited=True, sightings=self.sightings)`
+    #        update `sighting.confidence = verdict.confidence`
+    #        (and `if verdict.candidate_description: sighting.description = verdict.candidate_description`)
+    #   5. Return `max(self.sightings, key=lambda s: (s.confidence, -s.step))` if `self.sightings` else `None`.
+    # ------------------------------------------------------------------
+    async def _batch_verify_candidates(self, tel) -> Sighting | None:
+        if(self.escalated or not self._escalate_vlm or not self.candidate_frames):
+            return None
+        self.escalated = True
+        strong_vlm = await self._escalate_vlm()
+        if strong_vlm is None:
+            return None
+        for sighting, image in self.candidate_frames:
+            final = await strong_vlm.decide(
+                image_jpeg=image,
+                target_query=self.active_target,
+                refinements=self.refinements,
+                rejections=self.rejections,
+                telemetry=tel,
+                step_num=sighting.step,
+                recent_actions=self.recent_actions,
+                visited_count=len(self.visited_locations),
+                already_visited=True,
+                sightings=self.sightings,
+            )
+            sighting.confidence = final.confidence
+            if final.candidate_description:
+                sighting.description = final.candidate_description
+        return max(self.sightings, key=lambda s: (s.confidence, -s.step))
     
