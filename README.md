@@ -3,78 +3,86 @@
 **Interactive Run Replayer & Eval Dashboard:** https://gabriellehandy.github.io/findbot/  
 **Portfolio:** https://gabriellehandy.github.io/portfolio/
 
-A privacy-first, **100% local** mobile search robot (<$200 target hardware) that explores cluttered rooms using local Vision-Language Models (VLMs), sends candidate photos with bounding boxes to a phone-friendly PWA over home Wi-Fi, refines its search from human-in-the-loop feedback (*"No, it's smaller"*), and enters **Beacon Mode** (chime + blinking LED) once confirmed.
+I built **FindBot** to see how far I could push a **100% local, privacy-first** vision-language robot without sending a single camera frame to the cloud. You ask it to find something (*"find my small red mug"*), it explores the room using a local VLM, sends candidate photos with bounding boxes to a web UI over home Wi-Fi, lets you correct it (*"no, it's smaller"*), and turns on **Beacon Mode** once you confirm it found the right thing.
+
+I started in **MuJoCo 3D simulation** so I could benchmark prompts, guardrails, and models safely before wiring up real hardware — an **ELEGOO Smart Robot Car Kit V4.0** (~$50).
 
 ---
 
-## System Architecture
+## How It Works
 
 ```mermaid
 flowchart LR
     USER["Phone / Browser PWA\n(Home Wi-Fi, Zero Cloud)"] <--> WS["FastAPI + WebSockets\n(findbot.server)"]
-    WS <--> AGENT["ReAct VLM Search Agent\n(session.py + Deterministic Guardrails)"]
-    AGENT <--> VLM["Local VLM Backend\n(Ollama qwen2.5vl:7b / llama.cpp qwen3.6-35b)"]
+    WS <--> AGENT["ReAct VLM Search Agent\n(session.py + Guardrails)"]
+    AGENT <--> ROUTER["Two-Phase Hybrid Router\n(7B Scan → 1× 35B Batch Verify)"]
     AGENT <--> IFACE["RoverInterface\n(rover/base.py)"]
     IFACE --> SIM["SimulatedRover\n(MuJoCo 3D Cluttered Room)"]
-    IFACE -. "V2 Hardware" .-> HW["ElegooRover\n(ELEGOO V4.0 ESP32 + Ultrasonic + IMU)"]
+    IFACE --> HW["ElegooRover\n(ELEGOO V4.0 · ESP32-S3 + UNO R3)"]
     EVAL["Headless Eval Harness\n(evals/run_eval.py)"] --> AGENT
 ```
 
 ---
 
-## Headless MuJoCo Eval Benchmarks (4 Logged Experiments)
+## Headless MuJoCo Eval Benchmarks
 
-Every change was measured across 6 cluttered-room search tasks (`small_red_mug`, `large_red_bottle`, `blue_ball`, `blue_headphones`, `yellow_notebook`, `green_backpack`) with strict distance-to-target grading (`evals/EXPERIMENT_LOG.md`):
+Before touching hardware, I tested every change across the same 6 cluttered-room search tasks (`small_red_mug`, `large_red_bottle`, `blue_ball`, `blue_headphones`, `yellow_notebook`, `green_backpack`) with strict distance-to-target grading (`evals/EXPERIMENT_LOG.md`):
 
-| Experiment | Model | Key Engineering Change | Strict Success | False Positives | Avg Steps | Avg Latency / Step |
+| Experiment | Model | What I Changed | Strict Success | Spotted (`>1.1m`) | Avg Steps | Avg Latency / Step |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: |
 | **Exp 1** | `qwen2.5vl:7b` | Baseline VLM agent | `33.3%` | `0.0%` | `8.83` | `4.67s` |
-| **Exp 2** | `qwen2.5vl:7b` | Conditional 360° scan + odometry stall detection + loop breakers | `33.3%` | `16.7%` | `7.33` | `3.58s` |
-| **Exp 3** | `qwen3.6-35b` | Upgraded local VLM (`llama-server`), same agent & guardrails | **`66.7%`** *(100% visual find)* | `33.3%` | **`3.67`** | `21.08s` |
-| **Exp 4** | `qwen2.5vl:7b` | Upgraded 3D MuJoCo geometry (mug handle, notebook spine/pages, backpack straps) | **`50.0%`** | `16.7%` | `5.83` | **`3.35s`** |
+| **Exp 2** | `qwen2.5vl:7b` | 360° scan + odometry stall guard + loop breakers | `33.3%` | `16.7%` | `7.33` | `3.58s` |
+| **Exp 3** | `qwen3.6-35b` | Bigger local VLM (`llama-server`), exact same robot code | **`66.7%`** *(100% visual find)* | `33.3%` | **`3.67`** | `21.08s` |
+| **Exp 4** | `qwen2.5vl:7b` | Detailed MuJoCo shapes (mug handle, notebook spine/pages, backpack straps) | **`50.0%`** | `16.7%` | `5.83` | **`3.35s`** |
 
-> **Key Takeaway:** Exp 2 → Exp 3 isolated **perception vs. control** (`qwen3.6-35b` achieved **0 timeouts** and found all 6 targets visually in 3.67 avg steps), while Exp 4 proved richer visual cues lifted the fast 7B model from `33.3%` → **`50.0%`** at `3.35s`/step!
-
----
-
-## Engineering Highlights
-- **Deterministic Navigation & Safety Guardrails (`tests/test_guardrails.py`):**
-  - Standardized `0..1000` normalized bounding-box coordinates enforced via required Pydantic schema fields.
-  - **Odometry Stall Detection** & **Conditional 360° "Scan-Until-Spotted"** to escape overhang stalls and locate objects behind the rover.
-  - **Off-Center Approach Nudge**, `pan_tilt` loop breaker, and `stuck_turns` oscillation breaker.
-- **OpenGL Thread-Affinity Fix (`sim/rover.py`):** Pinned MuJoCo offscreen rendering to a dedicated single-worker `ThreadPoolExecutor(max_workers=1)` to eliminate multithreaded OpenGL RGB stripe corruption, paired with double-buffered frame preloading in the PWA.
-- **Hardware-Ready Abstraction (`rover/base.py`):** `SimulatedRover` implements `RoverInterface` (`drive`, `turn`, `pan_tilt`, `capture_frame`, `get_obstacle_distances`, `set_beacon`) so physical hardware (ELEGOO V4.0 ESP32 + ultrasonic + MPU-6050 IMU) swaps in with zero agent changes.
+**What I learned:** Exp 1 showed me most misses weren't vision failures — the robot was getting stuck in loops. Exp 3 proved swapping to a bigger model doubled strict success and hit **0 timeouts**, but at `~21s/step` on my 8 GB GPU. And Exp 4 surprised me: without changing a single line of AI code, making the 3D objects look more realistic jumped the fast `7B` model from `33.3%` to **`50.0%`**!
 
 ---
 
-## V2 Roadmap & Engineering Rationale
+## What I Built in V2
 
-Every planned V2 upgrade directly targets a bottleneck uncovered in the V1 MuJoCo eval traces and live replays:
+Every V2 piece fixes a real bottleneck I watched in the V1 replays:
 
-1. **FIFO Goal-Lock / Candidate Verification Queue (`_recover_oldest_sighting`)**
-   - *Why:* Watching the live replays revealed that when a guardrail turns the rover and pushes the first candidate out of view, a stateless VLM gets distracted by new objects and abandons the unverified sighting. Locking onto the oldest unverified sighting (`self.sightings[0]`) and steering back via shortest-angle wrap until verified or rejected prevents wasted steps.
-2. **Hybrid 7B / 35B Local VLM Router**
-   - *Why:* Exp 3 vs. Exp 4 quantified a sharp accuracy-vs-latency tradeoff on 8 GB VRAM (`qwen2.5vl:7b` runs at `3.35s/step`, while `qwen3.6-35b` achieves `100%` visual find rate with 0 timeouts). Exploring with fast 7B and escalating to 35B only on ambiguous or low-confidence frames gives both speed and accuracy.
-3. **Sim-to-Real Hardware Transfer (`ElegooRover(RoverInterface)`)**
-   - *Why:* Because the search agent only talks to `RoverInterface`, swapping `SimulatedRover` for an **ELEGOO Smart Robot Car V4.0** (Arduino UNO R3 + ESP32-CAM flashed to home Wi-Fi STA mode + HC-SR04 ultrasonic + MPU-6050 gyro, ~\$50) tests the exact same local VLM & guardrail stack on real cluttered living-room floors with zero cloud dependencies.
-4. **Overhang-Aware Distance Guardrails & Visual-Find vs. Approach Metrics**
-   - *Why:* Live replays showed that `blue_headphones` (physically blocked at `1.38m` by the coffee table) and `yellow_notebook` (recognized at `2.12m` by 35B) were visually spotted correctly but triggered premature `ask_user` calls outside the `1.10m` Beacon threshold. Tracking Visual Find Rate separately from Strict Approach Success and tightening early-ask distance checks closes this gap.
+- **Best-Sighting Goal-Lock (`_recover_best_sighting`):** Originally I considered locking onto the *oldest* sighting (FIFO), then realized a noisy `46%` glimpse early on would waste steps. Now the rover finishes its 360° scan (with an early exit if it hits `≥ 85%` confidence), remembers every sighting above `45%`, and pivots straight back to the **highest-confidence match** (using earliest step as the tie-breaker).
+- **Two-Phase Batch Escalation Router (`_batch_verify_candidates`):** My 8 GB GPU can only hold one model at a time, so ping-ponging `7B ↔ 35B` per frame would lose all speed gains to reload time. Instead, fast `7B` runs the whole 360° scan and caches candidate JPEGs; only if nothing clears `85%` does it swap to `35B` **at most once** to batch-verify every saved frame before steering to the winner.
+- **Sim-to-Real Hardware Adapter (`ElegooRover`):** Implements the same `RoverInterface` contract as MuJoCo over local Wi-Fi HTTP (`GET /capture`, `POST /cmd`), with:
+  - Capped PWM speed/duration, ultrasonic stop guard (`<= 0.25m`), and guaranteed motor-stop inside `try / finally` (keeping pose updates and `return` *outside* `finally:` so exceptions aren't swallowed).
+  - Noisy ultrasonic parsing with last-good fallback and range clamping (`[0.02, 4.0]m`).
+  - Zero-dependency `.env` loading in `config.py` (`FINDBOT_ROVER_MODE=elegoo`).
+- **Offline Unit Test Suite (11/11 passing):** Covers bbox normalization/guardrails, obstacle avoidance, best-sighting tie-breaking, `ElegooRover` safety invariants, and 1-swap batch escalation (`tests/test_guardrails.py`, `tests/test_elegoo_rover.py`, `tests/test_hybrid_router.py`).
+
+---
+
+## Hardware Bring-Up Notes (ELEGOO V4.0)
+
+I flashed custom local-Wi-Fi firmware (`ESP32S3-Camera-V1.3`, zero cloud / zero ElegooKit app) and dug directly into ELEGOO's official source repos when things didn't talk at first — which caught **four real bugs**:
+1. The `ESP32S3-Camera-V1.3` talks to the Arduino UNO R3 over **`Serial2` (`RX=3, TX=40 @ 9600`)**, not `Serial0`.
+2. The newer `V4.0-New` UNO firmware expects `"H": "1"` and replies `{1_42}` (a naive `\d+` regex grabs the `1` instead of `42`!).
+3. Turn directions are `D1: 1 = Left`, `D1: 2 = Right`.
+4. The servo command `N: 5` divides `D2` by `10`, so `90°` has to be sent as `900`.
+
+**Current status:** Wi-Fi, 8 MB PSRAM, live ultrasonic readings (`{1_4}`), and servo control (`{1_ok}`) are all working over local Wi-Fi. While debugging `Camera: 0x105`, I found a physical rip in the `BXF5001-5640-V3.0` 24-pin camera ribbon cable — once the replacement arrives, FindBot is ready for its first real living-room run!
 
 ---
 
 ## Quickstart (Local)
 
 ```powershell
-# 1. Install dependencies
-uv sync
+# 1. Install dependencies (including pytest)
+uv sync --extra dev
 
 # 2. Pull a local vision model in Ollama
 ollama pull qwen2.5vl:7b
 
-# 3. Launch FindBot (MuJoCo sim + PWA)
+# 3. Copy .env.example to .env (use FINDBOT_ROVER_MODE=sim or elegoo)
+copy .env.example .env
+
+# 4. Run unit tests (11/11 offline, no GPU or car required)
+uv run --extra dev pytest -v
+
+# 5. Launch FindBot (MuJoCo sim or real ELEGOO car)
 uv run uvicorn findbot.server.app:app --host 0.0.0.0 --port 8000
 
-# 4. Run unit tests & headless eval harness
-uv run pytest -v
+# 6. Run the headless MuJoCo eval harness
 uv run python evals/run_eval.py --model-id qwen2.5vl-7b --max-steps 12 --tag my-run
 ```
