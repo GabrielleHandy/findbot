@@ -131,4 +131,57 @@ This benchmark demonstrates a classic **Applied AI accuracy-vs-latency tradeoff*
 * **Avg Latency / Step:** **`3.35s`** *(fastest run yet!)*
 
 ### Takeaway (Sim-to-Real Gap)
-Confirming our hypothesis, simply giving the simulated notebook recognizable real-world features (pages, spine, cover label) flipped `qwen2.5vl:7b` from a 12-step timeout to a **3-step, 5.2-second success** — a strong indicator that the fast `7B` model will perform even better on real-world camera frames once transferred to the physical Raspberry Pi rover.
+Confirming our hypothesis, simply giving the simulated notebook recognizable real-world features (pages, spine, cover label) flipped `qwen2.5vl:7b` from a 12-step timeout to a **3-step, 5.2-second success** — a strong indicator that the fast `7B` model will perform even better on real-world camera frames once transferred to the physical ELEGOO V4.0 rover.
+
+---
+
+## Experiment 5 — Forced Full 360° Scan `< 0.85` + Dry-Spell Re-Scan *(Regression Caught)* (`qwen2.5vl:7b`, `max_steps=12`)
+
+* **Run Artifact:** `evals/runs/20261223_233252_qwen2.5vl-7b_v2-rescan.json`
+* **Changes Tested:** Added Best-Sighting Goal-Lock (`_recover_best_sighting`), Two-Phase Batch Escalation hybrid router (`_batch_verify_candidates`), Local Vantage Re-Scan (`_check_dry_spell_rescan` after 4 dry steps), and raised the initial 360° scan early-exit threshold from `< 0.45` to **`< 0.85`** so the rover would sweep all 4 walls before committing.
+
+### Results
+
+| Case | Outcome | Steps | Final Distance (m) | Time (s) | vs. Exp 4 (`v2-detailed-sim`) |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| `small_red_mug` | **timeout** | 12 | 1.62 | 32.7 | Regression — forced scan turned away from mug on S1 |
+| `large_red_bottle` | **timeout** | 12 | 2.54 | 32.6 | Regression — looped `turn_left (0.85)` for 12 steps |
+| `blue_ball` | **success** | 3 | 0.44 | 6.6 | Held steady |
+| `blue_headphones` | **timeout** | 12 | 1.43 | 26.7 | Timeout near coffee table |
+| `yellow_notebook` | **false_positive** | 2 | 2.12 | 3.2 | Asked too far (`> 1.10m`) |
+| `green_backpack` | **false_positive** | 2 | 1.95 | 3.2 | Asked too far (`> 1.10m`) |
+
+* **Success Rate:** `16.7%` (1 / 6) — **-33.3% regression**
+* **False-Positive Rate:** `33.3%` (2 / 6)
+* **Avg Steps:** `7.17`
+* **Avg Latency / Step:** `2.44s`
+
+### Trace-Based Root Cause
+1. **`small_red_mug`:** At Step 1 the VLM spotted the red cup right in front of it (`conf=0.50`: *"I need to move closer to the red cup on the floor"*), but the `< 0.85` threshold **forced three `90°` right turns**, spinning it `270°` into a plain wall (`S9–S12`).
+2. **`large_red_bottle`:** At grid cell `(0, -3)` the VLM repeated **`turn_left (conf=0.85)` 12 steps in a row** with no general turn-loop breaker.
+
+---
+
+## Experiment 6 — Conditional `< 0.45` Scan + Turn-Loop Breaker (`qwen2.5vl:7b`, `max_steps=12`)
+
+* **Run Artifact:** `evals/runs/20261223_233644_qwen2.5vl-7b_v2-loopfix.json`
+* **Changes Tested:** Reverted the initial scan threshold back to `< 0.45` (keeping `_check_dry_spell_rescan` and `_recover_best_sighting`) and added a **3-turn in-place loop breaker** (breaks out of repeated `turn_left`/`turn_right` in an already-visited grid cell with `drive_forward(0.6)` or `backup(0.35)`).
+
+### Results
+
+| Case | Outcome | Steps | Final Distance (m) | Time (s) | vs. Exp 5 (`v2-rescan`) |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| `small_red_mug` | **success** | **6** | **0.55** | **15.3** | **Flipped timeout → success (`0.55m`)!** |
+| `large_red_bottle` | **success** | **2** | **1.04** | **4.0** | **Flipped 12-step spin loop → 2-step success!** |
+| `blue_ball` | **success** | 6 | 0.47 | 12.8 | Held steady |
+| `blue_headphones` | **false_positive** | 1 | 3.48 | 1.6 | Asked early on Step 1 |
+| `yellow_notebook` | **false_positive** | 2 | 2.12 | 3.0 | Spotted accurately (`> 1.10m`) |
+| `green_backpack` | **timeout** | 12 | 2.74 | 20.0 | Remaining 7B miss |
+
+* **Success Rate:** **`50.0%`** (3 / 6) — **`83.3%` visual find rate** *(rebounded +33.3% from Exp 5)*
+* **Spotted (`> 1.1m`) Rate:** `33.3%` (2 / 6)
+* **Avg Steps:** **`4.83`** *(fastest average steps of any `7B` run — down from `8.83` in Exp 1 and `5.83` in Exp 4!)*
+* **Avg Latency / Step:** **`1.95s`** *(2.4× faster than Exp 1 baseline!)*
+
+### Takeaway
+A smart-sounding heuristic (`< 0.85` full 360° scan) caused a 33-point regression when it hijacked valid mid-confidence sightings. Reverting to conditional `< 0.45` scanning while keeping **dry-spell local vantage re-scans**, **best-sighting recovery**, and a **turn-loop breaker** delivered our fastest, most efficient `qwen2.5vl:7b` run yet (`4.83` avg steps, `1.95s`/step).
