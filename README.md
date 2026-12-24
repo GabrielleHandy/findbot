@@ -33,9 +33,11 @@ Before touching hardware, I tested every change across the same 6 cluttered-room
 | **Exp 1** | `qwen2.5vl:7b` | Baseline VLM agent | `33.3%` | `0.0%` | `8.83` | `4.67s` |
 | **Exp 2** | `qwen2.5vl:7b` | 360° scan + odometry stall guard + loop breakers | `33.3%` | `16.7%` | `7.33` | `3.58s` |
 | **Exp 3** | `qwen3.6-35b` | Bigger local VLM (`llama-server`), exact same robot code | **`66.7%`** *(100% visual find)* | `33.3%` | **`3.67`** | `21.08s` |
-| **Exp 4** | `qwen2.5vl:7b` | Detailed MuJoCo shapes (mug handle, notebook spine/pages, backpack straps) | **`50.0%`** | `16.7%` | `5.83` | **`3.35s`** |
+| **Exp 4** | `qwen2.5vl:7b` | Detailed MuJoCo shapes (mug handle, notebook spine/pages, backpack straps) | **`50.0%`** | `16.7%` | `5.83` | `3.35s` |
+| **Exp 5** | `qwen2.5vl:7b` | Forced 360° scan (`< 0.85`) + dry-spell re-scan *(regression caught!)* | `16.7%` | `33.3%` | `7.17` | `2.44s` |
+| **Exp 6** | `qwen2.5vl:7b` | Conditional scan (`< 0.45`) + turn-loop breaker + dry-spell re-scan | **`50.0%`** *(83.3% visual)* | `33.3%` | **`4.83`** | **`1.95s`** |
 
-**What I learned:** Exp 1 showed me most misses weren't vision failures — the robot was getting stuck in loops. Exp 3 proved swapping to a bigger model doubled strict success and hit **0 timeouts**, but at `~21s/step` on my 8 GB GPU. And Exp 4 surprised me: without changing a single line of AI code, making the 3D objects look more realistic jumped the fast `7B` model from `33.3%` to **`50.0%`**!
+**What I learned:** Exp 1 showed me most misses weren't vision failures — the robot was getting stuck in loops. Exp 3 proved swapping to a bigger model doubled strict success and hit **0 timeouts**, but at `~21s/step` on my 8 GB GPU. Exp 4 surprised me: without changing a single line of AI code, making the 3D objects look more realistic jumped `7B` from `33.3%` to **`50.0%`**. And **Exp 5 → Exp 6** is my favorite eval catch: forcing a full 360° scan below `0.85` sounded smart on paper, but the traces showed it spun away from a visible red mug at `0.50` into a blank wall — dropping success to `16.7%`. Restoring `< 0.45` and adding a 3-turn loop-breaker immediately flipped both `small_red_mug` and `large_red_bottle` to **success**, bringing `7B` down to **`4.83` avg steps** and **`1.95s/step`**!
 
 ---
 

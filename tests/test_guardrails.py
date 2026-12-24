@@ -92,4 +92,18 @@ def test_recover_best_sighting(session):
     assert session._recover_best_sighting(tel) == ("turn_right", 70.0)
 
 
+def test_dry_spell_triggers_local_vantage_rescan(session: SearchSession) -> None:
+    session.initial_scan_turns = 3  # initial scan already finished
+    assert session._check_dry_spell_rescan(False) is False  # 1
+    assert session._check_dry_spell_rescan(False) is False  # 2
+    assert session._check_dry_spell_rescan(True) is False   # sighting resets streak!
+    assert session.dry_steps == 0
+    for _ in range(3):
+        assert session._check_dry_spell_rescan(False) is False
+    # 4th dry step triggers an in-place 360° vantage re-scan
+    assert session._check_dry_spell_rescan(False) is True
+    assert session.initial_scan_turns == 0
+    assert session.dry_steps == 0
+
+
                         

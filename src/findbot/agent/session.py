@@ -45,6 +45,7 @@ class SearchSession:
         self.stuck_turns:int = 0
         self.last_drive_stalled:bool = False
         self.initial_scan_turns:int = 0
+        self.dry_steps: int = 0
 
 
     def add_listener(self, cb: EventCallback) -> None:
@@ -104,6 +105,7 @@ class SearchSession:
         self.escalated = False
         self.stuck_turns = 0
         self.initial_scan_turns = 0
+        self.dry_steps = 0
         self.last_drive_stalled = False
 
 
@@ -268,7 +270,8 @@ class SearchSession:
                         f"Step {self.step_num} [{decision.action} conf={decision.confidence:.2f}]: {decision.thought}"
                     )
                     bbox = self._normalize_bbox(decision.target_bbox)
-                    if decision.confidence >= .45 or bbox is not None:
+                    saw_candidate = decision.confidence >= .45 or bbox is not None
+                    if saw_candidate:
                         sighting = Sighting(
                             step=self.step_num,
                             description=decision.candidate_description or "unknown object",
@@ -280,7 +283,15 @@ class SearchSession:
                         )
                         self.sightings.append(sighting)
                         self.candidate_frames.append((sighting, frame_jpg))
-                    if self.initial_scan_turns < 3 and decision.confidence < 0.85 and decision.action != "ask_user":
+                    if self._check_dry_spell_rescan(saw_candidate):
+                        await self._emit(
+                            {
+                                "type": "log",
+                                "step": self.step_num,
+                                "text": "Dry spell (4 steps without a sighting) — starting a local 360° vantage scan...",
+                            }
+                        )
+                    if self.initial_scan_turns < 3 and decision.confidence < 0.45 and decision.action != "ask_user":
                         scan = await self._scan_room()
                         if scan is not None:
                             decision.action, decision.value = scan
@@ -358,6 +369,19 @@ class SearchSession:
                             decision.action, decision.value = ("turn_left", 25.0)
                         elif cx > 0.66:
                             decision.action, decision.value = ("turn_right", 25.0)
+
+                # General turn-loop breaker: escape repeated in-place turning (e.g., 12x turn_left!)
+                if decision.action in ("turn_left", "turn_right") and already_visited:
+                    self.stuck_turns += 1
+                    if self.stuck_turns >= 3:
+                        if tel.obstacles.front >= 0.45:
+                            decision.action, decision.value = ("drive_forward", 0.6)
+                        else:
+                            decision.action, decision.value = ("backup", 0.35)
+                        self.stuck_turns = 0
+                        await self._emit({"type": "log", "step": self.step_num, "text": f"Turn-loop breaker: escaping spin → {decision.action}({decision.value:.2f})"})
+                elif decision.action not in ("turn_left", "turn_right"):
+                    self.stuck_turns = 0
 
                 # Execute rover motion
                 if decision.action =="drive_forward" and self.last_drive_stalled:
@@ -495,6 +519,18 @@ class SearchSession:
         else:
             return {"override": "false", "action": "continue"}
         
+    def _check_dry_spell_rescan(self, saw_candidate: bool, threshold: int = 4) -> bool:
+        """Reset the in-place 360° scan after `threshold` dry steps with no sighting."""
+        if saw_candidate:
+            self.dry_steps = 0
+            return False
+        self.dry_steps += 1
+        if self.initial_scan_turns >= 3 and self.dry_steps >= threshold:
+            self.initial_scan_turns = 0
+            self.dry_steps = 0
+            return True
+        return False
+
     def _recover_best_sighting(self, tel)-> tuple[str,float] |None:
         best = None
         diff = None
