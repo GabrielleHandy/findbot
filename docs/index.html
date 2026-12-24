@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FindBot — Local VLM Robotics Replay &amp; Evals</title>
+    <title>FindBot — 100% Local Visual Search Robot</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -13,7 +13,7 @@
     <style>
       :root {
         --bg: #080412;
-        --glass: linear-gradient(180deg, rgba(24, 30, 44, 0.68) 0%, rgba(14, 17, 28, 0.84) 100%);
+        --glass: linear-gradient(180deg, rgba(24, 30, 44, 0.68) 0%, rgba(14, 17, 28, 0.86) 100%);
         --border: rgba(255, 255, 255, 0.11);
         --border-subtle: rgba(255, 255, 255, 0.08);
         --rose: #f3b8d0;
@@ -31,141 +31,172 @@
         font-family: "Space Grotesk", system-ui, sans-serif;
         color: var(--text);
         background:
-          radial-gradient(circle at 18% 8%, rgba(255, 62, 165, 0.14), transparent 40%),
-          radial-gradient(circle at 82% 12%, rgba(56, 242, 255, 0.12), transparent 42%),
+          radial-gradient(circle at 12% 6%, rgba(255, 62, 165, 0.14), transparent 38%),
+          radial-gradient(circle at 88% 10%, rgba(56, 242, 255, 0.12), transparent 40%),
           var(--bg);
       }
 
-      /* Unified Single Top Navigation Bar (Option 2 Sizing & Borders + Cyber-Chrome) */
+      /* Minimal Top Bar */
       .topbar {
         position: sticky; top: 0; z-index: 20;
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
-        padding: 0.55rem 1.75rem;
-        background: rgba(11, 9, 20, 0.86);
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        padding: 0.65rem 1.75rem;
+        background: rgba(11, 9, 20, 0.84);
         backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
         border-bottom: 1px solid var(--border-subtle);
       }
-      .brand { display: flex; align-items: center; gap: 0.5rem; }
+      .brand { display: flex; align-items: center; gap: 0.55rem; }
       .brand h1 {
-        font-family: "Orbitron", sans-serif; font-size: 0.94rem; letter-spacing: 0.13em;
+        font-family: "Orbitron", sans-serif; font-size: 0.96rem; letter-spacing: 0.14em;
         background: linear-gradient(90deg, #fff, var(--rose), var(--cyan));
         -webkit-background-clip: text; background-clip: text; color: transparent;
       }
       .ver-pill {
-        padding: 0.14rem 0.48rem; border-radius: 999px;
+        padding: 0.14rem 0.5rem; border-radius: 999px;
         font-family: "Share Tech Mono", monospace; font-size: 0.64rem; color: var(--muted);
         background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
-      }
-
-      /* Centered Segmented Model Pill Switcher */
-      .mode-bar {
-        display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.2rem;
-        padding: 3px; border-radius: 999px;
-        background: rgba(18, 22, 34, 0.82);
-        border: 1px solid var(--border);
-      }
-      .seg-btn {
-        padding: 0.34rem 0.82rem; border-radius: 999px; border: 1px solid transparent;
-        background: transparent; color: var(--muted); font-family: inherit; font-size: 0.76rem;
-        font-weight: 500; cursor: pointer; transition: 0.16s ease; display: inline-flex; align-items: center; gap: 0.35rem;
-      }
-      .seg-btn:hover { color: #fff; }
-      .seg-btn.active-7b {
-        color: #fff; border-color: rgba(56, 242, 255, 0.65); background: rgba(56, 242, 255, 0.12);
-        box-shadow: 0 0 12px rgba(56, 242, 255, 0.24);
-      }
-      .seg-btn.active-35b {
-        color: #fff; border-color: rgba(255, 62, 165, 0.72); background: rgba(255, 62, 165, 0.16);
-        box-shadow: 0 0 14px rgba(255, 62, 165, 0.3);
-      }
-      .seg-btn.active-dual {
-        color: #fff; border-color: rgba(243, 184, 208, 0.65);
-        background: linear-gradient(135deg, rgba(56, 242, 255, 0.14), rgba(255, 62, 165, 0.18));
-        box-shadow: 0 0 12px rgba(255, 62, 165, 0.24);
       }
       .top-links { display: flex; align-items: center; gap: 0.45rem; }
       .top-link {
         font-family: "Share Tech Mono", monospace; font-size: 0.72rem; color: var(--muted);
-        text-decoration: none; padding: 0.24rem 0.6rem; border-radius: 999px;
+        text-decoration: none; padding: 0.28rem 0.68rem; border-radius: 999px;
         border: 1px solid var(--border); transition: 0.15s ease;
       }
       .top-link:hover { color: var(--cyan); border-color: rgba(56, 242, 255, 0.55); }
 
-      /* Main Stage Container */
-      .stage { max-width: 1320px; margin: 0 auto; padding: 1.15rem 1.75rem 2rem; display: flex; flex-direction: column; gap: 0.8rem; }
-
-      /* Subtle Target Case Selector Pills */
-      .case-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
-      .case-pill {
-        display: inline-flex; align-items: center; gap: 0.38rem;
-        padding: 0.24rem 0.68rem; border-radius: 999px;
-        border: 1px solid var(--border-subtle); background: rgba(18, 22, 34, 0.6);
-        color: var(--muted); font-size: 0.74rem; font-weight: 500; cursor: pointer; transition: 0.15s ease;
+      /* Single-Page Container */
+      .page {
+        max-width: 1280px; margin: 0 auto;
+        padding: 1.5rem 1.75rem 2.5rem;
+        display: flex; flex-direction: column; gap: 1.25rem;
       }
-      .case-pill:hover { color: #fff; border-color: rgba(243, 184, 208, 0.35); }
+
+      /* Split Hero (42% / 58%) */
+      .hero {
+        display: grid; grid-template-columns: 0.74fr 1fr; gap: 1.5rem; align-items: center;
+      }
+      @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } }
+      .hero-copy { display: flex; flex-direction: column; gap: 0.95rem; }
+      .eyebrow {
+        font-family: "Share Tech Mono", monospace; font-size: 0.7rem; letter-spacing: 0.14em;
+        color: var(--cyan); text-transform: uppercase;
+      }
+      .hero-title {
+        font-family: "Space Grotesk", sans-serif; font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+        font-weight: 700; line-height: 1.08; letter-spacing: -0.02em;
+      }
+      .hero-sub { font-size: 0.95rem; line-height: 1.55; color: #b8c4db; max-width: 46ch; }
+
+      .stat-strip { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .stat-badge {
+        padding: 0.34rem 0.72rem; border-radius: 8px;
+        background: rgba(18, 22, 34, 0.75); border: 1px solid var(--border);
+        font-family: "Share Tech Mono", monospace; font-size: 0.73rem; color: #e6eeff;
+      }
+      .stat-badge strong { color: var(--green); }
+      .stat-badge.cyan strong { color: var(--cyan); }
+      .stat-badge.pink strong { color: #ff8bc9; }
+
+      .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+      .cta-btn {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        padding: 0.52rem 1.08rem; border-radius: 999px; cursor: pointer;
+        font-family: inherit; font-size: 0.84rem; font-weight: 600;
+        text-decoration: none; transition: 0.16s ease;
+      }
+      .cta-btn.primary {
+        color: #fff; border: 1px solid rgba(255, 62, 165, 0.75);
+        background: rgba(255, 62, 165, 0.22);
+        box-shadow: 0 0 18px rgba(255, 62, 165, 0.32);
+      }
+      .cta-btn.primary:hover { background: rgba(255, 62, 165, 0.34); }
+      .cta-btn.ghost {
+        color: #e2eaf8; border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .cta-btn.ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+      /* Compact Model + Case Switcher */
+      .selector-stack {
+        display: flex; flex-direction: column; gap: 0.5rem;
+        padding-top: 0.65rem; border-top: 1px solid var(--border-subtle);
+      }
+      .model-pills { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; }
+      .seg-btn {
+        padding: 0.3rem 0.72rem; border-radius: 999px; border: 1px solid var(--border);
+        background: rgba(18, 22, 34, 0.65); color: var(--muted);
+        font-family: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.15s ease;
+      }
+      .seg-btn:hover { color: #fff; }
+      .seg-btn.active-7b {
+        color: #fff; border-color: rgba(56, 242, 255, 0.7); background: rgba(56, 242, 255, 0.14);
+        box-shadow: 0 0 12px rgba(56, 242, 255, 0.22);
+      }
+      .seg-btn.active-35b {
+        color: #fff; border-color: rgba(255, 62, 165, 0.72); background: rgba(255, 62, 165, 0.18);
+        box-shadow: 0 0 12px rgba(255, 62, 165, 0.26);
+      }
+      .case-bar { display: flex; flex-wrap: wrap; gap: 0.34rem; }
+      .case-pill {
+        display: inline-flex; align-items: center; gap: 0.34rem;
+        padding: 0.22rem 0.62rem; border-radius: 999px;
+        border: 1px solid var(--border-subtle); background: rgba(18, 22, 34, 0.55);
+        color: var(--muted); font-size: 0.72rem; cursor: pointer; transition: 0.15s ease;
+      }
+      .case-pill:hover { color: #fff; }
       .case-pill.active {
-        color: #fff; border-color: rgba(56, 242, 255, 0.6); background: rgba(56, 242, 255, 0.11);
-        box-shadow: 0 0 10px rgba(56, 242, 255, 0.18);
+        color: #fff; border-color: rgba(56, 242, 255, 0.55); background: rgba(56, 242, 255, 0.1);
       }
       .dot { width: 6px; height: 6px; border-radius: 50%; }
       .dot.success { background: var(--green); box-shadow: 0 0 6px var(--green); }
       .dot.timeout { background: var(--amber); }
       .dot.false_positive { background: var(--red); }
 
-      /* Cinema Focus Layout (Option 2 Exact Proportions: Wide Viewport + Sleek 340px Sidebar) */
-      .cinema-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: stretch; }
-      .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-      @media (max-width: 960px) { .cinema-grid, .dual-grid { grid-template-columns: 1fr; } }
-
-      /* Hero Video Viewport (Option 2 Exact Radius, Border & Aspect) */
+      /* Hero Video Viewport (Option 2 Exact Corner Brackets + Floating Player) */
+      .player-wrap { display: flex; flex-direction: column; gap: 0.45rem; }
       .viewport-card {
         position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden;
         background: #0a0d16; border: 1px solid var(--border);
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
       }
-      .viewport-card.pink-accent { border-color: rgba(255, 62, 165, 0.28); }
+      .viewport-card.pink-accent { border-color: rgba(255, 62, 165, 0.3); }
       .viewport-card img {
         position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-        opacity: 0; transition: opacity 0.3s ease;
+        opacity: 0; transition: opacity 0.28s ease; cursor: pointer;
       }
       .viewport-card img.loaded { opacity: 1; }
-      /* Subtle camera thirds reticle overlay */
       .viewfinder-grid {
         position: absolute; inset: 0; z-index: 1; pointer-events: none;
         background-image:
-          linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+          linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
         background-size: 33.33% 33.33%;
       }
       .model-chip {
         position: absolute; top: 12px; left: 12px; z-index: 3;
-        display: inline-flex; align-items: center; gap: 0.4rem;
-        padding: 0.24rem 0.68rem; border-radius: 999px;
-        font-family: "Space Grotesk", sans-serif; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em;
+        padding: 0.22rem 0.65rem; border-radius: 999px;
+        font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em;
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       }
-      .model-chip.m7b { background: rgba(14, 22, 34, 0.68); color: #d8f8ff; border: 1px solid rgba(56, 242, 255, 0.38); }
-      .model-chip.m35b { background: rgba(28, 16, 30, 0.7); color: #ffe0f0; border: 1px solid rgba(255, 62, 165, 0.42); }
+      .model-chip.m7b { background: rgba(14, 22, 34, 0.72); color: #d8f8ff; border: 1px solid rgba(56, 242, 255, 0.42); }
+      .model-chip.m35b { background: rgba(28, 16, 30, 0.74); color: #ffe0f0; border: 1px solid rgba(255, 62, 165, 0.46); }
 
-      /* Corner-Bracketed Camera HUD Bounding Box (Option 2 Exact!) */
+      /* Corner-Bracket Bounding Box */
       .bbox {
         position: absolute; z-index: 2;
-        border: 1px solid rgba(46, 242, 162, 0.65);
+        border: 1px solid rgba(46, 242, 162, 0.62);
         background: rgba(46, 242, 162, 0.06);
-        transition: all 0.28s ease; display: none;
+        transition: all 0.26s ease; display: none;
       }
-      .bbox::before, .bbox::after {
-        content: ""; position: absolute; inset: -4px; pointer-events: none;
-      }
+      .bbox::before, .bbox::after { content: ""; position: absolute; inset: -4px; pointer-events: none; }
       .bbox::before {
         background:
           linear-gradient(to right, var(--green) 2px, transparent 2px) 0 0,
           linear-gradient(to bottom, var(--green) 2px, transparent 2px) 0 0,
           linear-gradient(to left, var(--green) 2px, transparent 2px) 100% 0,
           linear-gradient(to bottom, var(--green) 2px, transparent 2px) 100% 0;
-        background-repeat: no-repeat;
-        background-size: 12px 12px;
-        filter: drop-shadow(0 0 6px rgba(46, 242, 162, 0.75));
+        background-repeat: no-repeat; background-size: 12px 12px;
+        filter: drop-shadow(0 0 6px rgba(46, 242, 162, 0.72));
       }
       .bbox::after {
         background:
@@ -173,37 +204,33 @@
           linear-gradient(to top, var(--green) 2px, transparent 2px) 0 100%,
           linear-gradient(to left, var(--green) 2px, transparent 2px) 100% 100%,
           linear-gradient(to top, var(--green) 2px, transparent 2px) 100% 100%;
-        background-repeat: no-repeat;
-        background-size: 12px 12px;
-        filter: drop-shadow(0 0 6px rgba(46, 242, 162, 0.75));
+        background-repeat: no-repeat; background-size: 12px 12px;
+        filter: drop-shadow(0 0 6px rgba(46, 242, 162, 0.72));
       }
       .bbox-tag {
         position: absolute; top: -4px; left: calc(100% + 10px);
-        padding: 3px 9px; border-radius: 5px;
-        background: rgba(24, 68, 52, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        padding: 3px 8px; border-radius: 5px;
+        background: rgba(24, 68, 52, 0.8); backdrop-filter: blur(8px);
         border: 1px solid rgba(46, 242, 162, 0.55); color: #e2fff2;
-        font-family: "Space Grotesk", sans-serif; font-size: 0.76rem; font-weight: 500; white-space: nowrap;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        font-size: 0.72rem; font-weight: 500; white-space: nowrap;
       }
-      .bbox.tag-left .bbox-tag {
-        left: auto; right: calc(100% + 10px);
-      }
+      .bbox.tag-left .bbox-tag { left: auto; right: calc(100% + 10px); }
 
-      /* Floating Frosted-Glass Player Bar INSIDE Bottom of Video (Option 2 Exact!) */
+      /* Floating Frosted Player Bar */
       .floating-player {
         position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4;
-        display: flex; align-items: center; gap: 0.8rem;
-        padding: 0.42rem 0.85rem 0.55rem; border-radius: 9px;
+        display: flex; align-items: center; gap: 0.78rem;
+        padding: 0.42rem 0.85rem 0.54rem; border-radius: 9px;
         background: rgba(16, 20, 30, 0.84);
         backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
         border: 1px solid var(--border);
       }
       .fp-btn {
-        background: transparent; border: none; color: #fff; font-size: 0.95rem;
+        background: transparent; border: none; color: #fff; font-size: 0.94rem;
         cursor: pointer; width: 24px; height: 24px; display: grid; place-items: center;
       }
       .fp-btn:hover { color: var(--cyan); }
-      .fp-time { font-family: "Share Tech Mono", monospace; font-size: 0.76rem; color: #cfd8ea; white-space: nowrap; }
+      .fp-time { font-family: "Share Tech Mono", monospace; font-size: 0.74rem; color: #cfd8ea; white-space: nowrap; }
       .stepper {
         flex: 1; display: flex; align-items: center; justify-content: space-between;
         position: relative; padding: 0 8px 13px; margin-top: 5px;
@@ -214,13 +241,12 @@
       }
       .s-dot {
         position: relative; z-index: 1; width: 9px; height: 9px; border-radius: 50%;
-        border: 1.5px solid #7f8da6; background: #262e40;
-        cursor: pointer; transition: 0.15s ease; padding: 0;
+        border: 1.5px solid #7f8da6; background: #262e40; cursor: pointer; padding: 0;
       }
       .s-dot::after {
         content: attr(data-label);
         position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-        font-family: "Share Tech Mono", monospace; font-size: 0.65rem; color: var(--muted);
+        font-family: "Share Tech Mono", monospace; font-size: 0.62rem; color: var(--muted);
       }
       .s-dot.done { background: #8da2bf; border-color: #b7c8e0; }
       .s-dot.active {
@@ -230,276 +256,254 @@
       }
       .s-dot.active::after { color: #fff; font-weight: 700; }
       .fp-status {
-        padding: 0.2rem 0.62rem; border-radius: 999px;
-        font-family: "Share Tech Mono", monospace; font-size: 0.7rem; white-space: nowrap;
+        padding: 0.18rem 0.58rem; border-radius: 999px;
+        font-family: "Share Tech Mono", monospace; font-size: 0.68rem; white-space: nowrap;
       }
-      .fp-status.success { background: rgba(46, 242, 162, 0.14); color: var(--green); border: 1px solid rgba(46, 242, 162, 0.4); }
-      .fp-status.timeout { background: rgba(255, 190, 59, 0.14); color: var(--amber); border: 1px solid rgba(255, 190, 59, 0.4); }
-      .fp-status.false_positive { background: rgba(255, 92, 122, 0.14); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.4); }
-
-      /* End Overlay */
-      .end-overlay {
-        position: absolute; inset: 0; z-index: 3;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem;
-        background: rgba(8, 6, 18, 0.72); backdrop-filter: blur(8px);
-        opacity: 0; pointer-events: none; transition: opacity 0.4s ease; padding-bottom: 48px; text-align: center;
+      .fp-status.success { background: rgba(46, 242, 162, 0.14); color: var(--green); border: 1px solid rgba(46, 242, 162, 0.42); }
+      .fp-status.timeout { background: rgba(255, 190, 59, 0.14); color: var(--amber); border: 1px solid rgba(255, 190, 59, 0.42); }
+      .fp-status.false_positive { background: rgba(255, 92, 122, 0.14); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.42); }
+      .live-caption {
+        display: flex; align-items: center; gap: 0.5rem;
+        padding: 0.42rem 0.72rem; border-radius: 8px;
+        background: rgba(18, 22, 34, 0.55); border: 1px solid var(--border-subtle);
+        font-size: 0.76rem; color: #c7d2e8; line-height: 1.4;
       }
-      .end-overlay.visible { opacity: 1; pointer-events: auto; }
-      .end-title { font-family: "Orbitron", sans-serif; font-size: 0.95rem; letter-spacing: 0.1em; }
-      .end-title.success { color: var(--green); }
-      .end-title.timeout { color: var(--amber); }
-      .end-title.false_positive { color: var(--red); }
-
-      /* Right Agent Reasoning Panel (Option 2 Exact Borders, Radii & Density!) */
-      .reasoning-card {
-        border-radius: 12px; padding: 1rem 1.05rem;
-        background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-        border: 1px solid var(--border); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-        display: flex; flex-direction: column; gap: 0.78rem;
-      }
-      .r-title {
-        display: flex; align-items: center; gap: 0.45rem;
-        font-size: 0.92rem; font-weight: 600; color: #fff;
-        padding-bottom: 0.6rem; border-bottom: 1px solid var(--border-subtle);
-      }
-      .r-label {
-        font-family: "Share Tech Mono", monospace; font-size: 0.64rem; letter-spacing: 0.11em;
-        color: var(--muted); text-transform: uppercase; margin-bottom: 0.3rem;
-      }
-      .query-box {
-        padding: 0.48rem 0.72rem; border-radius: 7px;
-        background: rgba(14, 18, 28, 0.72); border: 1px solid var(--border);
-        font-size: 0.82rem; color: #edf2ff;
-      }
-      .action-pill {
-        display: inline-flex; align-items: center; gap: 0.38rem;
-        padding: 0.3rem 0.75rem; border-radius: 999px;
-        font-family: "Share Tech Mono", monospace; font-size: 0.73rem;
-        color: #8eeeff; background: rgba(56, 242, 255, 0.1);
-        border: 1px solid rgba(56, 242, 255, 0.38);
-      }
-      .thought-box {
-        padding: 0.72rem 0.85rem; border-radius: 8px;
-        background: rgba(28, 35, 50, 0.56); border: 1px solid var(--border);
-        font-size: 0.8rem; line-height: 1.48; color: #dce4f7;
-      }
-      .thought-sub { font-size: 0.68rem; color: var(--muted); font-weight: 600; margin-bottom: 0.28rem; }
-      .exec-list {
-        flex: 1; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.26rem;
-        padding-right: 0.15rem;
-      }
-      .exec-list::-webkit-scrollbar { width: 4px; }
-      .exec-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
-      .exec-row {
-        display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-        padding: 0.4rem 0.65rem; border-radius: 7px; cursor: pointer;
-        font-family: "Space Grotesk", sans-serif; font-size: 0.78rem; color: var(--muted);
-        border: 1px solid transparent; transition: 0.14s ease;
-      }
-      .exec-row:hover { background: rgba(255, 255, 255, 0.04); color: #fff; }
-      .exec-row.active {
-        color: #fff; background: rgba(46, 242, 162, 0.09);
-        border-color: rgba(46, 242, 162, 0.35);
-      }
-      .exec-left { display: inline-flex; align-items: center; gap: 0.45rem; }
-      .exec-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); }
-      .exec-row.active .exec-dot { background: var(--green); box-shadow: 0 0 7px var(--green); }
-      .exec-check {
-        width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center;
-        background: rgba(46, 242, 162, 0.2); color: var(--green); font-size: 0.62rem; font-weight: 700;
-      }
-      .exec-active-pill {
-        padding: 0.12rem 0.45rem; border-radius: 999px;
-        background: rgba(46, 242, 162, 0.15); border: 1px solid rgba(46, 242, 162, 0.35);
-        color: var(--green); font-family: "Share Tech Mono", monospace; font-size: 0.62rem;
+      .live-caption .act {
+        font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--cyan);
+        white-space: nowrap; flex-shrink: 0;
       }
 
-      /* Dual Arena & Benchmarks */
-      .ctrl-btn {
-        padding: 0.34rem 0.85rem; border-radius: 999px; border: 1px solid var(--border);
-        background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 0.78rem; font-weight: 500; cursor: pointer;
+      /* 3-Column Bento Row */
+      .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+      @media (max-width: 960px) { .bento { grid-template-columns: 1fr; } }
+      .card {
+        border-radius: 12px; padding: 1.05rem 1.1rem;
+        background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--border);
+        display: flex; flex-direction: column; gap: 0.7rem;
       }
-      .ctrl-btn.primary { border-color: rgba(255, 62, 165, 0.7); background: rgba(255, 62, 165, 0.2); box-shadow: 0 0 12px rgba(255, 62, 165, 0.32); }
-      .dual-card {
-        border-radius: 12px; overflow: hidden; background: var(--glass);
-        border: 1px solid var(--border); display: flex; flex-direction: column;
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+      .card-title { font-size: 0.88rem; font-weight: 700; color: #fff; }
+      .card-tag {
+        padding: 0.14rem 0.5rem; border-radius: 999px;
+        font-family: "Share Tech Mono", monospace; font-size: 0.62rem;
+        border: 1px solid var(--border); color: var(--muted);
       }
-      .dual-card.cyan-accent { border-color: rgba(56, 242, 255, 0.32); }
-      .dual-card.pink-accent { border-color: rgba(255, 62, 165, 0.32); }
-      .dual-head { display: flex; justify-content: space-between; align-items: center; padding: 0.58rem 0.9rem; border-bottom: 1px solid var(--border-subtle); }
-      .dual-thought { padding: 0.7rem 0.9rem; font-size: 0.8rem; line-height: 1.45; min-height: 70px; color: #dbe6ff; }
-      .bench-card {
-        border-radius: 12px; padding: 1.1rem; background: var(--glass);
-        border: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.9rem;
+      .card-tag.green { color: var(--green); border-color: rgba(46, 242, 162, 0.4); background: rgba(46, 242, 162, 0.1); }
+      .card-tag.amber { color: var(--amber); border-color: rgba(255, 190, 59, 0.4); background: rgba(255, 190, 59, 0.1); }
+      .card-note { font-size: 0.78rem; line-height: 1.48; color: #b7c3dc; }
+      .card-note strong { color: #fff; }
+
+      /* Hybrid V2 Flow Mini Diagram */
+      .flow { display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0; flex-wrap: nowrap; }
+      .flow-node {
+        flex: 1; padding: 0.55rem 0.5rem; border-radius: 8px; text-align: center;
+        background: rgba(12, 16, 28, 0.75); border: 1px solid var(--border);
+        font-size: 0.71rem; line-height: 1.3;
       }
-      select { padding: 0.38rem 0.7rem; border-radius: 7px; border: 1px solid var(--border); background: #0d1324; color: #fff; font-family: inherit; font-size: 0.82rem; }
-      .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
-      .kpi { padding: 0.75rem 0.95rem; border-radius: 9px; background: rgba(14, 18, 28, 0.72); border: 1px solid var(--border); }
-      .kpi-label { font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--muted); }
-      .kpi-val { font-family: "Orbitron", sans-serif; font-size: 1.02rem; margin-top: 0.22rem; color: var(--cyan); }
-      .takeaway-box { padding: 0.8rem 0.95rem; border-radius: 9px; background: rgba(14, 18, 28, 0.74); border: 1px solid var(--border); font-size: 0.82rem; line-height: 1.5; }
-      .takeaway-box strong { color: var(--rose); font-family: "Share Tech Mono", monospace; }
-      table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-      th, td { padding: 0.55rem 0.7rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
-      th { font-family: "Share Tech Mono", monospace; color: var(--muted); font-size: 0.74rem; }
-      .hidden { display: none !important; }
+      .flow-node.cyan { border-color: rgba(56, 242, 255, 0.42); }
+      .flow-node.pink { border-color: rgba(255, 62, 165, 0.45); }
+      .flow-node strong { display: block; font-size: 0.74rem; margin-bottom: 0.15rem; }
+      .flow-arrow { color: var(--muted); font-family: "Share Tech Mono", monospace; font-size: 0.85rem; }
+
+      /* Hardware Status Pills */
+      .hw-list { display: flex; flex-direction: column; gap: 0.4rem; }
+      .hw-row {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0.36rem 0.62rem; border-radius: 7px;
+        background: rgba(12, 16, 28, 0.65); border: 1px solid var(--border-subtle);
+        font-size: 0.76rem; color: #dbe4f6;
+      }
+      .hw-ok { font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--green); }
+      .hw-wait { font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--amber); }
+
+      /* Expandable Full Benchmark Table */
+      details.bench-drawer {
+        border-radius: 12px; background: var(--glass); border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      details.bench-drawer summary {
+        cursor: pointer; list-style: none;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0.78rem 1.1rem; font-size: 0.82rem; font-weight: 600; color: #dce5f8;
+      }
+      details.bench-drawer summary::-webkit-details-marker { display: none; }
+      details.bench-drawer summary:hover { color: var(--cyan); }
+      .drawer-body { padding: 0 1.1rem 1.05rem; border-top: 1px solid var(--border-subtle); overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.79rem; margin-top: 0.6rem; }
+      th, td { padding: 0.48rem 0.6rem; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+      th { font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--muted); }
+      tr.highlight td { background: rgba(46, 242, 162, 0.05); }
+      tr.reg td { background: rgba(255, 190, 59, 0.05); }
     </style>
   </head>
   <body>
     <header class="topbar">
       <div class="brand">
         <h1>🤖 FINDBOT</h1>
-        <span class="ver-pill">v2.0 · LIVE REPLAY</span>
+        <span class="ver-pill">v2.1 · LIVE</span>
       </div>
-
-      <nav class="mode-bar" aria-label="Model & View Mode">
-        <button class="seg-btn active-7b" id="mode7bBtn">⚡ Qwen 2.5-VL 7B — Fast</button>
-        <button class="seg-btn" id="mode35bBtn">🧠 Qwen 3.6 35B — Smart</button>
-        <button class="seg-btn" id="modeDualBtn">Compare Side-by-Side</button>
-        <button class="seg-btn" id="modeBenchBtn">📊 Benchmarks</button>
-      </nav>
-
       <div class="top-links">
         <a class="top-link" href="https://github.com/GabrielleHandy/findbot" target="_blank" rel="noreferrer">GitHub ↗</a>
-        <a class="top-link" href="https://gabriellehandy.github.io/portfolio/" target="_blank" rel="noreferrer">GAB.OS ↗</a>
+        <a class="top-link" href="https://gabriellehandy.github.io/portfolio/" target="_blank" rel="noreferrer">Portfolio ↗</a>
       </div>
     </header>
 
-    <main class="stage">
-      <div class="case-bar" id="caseBar"></div>
-
-      <!-- CINEMA FOCUS VIEW -->
-      <section class="cinema-grid" id="singleView">
-        <div class="viewport-card" id="singleViewport">
-          <img id="singleImg" alt="MuJoCo Rover POV" />
-          <div class="viewfinder-grid"></div>
-          <span class="model-chip m7b" id="singleModelChip">● QWEN 2.5-VL · 7B</span>
-          <div class="bbox" id="singleBbox"><span class="bbox-tag" id="singleBboxTag">TARGET</span></div>
-          <div class="end-overlay" id="singleEndOverlay">
-            <div class="end-title" id="singleEndTitle">RUN COMPLETE</div>
-            <div style="display:flex;gap:0.5rem">
-              <button class="ctrl-btn primary" id="singleReplayBtn">↻ Replay</button>
-              <button class="ctrl-btn" id="singleNextCaseBtn">Next Case →</button>
-            </div>
+    <main class="page">
+      <!-- SPLIT HERO -->
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Applied AI · Robotics · Privacy-First</span>
+          <h2 class="hero-title">100% Local Visual Search Robot</h2>
+          <p class="hero-sub">
+            Explores cluttered rooms using local vision-language models with zero cloud frames — benchmarked in MuJoCo 3D and built to swap directly onto an ELEGOO V4.0 rover.
+          </p>
+          <div class="stat-strip">
+            <span class="stat-badge"><strong>100%</strong> Visual (35B)</span>
+            <span class="stat-badge cyan"><strong>1.95s</strong> / Step (7B)</span>
+            <span class="stat-badge pink"><strong>12/12</strong> Unit Tests</span>
           </div>
-          <div class="floating-player">
-            <button class="fp-btn" id="singlePlayBtn" aria-label="Play/Pause">▶</button>
-            <span class="fp-time" id="singleTime">01 / 04</span>
-            <div class="stepper" id="singleStepper"></div>
-            <span class="fp-status" id="singleStatusPill">--</span>
+          <div class="cta-row">
+            <button class="cta-btn primary" id="heroPlayBtn">▶ Play Replay</button>
+            <a class="cta-btn ghost" href="https://github.com/GabrielleHandy/findbot" target="_blank" rel="noreferrer">View Code ↗</a>
+          </div>
+          <div class="selector-stack">
+            <div class="model-pills">
+              <button class="seg-btn active-7b" id="mode7bBtn">⚡ 7B Fast (1.95s)</button>
+              <button class="seg-btn" id="mode35bBtn">🧠 35B Smart (100% Visual)</button>
+            </div>
+            <div class="case-bar" id="caseBar"></div>
           </div>
         </div>
 
-        <aside class="reasoning-card">
-          <div class="r-title">✦ Agent Reasoning</div>
-          <div>
-            <div class="r-label">Target Query</div>
-            <div class="query-box" id="singleQuery"></div>
-          </div>
-          <div>
-            <span class="action-pill" id="singleActionPill">CURRENT ACTION: observing</span>
-          </div>
-          <div class="thought-box">
-            <div class="thought-sub">Agent Thought</div>
-            <p id="singleThought"></p>
-          </div>
-          <div style="flex:1;display:flex;flex-direction:column;min-height:0">
-            <div class="r-label">Execution Steps</div>
-            <div class="exec-list" id="singleExecList"></div>
-          </div>
-        </aside>
-      </section>
-
-      <!-- SIDE-BY-SIDE VIEW -->
-      <section class="hidden" id="dualView">
-        <div style="display:flex;justify-content:center;gap:0.5rem;margin-bottom:0.9rem">
-          <button class="ctrl-btn primary" id="dualPlayBtn">▶ Play Both</button>
-          <button class="ctrl-btn" id="dualPrevBtn">← Prev</button>
-          <button class="ctrl-btn" id="dualNextBtn">Next →</button>
-        </div>
-        <div class="dual-grid">
-          <div class="dual-card cyan-accent">
-            <div class="dual-head">
-              <strong style="font-family:Orbitron,sans-serif;font-size:0.8rem;color:var(--cyan)">⚡ QWEN 2.5-VL · 7B</strong>
-              <span class="fp-status" id="dualMetaA">--</span>
+        <div class="player-wrap">
+          <div class="viewport-card" id="singleViewport">
+            <img id="singleImg" alt="MuJoCo Rover POV" />
+            <div class="viewfinder-grid"></div>
+            <span class="model-chip m7b" id="singleModelChip">● QWEN 2.5-VL · 7B</span>
+            <div class="bbox" id="singleBbox"><span class="bbox-tag" id="singleBboxTag">TARGET</span></div>
+            <div class="floating-player">
+              <button class="fp-btn" id="singlePlayBtn" aria-label="Play/Pause">▶</button>
+              <span class="fp-time" id="singleTime">01 / 04</span>
+              <div class="stepper" id="singleStepper"></div>
+              <span class="fp-status" id="singleStatusPill">--</span>
             </div>
-            <div class="viewport-card" style="border:none;border-radius:0;box-shadow:none">
-              <img id="dualImgA" alt="7B POV" />
-              <div class="viewfinder-grid"></div>
-              <div class="bbox" id="dualBboxA"><span class="bbox-tag" id="dualTagA">7B</span></div>
-              <div class="end-overlay" id="dualEndA" style="padding-bottom:0">
-                <div class="end-title" id="dualEndTitleA">RUN COMPLETE</div>
-                <div class="ver-pill" id="dualEndMetaA"></div>
-              </div>
-            </div>
-            <div class="dual-thought" id="dualThoughtA"></div>
           </div>
-          <div class="dual-card pink-accent">
-            <div class="dual-head">
-              <strong style="font-family:Orbitron,sans-serif;font-size:0.8rem;color:#ff9dd2">🧠 QWEN 3.6 · 35B</strong>
-              <span class="fp-status" id="dualMetaB">--</span>
-            </div>
-            <div class="viewport-card" style="border:none;border-radius:0;box-shadow:none">
-              <img id="dualImgB" alt="35B POV" />
-              <div class="viewfinder-grid"></div>
-              <div class="bbox" id="dualBboxB"><span class="bbox-tag" id="dualTagB">35B</span></div>
-              <div class="end-overlay" id="dualEndB" style="padding-bottom:0">
-                <div class="end-title" id="dualEndTitleB">RUN COMPLETE</div>
-                <div class="ver-pill" id="dualEndMetaB"></div>
-              </div>
-            </div>
-            <div class="dual-thought" id="dualThoughtB"></div>
+          <div class="live-caption">
+            <span class="act" id="singleAction">observing</span>
+            <span id="singleThought">Loading recorded MuJoCo replay...</span>
           </div>
         </div>
       </section>
 
-      <!-- 4-EXPERIMENT BENCHMARKS -->
-      <section class="bench-card hidden" id="benchView">
-        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center">
-          <label>Run A: <select id="runASelect"></select></label>
-          <label>Run B: <select id="runBSelect"></select></label>
-        </div>
-        <div class="kpi-row" id="benchKpis"></div>
-        <div class="takeaway-box" id="benchTakeaways"></div>
-        <div style="overflow-x:auto">
+      <!-- 3-COLUMN BENTO ROW -->
+      <section class="bento">
+        <!-- Card 1: Eval Story (Exp 1 -> Exp 6) -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-title">Eval Story (Exp 1 → 6)</span>
+            <span class="card-tag green">STRICT SUCCESS</span>
+          </div>
+          <svg viewBox="0 0 320 105" width="100%" height="96" role="img" aria-label="Experiment strict success chart from Exp 1 to Exp 6">
+            <line x1="20" y1="82" x2="305" y2="82" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+            <line x1="20" y1="48" x2="305" y2="48" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
+            <line x1="20" y1="16" x2="305" y2="16" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
+            <!-- Strict % polyline: Exp1=33.3, Exp2=33.3, Exp3=66.7, Exp4=50, Exp5=16.7, Exp6=50 -->
+            <polyline fill="none" stroke="rgba(56,242,255,0.85)" stroke-width="2.2" points="32,60 85,60 138,24 191,42 244,72 296,42" />
+            <circle cx="32" cy="60" r="4" fill="#38f2ff" />
+            <circle cx="85" cy="60" r="4" fill="#38f2ff" />
+            <circle cx="138" cy="24" r="4.5" fill="#ff3ea5" />
+            <circle cx="191" cy="42" r="4" fill="#38f2ff" />
+            <circle cx="244" cy="72" r="5" fill="#ffbe3b" />
+            <circle cx="296" cy="42" r="5.5" fill="#2ef2a2" />
+            <text x="138" y="13" fill="#ff8bc9" font-size="9" text-anchor="middle" font-family="Share Tech Mono">66.7%</text>
+            <text x="244" y="62" fill="#ffbe3b" font-size="9" text-anchor="middle" font-family="Share Tech Mono">16.7%!</text>
+            <text x="296" y="30" fill="#2ef2a2" font-size="9" text-anchor="middle" font-family="Share Tech Mono">50%</text>
+            <text x="32" y="96" fill="#8e9cb8" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E1</text>
+            <text x="85" y="96" fill="#8e9cb8" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E2</text>
+            <text x="138" y="96" fill="#ff8bc9" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E3</text>
+            <text x="191" y="96" fill="#8e9cb8" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E4</text>
+            <text x="244" y="96" fill="#ffbe3b" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E5</text>
+            <text x="296" y="96" fill="#2ef2a2" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E6</text>
+          </svg>
+          <p class="card-note">
+            Caught the <strong>Exp 5 regression</strong> (forced 360° scan spun away from a visible mug). Fixed to <strong>4.83 avg steps</strong> &amp; <strong>1.95s/step</strong> on 7B.
+          </p>
+        </article>
+
+        <!-- Card 2: Hybrid V2 Router -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-title">Hybrid V2 Router</span>
+            <span class="card-tag green">O(1) GPU SWAP</span>
+          </div>
+          <div class="flow">
+            <div class="flow-node cyan">
+              <strong>7B Scan</strong>
+              Fast 360°<br />1.95s/step
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-node">
+              <strong>&lt; 85%?</strong>
+              Cache JPEGs<br />no ping-pong
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-node pink">
+              <strong>1× 35B</strong>
+              Batch-verify<br />saved frames
+            </div>
+          </div>
+          <p class="card-note">
+            My 8 GB GPU holds <strong>one model at a time</strong>. Batching low-confidence frames avoids reloading per step — at most <strong>1 swap per search</strong>.
+          </p>
+        </article>
+
+        <!-- Card 3: Hardware Bridge -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-title">Hardware Bridge</span>
+            <span class="card-tag amber">CAM PENDING</span>
+          </div>
+          <div class="hw-list">
+            <div class="hw-row"><span>ELEGOO V4.0 · ESP32-S3 Wi-Fi</span><span class="hw-ok">✓ OK</span></div>
+            <div class="hw-row"><span>Ultrasonic (Serial2 RX=3/TX=40)</span><span class="hw-ok">✓ {1_4}</span></div>
+            <div class="hw-row"><span>Servo Pan + Motor Safety Stop</span><span class="hw-ok">✓ {1_ok}</span></div>
+            <div class="hw-row"><span>BXF5001-5640-V3.0 Cam Ribbon</span><span class="hw-wait">⏳ Replacing</span></div>
+          </div>
+          <p class="card-note">
+            Same <strong>RoverInterface</strong> swaps MuJoCo for real hardware via <code>.env</code> — isolated camera <code>0x105</code> to a torn ribbon cable.
+          </p>
+        </article>
+      </section>
+
+      <!-- COLLAPSIBLE FULL BENCHMARK TABLE -->
+      <details class="bench-drawer">
+        <summary>
+          <span>📊 All 6 Eval Experiments (Exp 1 → Exp 6 Summary)</span>
+          <span class="card-tag">EXPAND</span>
+        </summary>
+        <div class="drawer-body">
           <table>
-            <thead><tr><th>Case</th><th>Run A</th><th>Steps / Dist</th><th>Run B</th><th>Steps / Dist</th></tr></thead>
-            <tbody id="benchBody"></tbody>
+            <thead>
+              <tr><th>Exp</th><th>Model</th><th>Key Change</th><th>Strict</th><th>Spotted &gt;1.1m</th><th>Avg Steps</th><th>Latency / Step</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Exp 1</td><td>qwen2.5vl:7b</td><td>Baseline VLM agent</td><td>33.3%</td><td>0.0%</td><td>8.83</td><td>4.67s</td></tr>
+              <tr><td>Exp 2</td><td>qwen2.5vl:7b</td><td>360° scan + odometry stall guard</td><td>33.3%</td><td>16.7%</td><td>7.33</td><td>3.58s</td></tr>
+              <tr><td>Exp 3</td><td>qwen3.6-35b</td><td>Bigger local VLM (0 timeouts, 100% visual)</td><td><strong>66.7%</strong></td><td>33.3%</td><td><strong>3.67</strong></td><td>21.08s</td></tr>
+              <tr><td>Exp 4</td><td>qwen2.5vl:7b</td><td>Detailed MuJoCo geometry</td><td>50.0%</td><td>16.7%</td><td>5.83</td><td>3.35s</td></tr>
+              <tr class="reg"><td>Exp 5</td><td>qwen2.5vl:7b</td><td>Forced &lt;0.85 scan (regression caught)</td><td>16.7%</td><td>33.3%</td><td>7.17</td><td>2.44s</td></tr>
+              <tr class="highlight"><td><strong>Exp 6</strong></td><td>qwen2.5vl:7b</td><td>&lt;0.45 scan + turn-loop breaker + dry-spell rescan</td><td><strong>50.0%</strong></td><td>33.3%</td><td><strong>4.83</strong></td><td><strong>1.95s</strong></td></tr>
+            </tbody>
           </table>
         </div>
-      </section>
+      </details>
     </main>
 
     <script>
       const LIVE_FILES = [
-        { file: "runs/live_7b.json?v=10", chip: "● QWEN 2.5-VL · 7B", cls: "m7b", pink: false },
-        { file: "runs/live_35b.json?v=10", chip: "● QWEN 3.6 · 35B", cls: "m35b", pink: true },
-      ];
-      const BENCH_FILES = [
-        {
-          file: "runs/20261209_193417_qwen3.6-35b_v2-35b.json?v=10",
-          label: "Exp 3 — qwen3.6-35b (66.7% Strict / 100% Visual)",
-          takeaway:
-            "Running the bigger 35B model on the exact same robot code doubled strict success to 66.7% and found every single item visually with zero timeouts. The tradeoff is speed — 35B takes ~21s per step on my 8 GB GPU vs. ~3.5s for 7B, so next I'd use a hybrid setup: fast 7B to explore, bigger model only when it's unsure.",
-        },
-        {
-          file: "runs/20261210_214111_qwen2.5vl-7b_v2-detailed-sim.json?v=10",
-          label: "Exp 4 — qwen2.5vl-7b Detailed Sim (50.0% Success)",
-          takeaway:
-            "To test my guess that the shapes weren't distinguishable enough, I added real details to the MuJoCo objects — a mug handle, notebook pages and cover/spine, and backpack straps. Without changing any AI code, 7B jumped from 33.3% to 50.0% and nailed the yellow notebook in just 3 steps (5.2s)!",
-        },
-        {
-          file: "runs/20261209_191814_qwen2.5vl-7b_v2-scan-stall.json?v=10",
-          label: "Exp 2 — qwen2.5vl-7b 360° Scan + Stall Guard (33.3%)",
-          takeaway:
-            "I added a preliminary 360° look-around so it could catch objects behind it, plus stall detection for the coffee table and loop breakers. That fixed the loops and got the robot within 26cm of the yellow notebook, which showed me the remaining misses were really because the 7B model couldn't tell the plain 3D shapes apart.",
-        },
-        {
-          file: "runs/20261209_105653_qwen2.5vl-7b_baseline.json?v=10",
-          label: "Exp 1 — qwen2.5vl-7b Baseline (33.3%)",
-          takeaway:
-            "I noticed most of the timeouts weren't actually recognition failures — the robot was getting stuck in loops. The red cup looped on camera tilting, the blue headphones were blocked by the coffee table so the distance guardrail kept preventing it from asking me, the yellow notebook hit 85% confidence without centering or tilting down, and the green backpack was behind the robot with no way to look around the room in under 12 steps.",
-        },
+        { file: "runs/live_7b.json?v=11", chip: "● QWEN 2.5-VL · 7B", cls: "m7b", pink: false },
+        { file: "runs/live_35b.json?v=11", chip: "● QWEN 3.6 · 35B", cls: "m35b", pink: true },
       ];
       const NICE_NAMES = {
         small_red_mug: "Red Mug",
@@ -509,20 +513,13 @@
         yellow_notebook: "Notebook",
         green_backpack: "Backpack",
       };
-
       const OUTCOME_LABELS = {
         success: "SUCCESS",
         false_positive: "SPOTTED (>1.1m)",
         timeout: "TIMEOUT",
       };
-      const END_TITLES = {
-        success: "✓ TARGET FOUND — BEACON ON",
-        false_positive: "✓ SPOTTED — ASKED TOO FAR (> 1.1m)",
-        timeout: "⏱ STEP LIMIT REACHED",
-      };
 
-      let liveRuns = [], benchRuns = [];
-      let mode = "7b", caseIdx = 1, stepIdx = 0, timer = null;
+      let liveRuns = [], mode = "7b", caseIdx = 1, stepIdx = 0, timer = null;
       const $ = (id) => document.getElementById(id);
 
       function parseBbox(raw) {
@@ -534,25 +531,7 @@
       function stopTimer() {
         if (timer) { clearInterval(timer); timer = null; }
         $("singlePlayBtn").textContent = "▶";
-        $("dualPlayBtn").textContent = "▶ Play Both";
-      }
-
-      function paintViewport(imgEl, bboxEl, tagEl, item, label) {
-        if (item.frame) { imgEl.src = item.frame; imgEl.classList.add("loaded"); }
-        else { imgEl.classList.remove("loaded"); }
-        const bbox = parseBbox(item.bbox);
-        if (bbox && bbox.length === 4) {
-          const [x1, y1, x2, y2] = bbox;
-          bboxEl.style.display = "block";
-          bboxEl.style.left = `${Math.max(0, x1 / 10)}%`;
-          bboxEl.style.top = `${Math.max(0, y1 / 10)}%`;
-          bboxEl.style.width = `${Math.max(4, (x2 - x1) / 10)}%`;
-          bboxEl.style.height = `${Math.max(4, (y2 - y1) / 10)}%`;
-          bboxEl.classList.toggle("tag-left", x2 > 700);
-          tagEl.textContent = `${label}${item.confidence ? " [" + Math.round(Number(item.confidence) * 100) + "%]" : ""}`;
-        } else {
-          bboxEl.style.display = "none";
-        }
+        $("heroPlayBtn").textContent = "▶ Play Replay";
       }
 
       function renderCasePills() {
@@ -582,14 +561,29 @@
         $("singleStatusPill").textContent = `${Number(c.distance_m).toFixed(2)}m · ${OUTCOME_LABELS[c.outcome] || c.outcome}`;
         $("singleStatusPill").className = `fp-status ${c.outcome}`;
 
-        paintViewport($("singleImg"), $("singleBbox"), $("singleBboxTag"), item, NICE_NAMES[c.case] || c.case);
+        const imgEl = $("singleImg");
+        if (item.frame) { imgEl.src = item.frame; imgEl.classList.add("loaded"); }
+        else { imgEl.classList.remove("loaded"); }
 
-        $("singleQuery").textContent = c.query;
-        const confStr = item.confidence ? ` · ${Math.round(Number(item.confidence) * 100)}%` : "";
-        $("singleActionPill").textContent = `CURRENT ACTION: ${item.action || "observing"}${confStr}`;
+        const bboxEl = $("singleBbox"), tagEl = $("singleBboxTag");
+        const bbox = parseBbox(item.bbox);
+        if (bbox && bbox.length === 4) {
+          const [x1, y1, x2, y2] = bbox;
+          bboxEl.style.display = "block";
+          bboxEl.style.left = `${Math.max(0, x1 / 10)}%`;
+          bboxEl.style.top = `${Math.max(0, y1 / 10)}%`;
+          bboxEl.style.width = `${Math.max(4, (x2 - x1) / 10)}%`;
+          bboxEl.style.height = `${Math.max(4, (y2 - y1) / 10)}%`;
+          bboxEl.classList.toggle("tag-left", x2 > 700);
+          const conf = item.confidence ? ` [${Math.round(Number(item.confidence) * 100)}%]` : "";
+          tagEl.textContent = `${NICE_NAMES[c.case] || c.case}${conf}`;
+        } else {
+          bboxEl.style.display = "none";
+        }
+
+        $("singleAction").textContent = item.action || "observing";
         $("singleThought").textContent = item.text || "";
 
-        // Numbered dot stepper (Option 2 exact!)
         const stride = steps.length > 10 ? Math.ceil(steps.length / 8) : 1;
         $("singleStepper").innerHTML = steps
           .map((_, s) => (s % stride === 0 || s === steps.length - 1
@@ -599,142 +593,35 @@
         document.querySelectorAll(".s-dot").forEach((d) => {
           d.addEventListener("click", () => { stopTimer(); stepIdx = Number(d.dataset.s); renderSingle(); });
         });
-
-        // Clean compact execution steps list (Option 2 exact!)
-        $("singleExecList").innerHTML = steps.map((t, s) => `
-          <div class="exec-row ${s === clamped ? "active" : ""}" data-s="${s}">
-            <span class="exec-left"><span class="exec-dot"></span>${s + 1} · ${t.action || "observe"}</span>
-            ${s === clamped ? `<span class="exec-active-pill">● ACTIVE</span>` : s < clamped ? `<span class="exec-check">✓</span>` : ""}
-          </div>
-        `).join("");
-        document.querySelectorAll(".exec-row").forEach((row) => {
-          row.addEventListener("click", () => { stopTimer(); stepIdx = Number(row.dataset.s); renderSingle(); });
-          if (Number(row.dataset.s) === clamped) row.scrollIntoView({ block: "nearest" });
-        });
-
-        const atEnd = clamped >= steps.length - 1 && steps.length > 0 && !timer;
-        if (atEnd) {
-          $("singleEndTitle").textContent = END_TITLES[c.outcome] || "RUN COMPLETE";
-          $("singleEndTitle").className = `end-title ${c.outcome}`;
-          $("singleEndOverlay").classList.add("visible");
-        } else {
-          $("singleEndOverlay").classList.remove("visible");
-        }
-      }
-
-      function renderDual() {
-        [{ run: liveRuns[0], s: "A" }, { run: liveRuns[1], s: "B" }].forEach(({ run, s }) => {
-          const c = run.results[caseIdx];
-          const steps = c.trace || [];
-          const finished = steps.length > 0 && stepIdx >= steps.length - 1 && (stepIdx > 0 || !timer);
-          const clamped = Math.min(stepIdx, Math.max(0, steps.length - 1));
-          const item = steps[clamped] || {};
-          const distStr = `${Number(c.distance_m).toFixed(2)}m`;
-
-          if (finished) {
-            $(`dualMeta${s}`).textContent = `${OUTCOME_LABELS[c.outcome] || c.outcome} · ${c.steps} steps · ${distStr}`;
-            $(`dualMeta${s}`).className = `fp-status ${c.outcome}`;
-          } else {
-            $(`dualMeta${s}`).textContent = `STEP ${item.step || 1} · EVENT ${clamped + 1}/${steps.length}`;
-            $(`dualMeta${s}`).className = "ver-pill";
-          }
-
-          paintViewport($(`dualImg${s}`), $(`dualBbox${s}`), $(`dualTag${s}`), item, NICE_NAMES[c.case] || c.case);
-          $(`dualThought${s}`).textContent = item.text || "";
-
-          const overlay = $(`dualEnd${s}`);
-          if (finished) {
-            $(`dualEndTitle${s}`).textContent = END_TITLES[c.outcome] || "RUN COMPLETE";
-            $(`dualEndTitle${s}`).className = `end-title ${c.outcome}`;
-            $(`dualEndMeta${s}`).textContent = `${c.steps} steps · ${distStr} · ${Number(c.elapsed_s).toFixed(1)}s`;
-            overlay.classList.add("visible");
-          } else {
-            overlay.classList.remove("visible");
-          }
-        });
-      }
-
-      function renderBench() {
-        const ia = Number($("runASelect").value), ib = Number($("runBSelect").value);
-        const a = benchRuns[ia], b = benchRuns[ib];
-        const delta = (bv, av, suf = "", low = false) => {
-          const d = bv - av, good = low ? d <= 0 : d >= 0;
-          return `<span style="color:${good ? "var(--green)" : "var(--red)"};font-size:0.8rem">(${d > 0 ? "+" : ""}${d.toFixed(1)}${suf})</span>`;
-        };
-        $("benchKpis").innerHTML = `
-          <div class="kpi"><div class="kpi-label">SUCCESS RATE</div><div class="kpi-val">${a.summary.success_rate.toFixed(1)}% → ${b.summary.success_rate.toFixed(1)}% ${delta(b.summary.success_rate, a.summary.success_rate, "%")}</div></div>
-          <div class="kpi"><div class="kpi-label">AVG STEPS</div><div class="kpi-val">${a.summary.avg_steps.toFixed(2)} → ${b.summary.avg_steps.toFixed(2)} ${delta(b.summary.avg_steps, a.summary.avg_steps, "", true)}</div></div>
-          <div class="kpi"><div class="kpi-label">AVG LATENCY / STEP</div><div class="kpi-val">${a.summary.avg_step_latency_s.toFixed(2)}s → ${b.summary.avg_step_latency_s.toFixed(2)}s</div></div>
-        `;
-        $("benchTakeaways").innerHTML = `
-          <div style="margin-bottom:0.5rem"><strong>RUN A (${a.tag || a.model}):</strong> ${BENCH_FILES[ia].takeaway}</div>
-          <div><strong>RUN B (${b.tag || b.model}):</strong> ${BENCH_FILES[ib].takeaway}</div>
-        `;
-        $("benchBody").innerHTML = a.results.map((ra, i) => {
-          const rb = b.results[i] || {};
-          return `<tr><td><strong>${NICE_NAMES[ra.case] || ra.case}</strong></td><td><span class="fp-status ${ra.outcome}">${OUTCOME_LABELS[ra.outcome] || ra.outcome}</span></td><td>${ra.steps} steps · ${Number(ra.distance_m).toFixed(2)}m</td><td><span class="fp-status ${rb.outcome}">${OUTCOME_LABELS[rb.outcome] || rb.outcome}</span></td><td>${rb.steps} steps · ${Number(rb.distance_m).toFixed(2)}m</td></tr>`;
-        }).join("");
       }
 
       function renderAll() {
         $("mode7bBtn").className = `seg-btn ${mode === "7b" ? "active-7b" : ""}`;
         $("mode35bBtn").className = `seg-btn ${mode === "35b" ? "active-35b" : ""}`;
-        $("modeDualBtn").className = `seg-btn ${mode === "dual" ? "active-dual" : ""}`;
-        $("modeBenchBtn").className = `seg-btn ${mode === "bench" ? "active-dual" : ""}`;
-        $("caseBar").classList.toggle("hidden", mode === "bench");
-        $("singleView").classList.toggle("hidden", mode !== "7b" && mode !== "35b");
-        $("dualView").classList.toggle("hidden", mode !== "dual");
-        $("benchView").classList.toggle("hidden", mode !== "bench");
-        if (mode !== "bench") renderCasePills();
-        if (mode === "7b" || mode === "35b") renderSingle();
-        if (mode === "dual") renderDual();
-        if (mode === "bench") renderBench();
+        renderCasePills();
+        renderSingle();
       }
 
       function togglePlay() {
-        if (timer) { stopTimer(); renderAll(); return; }
-        const max = mode === "dual"
-          ? Math.max((liveRuns[0].results[caseIdx].trace || []).length, (liveRuns[1].results[caseIdx].trace || []).length) - 1
-          : (liveRuns[mode === "35b" ? 1 : 0].results[caseIdx].trace || []).length - 1;
+        if (timer) { stopTimer(); return; }
+        const max = (liveRuns[mode === "35b" ? 1 : 0].results[caseIdx].trace || []).length - 1;
         if (stepIdx >= max) stepIdx = 0;
         $("singlePlayBtn").textContent = "⏸";
-        $("dualPlayBtn").textContent = "⏸ Pause Both";
-        $("singleEndOverlay").classList.remove("visible");
+        $("heroPlayBtn").textContent = "⏸ Pause Replay";
         timer = setInterval(() => {
-          if (stepIdx >= max) { stopTimer(); renderAll(); return; }
+          if (stepIdx >= max) { stopTimer(); return; }
           stepIdx++;
-          if (mode === "dual") renderDual(); else renderSingle();
+          renderSingle();
         }, 1050);
       }
 
       async function init() {
-        [liveRuns, benchRuns] = await Promise.all([
-          Promise.all(LIVE_FILES.map((r) => fetch(r.file).then((res) => res.json()))),
-          Promise.all(BENCH_FILES.map((r) => fetch(r.file).then((res) => res.json()))),
-        ]);
-        const opts = BENCH_FILES.map((r, i) => `<option value="${i}">${r.label}</option>`).join("");
-        $("runASelect").innerHTML = opts; $("runBSelect").innerHTML = opts;
-        $("runASelect").value = "3"; $("runBSelect").value = "0";
-        $("runASelect").addEventListener("change", renderBench);
-        $("runBSelect").addEventListener("change", renderBench);
-
+        liveRuns = await Promise.all(LIVE_FILES.map((r) => fetch(r.file).then((res) => res.json())));
         $("mode7bBtn").addEventListener("click", () => { stopTimer(); mode = "7b"; stepIdx = 0; renderAll(); });
         $("mode35bBtn").addEventListener("click", () => { stopTimer(); mode = "35b"; stepIdx = 0; renderAll(); });
-        $("modeDualBtn").addEventListener("click", () => { stopTimer(); mode = "dual"; stepIdx = 0; renderAll(); });
-        $("modeBenchBtn").addEventListener("click", () => { stopTimer(); mode = "bench"; stepIdx = 0; renderAll(); });
-
         $("singlePlayBtn").addEventListener("click", togglePlay);
+        $("heroPlayBtn").addEventListener("click", togglePlay);
         $("singleImg").addEventListener("click", togglePlay);
-        $("dualPlayBtn").addEventListener("click", togglePlay);
-        $("singleReplayBtn").addEventListener("click", () => { stepIdx = 0; togglePlay(); });
-        $("singleNextCaseBtn").addEventListener("click", () => { stopTimer(); caseIdx = (caseIdx + 1) % liveRuns[0].results.length; stepIdx = 0; renderAll(); });
-        $("dualPrevBtn").addEventListener("click", () => { stopTimer(); stepIdx = Math.max(0, stepIdx - 1); renderDual(); });
-        $("dualNextBtn").addEventListener("click", () => {
-          stopTimer();
-          const max = Math.max((liveRuns[0].results[caseIdx].trace || []).length, (liveRuns[1].results[caseIdx].trace || []).length) - 1;
-          stepIdx = Math.min(max, stepIdx + 1); renderDual();
-        });
-
         renderAll();
       }
       init();
