@@ -3,6 +3,8 @@
 **Interactive Run Replayer & Eval Dashboard:** https://gabriellehandy.github.io/findbot/  
 **Portfolio:** https://gabriellehandy.github.io/portfolio/
 
+![FindBot Live MuJoCo Replay — Qwen 3.6 35B finding the Red Mug](./docs/findbot-demo.gif)
+
 I built **FindBot** to see how far I could push a **100% local, privacy-first** vision-language robot without sending a single camera frame to the cloud. You ask it to find something (*"find my small red mug"*), it explores the room using a local VLM, sends candidate photos with bounding boxes to a web UI over home Wi-Fi, lets you correct it (*"no, it's smaller"*), and turns on **Beacon Mode** once you confirm it found the right thing.
 
 I started in **MuJoCo 3D simulation** so I could benchmark prompts, guardrails, and models safely before wiring up real hardware — an **ELEGOO Smart Robot Car Kit V4.0** (~$50).
