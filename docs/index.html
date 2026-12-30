@@ -515,9 +515,11 @@
     </main>
 
     <script>
+      // box: the coordinate space each model answers in. We ask for 0-1000, but the 7B
+      // replies in pixels of its resized input image (about 1036x784).
       const LIVE_FILES = [
-        { file: "runs/live_7b.json?v=11", chip: "● QWEN 2.5-VL · 7B", cls: "m7b", pink: false },
-        { file: "runs/live_35b.json?v=11", chip: "● QWEN 3.6 · 35B", cls: "m35b", pink: true },
+        { file: "runs/live_7b.json?v=11", chip: "● QWEN 2.5-VL · 7B", cls: "m7b", pink: false, box: [1036, 784] },
+        { file: "runs/live_35b.json?v=11", chip: "● QWEN 3.6 · 35B", cls: "m35b", pink: true, box: [1000, 1000] },
       ];
       const NICE_NAMES = {
         small_red_mug: "Red Mug",
@@ -590,7 +592,9 @@
         const bboxEl = $("singleBbox"), tagEl = $("singleBboxTag");
         const bbox = parseBbox(item.bbox);
         if (bbox && bbox.length === 4) {
-          const [x1, y1, x2, y2] = bbox;
+          const [boxW, boxH] = meta.box;
+          const x1 = (bbox[0] / boxW) * 1000, x2 = (bbox[2] / boxW) * 1000;
+          const y1 = (bbox[1] / boxH) * 1000, y2 = (bbox[3] / boxH) * 1000;
           bboxEl.style.display = "block";
           bboxEl.style.left = `${Math.max(0, x1 / 10)}%`;
           bboxEl.style.top = `${Math.max(0, y1 / 10)}%`;
