@@ -42,6 +42,8 @@ class ModelSpec:
     start_timeout_s: float = 240.0
     request_timeout_s: float = 120.0
     extra_body: dict[str, Any] = field(default_factory=dict)
+    # Width/height of the coordinate space this model answers in, for 640x480 frames.
+    bbox_space: tuple[float, float] = (1000.0, 1000.0)
 
     @property
     def port(self) -> int | None:
@@ -121,12 +123,14 @@ class ModelManager:
     @staticmethod
     def _make_client(spec: ModelSpec) -> VLMClient:
         if spec.backend == "ollama":
-            return OllamaVLMClient(base_url=spec.url, model=spec.model, timeout_s=spec.request_timeout_s)
+            return OllamaVLMClient(base_url=spec.url, model=spec.model, timeout_s=spec.request_timeout_s,
+                                   bbox_space=spec.bbox_space)
         return OpenAICompatVLMClient(
             base_url=spec.url,
             model=spec.model or spec.id,
             timeout_s=spec.request_timeout_s,
             extra_body=spec.extra_body,
+            bbox_space=spec.bbox_space,
         )
 
     async def _cleanup_leftovers(self, target: ModelSpec) -> None:

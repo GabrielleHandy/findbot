@@ -12,11 +12,11 @@ from datetime import datetime
 import json
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from findbot.agent.model_manager import ModelManager
+from findbot.agent.model_manager import ModelManager, load_registry
 from findbot.agent.session import SearchSession
 from findbot.agent.vlm_client import OllamaVLMClient, VLMClient
 from findbot.config import settings
@@ -43,24 +43,51 @@ EVAL_CASES: list[EvalCase] = [
 ]
 
 
-# =============================================================================
-# TODO 1 (Your turn!): Implement ground-truth grading for a single trial
-# =============================================================================
-def grade_trial(state: str, distance_m: float, threshold_m: float = 1.1) -> str:
-    """Return 'success', 'false_positive', or 'timeout'.
+# A box counts as "on the target" only if it overlaps the target's true box at least this much.
+MIN_TARGET_IOU = 0.3
 
-    Rules:
-    - If state == 'awaiting_confirmation' and distance_m <= threshold_m -> 'success'
-    - If state == 'awaiting_confirmation' and distance_m > threshold_m  -> 'false_positive'
-    - Otherwise (ran out of steps without asking)                       -> 'timeout'
+
+def box_iou(a: list[float], b: list[float]) -> float:
+    """Intersection over union of two [x1, y1, x2, y2] boxes: 0 = no overlap, 1 = identical."""
+    overlap_w = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    overlap_h = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    overlap = overlap_w * overlap_h
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - overlap
+    return overlap / union if union > 0 else 0.0
+
+
+def match_box(bbox: list[float] | None, true_boxes: dict[str, list[float]]) -> tuple[str | None, float]:
+    """Return (name, iou) of the visible object the model's box overlaps most."""
+    if bbox is None or not true_boxes:
+        return None, 0.0
+    name = max(true_boxes, key=lambda n: box_iou(bbox, true_boxes[n]))
+    iou = box_iou(bbox, true_boxes[name])
+    return (name, iou) if iou > 0 else (None, 0.0)
+
+
+def grade_trial(
+    state: str,
+    distance_m: float,
+    matched_object: str | None,
+    iou: float,
+    target_body: str,
+    threshold_m: float = 1.1,
+) -> str:
+    """Return 'success', 'wrong_object', 'false_positive', or 'timeout'.
+
+    - Never asked the user                               -> 'timeout'
+    - Asked, but the box is not on the target            -> 'wrong_object'
+    - Box is on the target, but the rover is too far     -> 'false_positive'
+    - Box is on the target and the rover is close enough -> 'success'
     """
+    if state != "awaiting_confirmation":
+        return "timeout"
+    if matched_object != target_body or iou < MIN_TARGET_IOU:
+        return "wrong_object"
+    if distance_m > threshold_m:
+        return "false_positive"
+    return "success"
 
-    if state == 'awaiting_confirmation' and distance_m <= threshold_m:
-        return 'success'
-    elif state == 'awaiting_confirmation' and distance_m > threshold_m:
-        return 'false_positive'
-    else: 
-        return 'timeout'
 
 # =============================================================================
 # TODO 2 (Your turn!): Aggregate metrics across all eval trials
@@ -69,18 +96,20 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, float]:
     """Compute portfolio metrics from the list of trial result dicts.
 
     Each item in `results` has keys:
-        'case', 'outcome' ('success'|'false_positive'|'timeout'),
+        'case', 'outcome' ('success'|'wrong_object'|'false_positive'|'timeout'),
         'steps' (int), 'distance_m' (float), 'elapsed_s' (float)
 
     Return a dict with:
         - 'success_rate': percentage (0.0 to 100.0) of trials with outcome == 'success'
         - 'false_positive_rate': percentage (0.0 to 100.0) with outcome == 'false_positive'
+        - 'wrong_object_rate': percentage with outcome == 'wrong_object'
         - 'avg_steps': average steps across all trials
         - 'avg_step_latency_s': total elapsed_s divided by total steps (avoid divide-by-zero!)
     """
     summary={
         'success_rate':0,
         'false_positive_rate':0,
+        'wrong_object_rate':0,
         'avg_steps':0,
         'avg_step_latency_s':0
     }
@@ -90,6 +119,7 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, float]:
     
     success_total = 0
     false_positive = 0
+    wrong_object = 0
     total_steps = 0
     total_step_latency_s = 0
     for result in results:
@@ -100,12 +130,15 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, float]:
             case 'success':
                 success_total+= 1
             case 'false_positive':
-                false_positive+=1    
+                false_positive+=1
+            case 'wrong_object':
+                wrong_object+=1
 
     if total_steps == 0:
         total_steps = 1
     summary["success_rate"] = success_total/total * 100
     summary['false_positive_rate'] = false_positive/total * 100
+    summary['wrong_object_rate'] = wrong_object/total * 100
     summary["avg_steps"] = total_steps/total
     summary["avg_step_latency_s"] = total_step_latency_s/total_steps
 
@@ -150,9 +183,11 @@ async def run_single_case(
 
     elapsed_s = round(time.perf_counter() - t0, 2)
     distance_m = rover.get_object_distance(case.target_body)
-    outcome = grade_trial(session.state, distance_m)
-
     pending = session.pending_candidate
+    # The rover does not move after asking, so its current view is the one the model boxed.
+    bbox = session._normalize_bbox(pending.target_bbox) if pending is not None else None
+    matched_object, iou = match_box(bbox, rover.get_visible_boxes())
+    outcome = grade_trial(session.state, distance_m, matched_object, iou, case.target_body)
     return {
         "case": case.name,
         "query": case.query,
@@ -161,6 +196,9 @@ async def run_single_case(
         "steps": session.step_num,
         "distance_m": distance_m,
         "elapsed_s": elapsed_s,
+        "matched_object": matched_object,
+        "match_iou": round(iou, 2),
+        "final_pose": asdict(rover.get_telemetry().pose),
         "final_candidate": (
             {
                 "description": pending.candidate_description,
@@ -176,13 +214,14 @@ async def run_single_case(
 
 def print_markdown_report(model: str, results: list[dict[str, Any]], summary: dict[str, float]) -> None:
     print(f"\n## FindBot Eval Report — `{model}`\n")
-    print("| Case | Outcome | Steps | Distance (m) | Time (s) |")
-    print("| :--- | :--- | ---: | ---: | ---: |")
+    print("| Case | Outcome | Boxed (IoU) | Steps | Distance (m) | Time (s) |")
+    print("| :--- | :--- | :--- | ---: | ---: | ---: |")
     for r in results:
-        print(f"| `{r['case']}` | **{r['outcome']}** | {r['steps']} | {r['distance_m']:.2f} | {r['elapsed_s']:.1f} |")
+        print(f"| `{r['case']}` | **{r['outcome']}** | {r['matched_object'] or '-'} ({r['match_iou']:.2f}) | {r['steps']} | {r['distance_m']:.2f} | {r['elapsed_s']:.1f} |")
     print("\n### Summary")
     print(f"- **Success Rate:** {summary['success_rate']:.1f}%")
     print(f"- **False-Positive Rate:** {summary['false_positive_rate']:.1f}%")
+    print(f"- **Wrong-Object Rate:** {summary['wrong_object_rate']:.1f}%")
     print(f"- **Avg Steps:** {summary['avg_steps']:.2f}")
     print(f"- **Avg Latency / Step:** {summary['avg_step_latency_s']:.2f}s\n")
 
@@ -210,7 +249,9 @@ async def main() -> None:
         vlm: VLMClient = mgr.client
         model_label = args.model_id
     else:
-        vlm = OllamaVLMClient(model=args.model)
+        # Still take the box scale from models.json, so --model and --model-id grade alike.
+        spec = next((s for s in load_registry()[0] if s.model == args.model), None)
+        vlm = OllamaVLMClient(model=args.model, bbox_space=spec.bbox_space if spec else (1000, 1000))
         model_label = args.model
 
     rover = SimulatedRover(width=settings.camera_width, height=settings.camera_height)
@@ -254,6 +295,7 @@ async def main() -> None:
             "model": model_label,
             "tag": args.tag,
             "max_steps": args.max_steps,
+            "bbox_scale": 1000,  # boxes in this file are already converted to 0-1000
             "summary": summary,
             "results": results,
         },
