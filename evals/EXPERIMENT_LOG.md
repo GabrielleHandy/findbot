@@ -185,3 +185,18 @@ Confirming our hypothesis, simply giving the simulated notebook recognizable rea
 
 ### Takeaway
 A smart-sounding heuristic (`< 0.85` full 360° scan) caused a 33-point regression when it hijacked valid mid-confidence sightings. Reverting to conditional `< 0.45` scanning while keeping **dry-spell local vantage re-scans**, **best-sighting recovery**, and a **turn-loop breaker** delivered our fastest, most efficient `qwen2.5vl:7b` run yet (`4.83` avg steps, `1.95s`/step).
+
+---
+
+## Experiment 7 — Grader Audit: Check the Object, Not Just the Distance (`max_steps=12`)
+
+* **Run Artifacts:** `evals/runs/20261229_*exp7-*.json` (console logs in `evals/logs/`)
+* **Changes Tested:** A success now needs the model's box on the target (IoU >= 0.3) and the rover within 1.1m. Qwen2.5-VL 7B boxes are converted from its 1036x784 space to 0-1000. `false_positive` is renamed `too_far`.
+
+| Model | Runs | Success | Too Far | Wrong Object | Avg Steps | Latency / Step |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `qwen2.5vl:7b` | 4 | `33.3%` in every run | `12.5%` | `29.2%` | `5.71` | `4.55s` |
+| `qwen3.6-35b` | 3 | `16.7%` in every run | `11.1%` | `38.9%` | `6.94` | `15.77s` |
+
+### Takeaway
+Experiments 1 to 6 were graded on distance only, so their success rates are not comparable with these.

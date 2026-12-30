@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FindBot: a robot that finds the stuff I lose</title>
     <meta property="og:title" content="FindBot: a robot that finds the stuff I lose" />
-    <meta property="og:description" content="Ask it to find something and a local vision model searches the room. No camera frames go to the cloud. Tested in simulation across 6 experiments, with real hardware in progress." />
+    <meta property="og:description" content="Ask it to find something and a local vision model searches the room. No camera frames go to the cloud. Tested in simulation across 7 experiments, with real hardware in progress." />
     <meta property="og:image" content="https://gabriellehandy.github.io/findbot/og-cover-sim.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -365,11 +365,11 @@
           <span class="eyebrow">Applied AI · Robotics · Privacy-First</span>
           <h2 class="hero-title">A robot that finds the stuff I lose</h2>
           <p class="hero-sub">
-            Tell it what you're missing and it searches the room with a vision model running 100% on my own laptop. No camera frames go to the cloud. It works in a 3D simulation today, and I'm moving it onto a real ELEGOO robot car.
+            Tell it what you're missing and it searches the room with a vision model running 100% on my own laptop. No camera frames go to the cloud. It runs in a 3D simulation today, and I'm moving it onto a real ELEGOO robot car.
           </p>
           <div class="stat-strip">
-            <span class="stat-badge"><strong>3 of 6</strong> found (7B, latest eval)</span>
-            <span class="stat-badge cyan"><strong>1.95s</strong> per step</span>
+            <span class="stat-badge"><strong>2 of 6</strong> found (7B, 4 graded runs)</span>
+            <span class="stat-badge cyan"><strong>4.5s</strong> per step</span>
             <span class="stat-badge pink"><strong>20/20</strong> unit tests</span>
           </div>
           <div class="cta-row">
@@ -378,8 +378,8 @@
           </div>
           <div class="selector-stack">
             <div class="model-pills">
-              <button class="seg-btn" id="mode7bBtn">⚡ 7B · Faster</button>
-              <button class="seg-btn active-35b" id="mode35bBtn">🧠 35B · Slower, sharper</button>
+              <button class="seg-btn active-7b" id="mode7bBtn">⚡ 7B · Faster</button>
+              <button class="seg-btn" id="mode35bBtn">🧠 35B · Slower</button>
             </div>
             <div class="case-bar" id="caseBar"></div>
           </div>
@@ -398,7 +398,7 @@
               <span class="fp-status" id="singleStatusPill">--</span>
             </div>
           </div>
-          <p class="rec-note">Recorded Dec 17, before the Exp 6 fix. Results here won't match the latest eval numbers.</p>
+          <p class="rec-note">Recorded Dec 29, run 3 of each model, before the latest guardrail fix.</p>
           <div class="live-caption">
             <span class="act" id="singleAction">observing</span>
             <span id="singleThought">Loading recorded MuJoCo replay...</span>
@@ -411,34 +411,38 @@
         <!-- Card 1: Eval Story (Exp 1 -> Exp 6) -->
         <article class="card">
           <div class="card-head">
-            <span class="card-title">How testing improved it (Exp 1 to 6)</span>
+            <span class="card-title">How testing improved it (Exp 1 to 7)</span>
             <span class="card-tag green">SUCCESS RATE</span>
           </div>
-          <svg viewBox="0 0 320 105" width="100%" role="img" aria-label="Experiment strict success chart from Exp 1 to Exp 6">
+          <svg viewBox="0 0 320 105" width="100%" role="img" aria-label="Success rate by experiment. Exp 1 to 6 used the old grader. Exp 7, graded on the object too, is 33 percent.">
             <line x1="20" y1="82" x2="305" y2="82" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
             <line x1="20" y1="48" x2="305" y2="48" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
             <line x1="20" y1="16" x2="305" y2="16" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
-            <!-- Strict % polyline: Exp1=33.3, Exp2=33.3, Exp3=66.7, Exp4=50, Exp5=16.7, Exp6=50 -->
-            <polyline fill="none" stroke="rgba(56,242,255,0.85)" stroke-width="2.2" points="32,60 85,60 138,24 191,42 244,72 296,42" />
+            <!-- Exp1=33.3, 2=33.3, 3=66.7, 4=50, 5=16.7, 6=50 (old grader), 7=33.3 (new grader, dashed) -->
+            <polyline fill="none" stroke="rgba(56,242,255,0.85)" stroke-width="2.2" points="32,60 76,60 120,24 164,42 208,72 252,42" />
+            <line x1="252" y1="42" x2="296" y2="60" stroke="#2ef2a2" stroke-width="2" stroke-dasharray="4 3" />
             <circle cx="32" cy="60" r="4" fill="#38f2ff" />
-            <circle cx="85" cy="60" r="4" fill="#38f2ff" />
-            <circle cx="138" cy="24" r="4.5" fill="#ff3ea5" />
-            <circle cx="191" cy="42" r="4" fill="#38f2ff" />
-            <circle cx="244" cy="72" r="5" fill="#ffbe3b" />
-            <circle cx="296" cy="42" r="5.5" fill="#2ef2a2" />
-            <text x="138" y="13" fill="#ff8bc9" font-size="11" text-anchor="middle" font-family="Share Tech Mono">66.7%*</text>
-            <text x="244" y="62" fill="#ffbe3b" font-size="11" text-anchor="middle" font-family="Share Tech Mono">16.7%!</text>
-            <text x="296" y="30" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">50%</text>
+            <circle cx="76" cy="60" r="4" fill="#38f2ff" />
+            <circle cx="120" cy="24" r="4" fill="#ff3ea5" />
+            <circle cx="164" cy="42" r="4" fill="#38f2ff" />
+            <circle cx="208" cy="72" r="4" fill="#ffbe3b" />
+            <circle cx="252" cy="42" r="4" fill="#38f2ff" />
+            <circle cx="296" cy="60" r="5" fill="#2ef2a2" />
+            <text x="120" y="13" fill="#ff8bc9" font-size="11" text-anchor="middle" font-family="Share Tech Mono">66.7%*</text>
+            <text x="208" y="62" fill="#ffbe3b" font-size="11" text-anchor="middle" font-family="Share Tech Mono">16.7%</text>
+            <text x="252" y="30" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">50%*</text>
+            <text x="296" y="48" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">33%</text>
             <text x="32" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E1</text>
-            <text x="85" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E2</text>
-            <text x="138" y="96" fill="#ff8bc9" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E3</text>
-            <text x="191" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E4</text>
-            <text x="244" y="96" fill="#ffbe3b" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E5</text>
-            <text x="296" y="96" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E6</text>
+            <text x="76" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E2</text>
+            <text x="120" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E3</text>
+            <text x="164" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E4</text>
+            <text x="208" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E5</text>
+            <text x="252" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E6</text>
+            <text x="296" y="96" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E7</text>
           </svg>
           <p class="card-note">
-            Caught the <strong>Exp 5 regression</strong> (forced 360° scan spun away from a visible mug). Fixed to <strong>4.83 avg steps</strong> &amp; <strong>1.95s/step</strong> on 7B.
-            <br />* Counted by hand, E3 is 50%. Details in the table below.
+            Caught the <strong>Exp 5 regression</strong>, then audited my grader and found it passing the <strong>wrong object</strong>. Graded on object and distance, the 7B finds <strong>2 of 6</strong> in all 4 runs.
+            <br />* Exp 1 to 6 used the old, distance-only grader.
           </p>
         </article>
 
@@ -451,7 +455,7 @@
           <div class="flow">
             <div class="flow-node cyan">
               <strong>7B Scan</strong>
-              Fast 360°<br />1.95s/step
+              Fast 360°<br />~4.5s/step
             </div>
             <span class="flow-arrow">→</span>
             <div class="flow-node">
@@ -490,7 +494,7 @@
       <!-- COLLAPSIBLE FULL BENCHMARK TABLE -->
       <details class="bench-drawer">
         <summary>
-          <span>📊 All 6 Eval Experiments (Exp 1 → Exp 6 Summary)</span>
+          <span>📊 All 7 Eval Experiments</span>
           <span class="card-tag">EXPAND</span>
         </summary>
         <div class="drawer-body">
@@ -504,22 +508,23 @@
               <tr><td>Exp 3</td><td>qwen3.6-35b</td><td>Bigger local VLM (0 timeouts)</td><td><strong>66.7%*</strong></td><td>33.3%</td><td><strong>3.67</strong></td><td>21.08s</td></tr>
               <tr><td>Exp 4</td><td>qwen2.5vl:7b</td><td>Detailed MuJoCo geometry</td><td>50.0%</td><td>16.7%</td><td>5.83</td><td>3.35s</td></tr>
               <tr class="reg"><td>Exp 5</td><td>qwen2.5vl:7b</td><td>Forced &lt;0.85 scan (regression caught)</td><td>16.7%</td><td>33.3%</td><td>7.17</td><td>2.44s</td></tr>
-              <tr class="highlight"><td><strong>Exp 6</strong></td><td>qwen2.5vl:7b</td><td>&lt;0.45 scan + turn-loop breaker + dry-spell rescan</td><td><strong>50.0%</strong></td><td>33.3%</td><td><strong>4.83</strong></td><td><strong>1.95s</strong></td></tr>
+              <tr><td>Exp 6</td><td>qwen2.5vl:7b</td><td>&lt;0.45 scan + turn-loop breaker + dry-spell rescan</td><td>50.0%*</td><td>33.3%</td><td>4.83</td><td>1.95s</td></tr>
+              <tr class="highlight"><td><strong>Exp 7</strong></td><td>qwen2.5vl:7b</td><td>Grader checks the object too + 7B box fix (4 runs)</td><td><strong>33.3%</strong></td><td>12.5%</td><td>5.71</td><td>4.55s</td></tr>
+              <tr class="highlight"><td><strong>Exp 7</strong></td><td>qwen3.6-35b</td><td>Same code (3 runs)</td><td><strong>16.7%</strong></td><td>11.1%</td><td>6.94</td><td>15.77s</td></tr>
             </tbody>
           </table>
           <p class="card-note foot">
-            * The grader used for these runs only checked how close the robot stopped, not what it pointed at. Reading the Exp 3 trace, its red mug "success" was a purple ottoman, so I count <strong>3 of 6</strong>. Exp 4's blue ball "success" was the notebook. The grader now checks both, and re-runs are next. Each experiment is one run of 6 searches, so scores move between runs.
+            * Exp 1 to 6 used a grader that only checked how close the robot stopped. Some of those wins were the wrong object, including Exp 3's red mug (a purple ottoman) and Exp 4's blue ball (the notebook). Exp 7 also requires the robot's box to be on the target. Its numbers are averages of 4 runs (7B) and 3 runs (35B) of 6 searches each.
           </p>
         </div>
       </details>
     </main>
 
     <script>
-      // box: the coordinate space each model answers in. We ask for 0-1000, but the 7B
-      // replies in pixels of its resized input image (about 1036x784).
+      // Run 3 of each model's graded Exp 7 runs (boxes are saved on the 0-1000 scale).
       const LIVE_FILES = [
-        { file: "runs/live_7b.json?v=11", chip: "● QWEN 2.5-VL · 7B", cls: "m7b", pink: false, box: [1036, 784] },
-        { file: "runs/live_35b.json?v=11", chip: "● QWEN 3.6 · 35B", cls: "m35b", pink: true, box: [1000, 1000] },
+        { file: "runs/20261229_215923_qwen2.5vl-7b_exp7-graded-run3.json", chip: "● QWEN 2.5-VL · 7B", cls: "m7b", pink: false },
+        { file: "runs/20261229_223717_qwen3.6-35b_exp7-35b-graded-run3.json", chip: "● QWEN 3.6 · 35B", cls: "m35b", pink: true },
       ];
       const NICE_NAMES = {
         small_red_mug: "Red Mug",
@@ -537,14 +542,7 @@
         wrong_object: "WRONG OBJECT",
       };
 
-      // The eval grader only checks distance to the target. In these recordings the robot
-      // stopped near the target but pointed at something else, so don't show them as wins.
-      const WRONG_OBJECT = new Set(["35b:small_red_mug"]); // boxed the red water bottle
-      function getOutcome(c) {
-        return WRONG_OBJECT.has(`${mode}:${c.case}`) ? "wrong_object" : c.outcome;
-      }
-
-      let liveRuns = [], mode = "35b", caseIdx = 1, stepIdx = 0, timer = null;
+      let liveRuns = [], mode = "7b", caseIdx = 1, stepIdx = 0, timer = null;
       const $ = (id) => document.getElementById(id);
 
       function parseBbox(raw) {
@@ -563,7 +561,7 @@
         const refRun = mode === "35b" ? liveRuns[1] : liveRuns[0];
         $("caseBar").innerHTML = refRun.results.map((r, i) => `
           <button class="case-pill ${i === caseIdx ? "active" : ""}" data-i="${i}">
-            <span class="dot ${getOutcome(r)}"></span>${NICE_NAMES[r.case] || r.case}
+            <span class="dot ${r.outcome}"></span>${NICE_NAMES[r.case] || r.case}
           </button>
         `).join("");
         document.querySelectorAll(".case-pill").forEach((b) => {
@@ -583,8 +581,8 @@
         $("singleModelChip").textContent = meta.chip;
         $("singleModelChip").className = `model-chip ${meta.cls}`;
         $("singleTime").textContent = `${String(clamped + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
-        $("singleStatusPill").textContent = `${Number(c.distance_m).toFixed(2)}m · ${OUTCOME_LABELS[getOutcome(c)]}`;
-        $("singleStatusPill").className = `fp-status ${getOutcome(c)}`;
+        $("singleStatusPill").textContent = `${Number(c.distance_m).toFixed(2)}m · ${OUTCOME_LABELS[c.outcome] || c.outcome}`;
+        $("singleStatusPill").className = `fp-status ${c.outcome}`;
 
         const imgEl = $("singleImg");
         if (item.frame) { imgEl.src = item.frame; imgEl.classList.add("loaded"); }
@@ -593,10 +591,7 @@
         const bboxEl = $("singleBbox"), tagEl = $("singleBboxTag");
         const bbox = parseBbox(item.bbox);
         if (bbox && bbox.length === 4) {
-          // Newer run files say their boxes are already 0-1000.
-          const [boxW, boxH] = liveRuns[idx].bbox_scale ? [1000, 1000] : meta.box;
-          const x1 = (bbox[0] / boxW) * 1000, x2 = (bbox[2] / boxW) * 1000;
-          const y1 = (bbox[1] / boxH) * 1000, y2 = (bbox[3] / boxH) * 1000;
+          const [x1, y1, x2, y2] = bbox;
           bboxEl.style.display = "block";
           bboxEl.style.left = `${Math.max(0, x1 / 10)}%`;
           bboxEl.style.top = `${Math.max(0, y1 / 10)}%`;
