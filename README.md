@@ -38,8 +38,10 @@ Before touching hardware, I tested every change across the same 6 cluttered-room
 | **Exp 4** | `qwen2.5vl:7b` | Detailed MuJoCo shapes (mug handle, notebook spine/pages, backpack straps) | **`50.0%`** | `16.7%` | `5.83` | `3.35s` |
 | **Exp 5** | `qwen2.5vl:7b` | Forced 360° scan (`< 0.85`) + dry-spell re-scan *(regression caught!)* | `16.7%` | `33.3%` | `7.17` | `2.44s` |
 | **Exp 6** | `qwen2.5vl:7b` | Conditional scan (`< 0.45`) + turn-loop breaker + dry-spell re-scan | **`50.0%`** *(83.3% visual)* | `33.3%` | **`4.83`** | **`1.95s`** |
+| **Exp 7** | `qwen2.5vl:7b` | Grader checks the object too + 7B box-scale fix (4 runs) | **`33.3%`** | `12.5%` | `5.71` | `4.55s` |
+| **Exp 7** | `qwen3.6-35b` | Same code (3 runs) | **`16.7%`** | `11.1%` | `6.94` | `15.77s` |
 
-\* The grader used for Exp 1 to 6 only checked how close the rover stopped, not what it pointed at. It now checks both, and these runs have not been repeated yet. In the Exp 3 trace, the `small_red_mug` "success" was actually a purple ottoman, so I count that run as 3 of 6. The Exp 4 `blue_ball` "success" was the notebook. Each experiment is a single run of 6 searches, so scores move between runs.
+\* The grader used for Exp 1 to 6 only checked how close the rover stopped, not what it pointed at. It now checks both (Exp 7), so compare Exp 7 with earlier rows with care. In the Exp 3 trace, the `small_red_mug` "success" was actually a purple ottoman, so I count that run as 3 of 6. The Exp 4 `blue_ball` "success" was the notebook. Each experiment is a single run of 6 searches, so scores move between runs.
 
 **What I learned:** Exp 1 showed me most misses weren't vision failures — the robot was getting stuck in loops. Exp 3 proved swapping to a bigger model raised strict success and hit **0 timeouts**, but at `~21s/step` on my 8 GB GPU. Exp 4 surprised me: without changing a single line of AI code, making the 3D objects look more realistic jumped `7B` from `33.3%` to **`50.0%`**. And **Exp 5 → Exp 6** is my favorite eval catch: forcing a full 360° scan below `0.85` sounded smart on paper, but the traces showed it spun away from a visible red mug at `0.50` into a blank wall — dropping success to `16.7%`. Restoring `< 0.45` and adding a 3-turn loop-breaker immediately flipped both `small_red_mug` and `large_red_bottle` to **success**, bringing `7B` down to **`4.83` avg steps** and **`1.95s/step`**!
 
@@ -55,7 +57,7 @@ Every V2 piece fixes a real bottleneck I watched in the V1 replays:
   - Capped PWM speed/duration, ultrasonic stop guard (`<= 0.25m`), and guaranteed motor-stop inside `try / finally` (keeping pose updates and `return` *outside* `finally:` so exceptions aren't swallowed).
   - Noisy ultrasonic parsing with last-good fallback and range clamping (`[0.02, 4.0]m`).
   - Zero-dependency `.env` loading in `config.py` (`FINDBOT_ROVER_MODE=elegoo`).
-- **Offline Unit Test Suite (20/20 passing):** Covers bbox normalization/guardrails, obstacle avoidance, best-sighting tie-breaking, `ElegooRover` safety invariants, and 1-swap batch escalation (`tests/test_guardrails.py`, `tests/test_elegoo_rover.py`, `tests/test_hybrid_router.py`), plus the eval grader and box-scale conversion (`tests/test_grading.py`).
+- **Offline Unit Test Suite (19/19 passing):** Covers bbox normalization/guardrails, obstacle avoidance, best-sighting tie-breaking, `ElegooRover` safety invariants, and 1-swap batch escalation (`tests/test_guardrails.py`, `tests/test_elegoo_rover.py`, `tests/test_hybrid_router.py`), plus the eval grader and box-scale conversion (`tests/test_grading.py`).
 
 ---
 
@@ -83,7 +85,7 @@ ollama pull qwen2.5vl:7b
 # 3. Copy .env.example to .env (use FINDBOT_ROVER_MODE=sim or elegoo)
 copy .env.example .env
 
-# 4. Run unit tests (20/20 offline, no GPU or car required)
+# 4. Run unit tests (19/19 offline, no GPU or car required)
 uv run --extra dev pytest -v
 
 # 5. Launch FindBot (MuJoCo sim or real ELEGOO car)

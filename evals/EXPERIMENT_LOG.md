@@ -185,3 +185,34 @@ Confirming our hypothesis, simply giving the simulated notebook recognizable rea
 
 ### Takeaway
 A smart-sounding heuristic (`< 0.85` full 360° scan) caused a 33-point regression when it hijacked valid mid-confidence sightings. Reverting to conditional `< 0.45` scanning while keeping **dry-spell local vantage re-scans**, **best-sighting recovery**, and a **turn-loop breaker** delivered our fastest, most efficient `qwen2.5vl:7b` run yet (`4.83` avg steps, `1.95s`/step).
+
+---
+
+## Experiment 7 — Grader Audit: Check the Object, Not Just the Distance (`max_steps=12`)
+
+* **Run Artifacts:** `evals/runs/20261229_*exp7-*.json` (console logs in `evals/logs/`)
+* **Changes Tested:** A success now needs the model's box on the target (IoU >= 0.3) and the rover within 1.1m. Qwen2.5-VL 7B boxes are converted from its 1036x784 space to 0-1000. `false_positive` is renamed `too_far`.
+
+| Model | Runs | Success | Too Far | Wrong Object | Avg Steps | Latency / Step |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `qwen2.5vl:7b` | 4 | `33.3%` in every run | `12.5%` | `29.2%` | `5.71` | `4.55s` |
+| `qwen3.6-35b` | 3 | `16.7%` in every run | `11.1%` | `38.9%` | `6.94` | `15.77s` |
+
+### Takeaway
+Experiments 1 to 6 were graded on distance only, so their success rates are not comparable with these.
+
+---
+
+## Experiment 8 — Shorter Guardrail Step *(tried and reverted)* (`max_steps=12`)
+
+* **Run Artifacts:** `evals/runs/20261230_*exp8-*.json`
+* **Changes Tested:** Capped the bbox guardrail's forward step at 0.5m (was 1.6m) and told the model when its `ask_user` was overridden.
+* **Why:** 35B traces showed the guardrail driving the rover away from objects it had correctly found.
+
+| Model | Exp 7 successes per run | Exp 8 successes per run | Exp 7 total | Exp 8 total |
+| :--- | :--- | :--- | ---: | ---: |
+| `qwen2.5vl:7b` | 2, 2, 2, 2 | 1, 1, 0 | 8 / 24 | 2 / 18 |
+| `qwen3.6-35b` | 1, 1, 1 | 0, 2, 2 | 3 / 18 | 4 / 18 |
+
+### Takeaway
+Reverted. The 7B got much worse and one extra success in 18 tries on the 35B is not a clear gain. The 35B did find the red mug twice, which it never did in Exp 7, so the long step is still a lead. The underlying problem is that box size is a poor measure of distance. In a 7B trace, a shorter step left the rover at 1.18m from the notebook: the box had grown past the rule's 16% cutoff while still outside the grader's 1.1m.

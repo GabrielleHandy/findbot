@@ -353,10 +353,6 @@ class SearchSession:
                                 decision.action, decision.value = "backup", .5
                             self.stuck_turns = 0
 
-                        self.recent_actions.append(
-                            f"Step {self.step_num}: your ask_user was overridden because the box looked too far. "
-                            f"The code did {decision.action}({decision.value:.2f}) instead."
-                        )
                         await self._emit({"type": "log", "step": self.step_num, "text": f"Guardrail: too far → {decision.action}({decision.value:.2f})"})
                 if decision.action == "ask_user": 
                     self.state = "awaiting_confirmation"
@@ -519,7 +515,7 @@ class SearchSession:
             safe_action, safe_value = self._avoid_obstacles(tel)
             return {"override": "true", "action": safe_action, "value": safe_value}
         if max(bbox_width, bbox_height) < 0.16 and tel.obstacles.front > 0.75:
-            return {"override": "true", "action": f"turn_{horiz}" if horiz != "center" else "drive_forward", "value": min(.5, max(0.45, tel.obstacles.front - 0.45)) if horiz == "center" else 25}
+            return {"override": "true", "action": f"turn_{horiz}" if horiz != "center" else "drive_forward", "value": min(1.6, max(0.45, tel.obstacles.front - 0.45)) if horiz == "center" else 25}
         else:
             return {"override": "false", "action": "continue"}
         
