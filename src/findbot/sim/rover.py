@@ -199,6 +199,45 @@ class SimulatedRover(RoverInterface):
 
         return self._run(_op)
 
+    def get_visible_boxes(self) -> dict[str, list[float]]:
+        """Return the true box of every object in view, as {body_name: [x1, y1, x2, y2]} from 0 to 1.
+
+        Eval-only answer key: MuJoCo renders an image where each pixel holds the id of the
+        shape it belongs to, so hidden parts of an object are correctly left out.
+        """
+        def _op() -> dict[str, list[float]]:
+            mujoco.mj_forward(self._model, self._data)
+            self._renderer.enable_segmentation_rendering()
+            try:
+                self._renderer.update_scene(
+                    self._data, camera="rover_cam", scene_option=self._scene_option
+                )
+                seg = self._renderer.render().copy()
+            finally:
+                self._renderer.disable_segmentation_rendering()
+
+            # Each pixel is (object id, object type). Keep shapes ("geoms"), then map shape -> body.
+            ids, types = seg[..., 0], seg[..., 1]
+            is_geom = types == int(mujoco.mjtObj.mjOBJ_GEOM)
+            pixel_body = np.where(is_geom, self._model.geom_bodyid[np.where(is_geom, ids, 0)], 0)
+
+            rover_id = self._model.body("rover").id
+            boxes: dict[str, list[float]] = {}
+            for body_id in np.unique(pixel_body):
+                # Body 0 is the room itself (floor, walls). Skip it and the rover's own parts.
+                if body_id == 0 or self._model.body_rootid[body_id] == rover_id:
+                    continue
+                ys, xs = np.where(pixel_body == body_id)
+                boxes[self._model.body(int(body_id)).name] = [
+                    float(xs.min()) / self._width,
+                    float(ys.min()) / self._height,
+                    float(xs.max() + 1) / self._width,
+                    float(ys.max() + 1) / self._height,
+                ]
+            return boxes
+
+        return self._run(_op)
+
     def set_beacon(self, active: bool) -> RoverTelemetry:
         def _op() -> RoverTelemetry:
             self._beacon_active = bool(active)

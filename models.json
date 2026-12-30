@@ -7,7 +7,8 @@
       "backend": "ollama",
       "url": "http://127.0.0.1:11434",
       "model": "qwen2.5vl:7b",
-      "request_timeout_s": 90
+      "request_timeout_s": 90,
+      "bbox_space": [1036, 784]
     },
     {
       "id": "qwen3.6-35b",

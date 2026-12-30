@@ -156,7 +156,7 @@
       .dot { width: 6px; height: 6px; border-radius: 50%; }
       .dot.success { background: var(--green); box-shadow: 0 0 6px var(--green); }
       .dot.timeout { background: var(--amber); }
-      .dot.false_positive, .dot.wrong_object { background: var(--red); }
+      .dot.too_far, .dot.false_positive, .dot.wrong_object { background: var(--red); }
 
       /* Hero Video Viewport (Option 2 Exact Corner Brackets + Floating Player) */
       .player-wrap { display: flex; flex-direction: column; gap: 0.45rem; }
@@ -267,7 +267,7 @@
       }
       .fp-status.success { background: rgba(46, 242, 162, 0.14); color: var(--green); border: 1px solid rgba(46, 242, 162, 0.42); }
       .fp-status.timeout { background: rgba(255, 190, 59, 0.14); color: var(--amber); border: 1px solid rgba(255, 190, 59, 0.42); }
-      .fp-status.false_positive, .fp-status.wrong_object { background: rgba(255, 92, 122, 0.14); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.42); }
+      .fp-status.too_far, .fp-status.false_positive, .fp-status.wrong_object { background: rgba(255, 92, 122, 0.14); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.42); }
       .live-caption {
         display: flex; align-items: center; gap: 0.5rem;
         padding: 0.42rem 0.72rem; border-radius: 8px;
@@ -370,7 +370,7 @@
           <div class="stat-strip">
             <span class="stat-badge"><strong>3 of 6</strong> found (7B, latest eval)</span>
             <span class="stat-badge cyan"><strong>1.95s</strong> per step</span>
-            <span class="stat-badge pink"><strong>12/12</strong> unit tests</span>
+            <span class="stat-badge pink"><strong>19/19</strong> unit tests</span>
           </div>
           <div class="cta-row">
             <button class="cta-btn primary" id="heroPlayBtn">▶ Play Replay</button>
@@ -508,7 +508,7 @@
             </tbody>
           </table>
           <p class="card-note foot">
-            * The grader only checks how close the robot stopped, not what it pointed at. Reading the Exp 3 trace, its red mug "success" was a purple ottoman, so I count <strong>3 of 6</strong>. Each experiment is one run of 6 searches, so scores move between runs.
+            * The grader used for these runs only checked how close the robot stopped, not what it pointed at. Reading the Exp 3 trace, its red mug "success" was a purple ottoman, so I count <strong>3 of 6</strong>. Exp 4's blue ball "success" was the notebook. The grader now checks both, and re-runs are next. Each experiment is one run of 6 searches, so scores move between runs.
           </p>
         </div>
       </details>
@@ -531,7 +531,8 @@
       };
       const OUTCOME_LABELS = {
         success: "SUCCESS",
-        false_positive: "SPOTTED (>1.1m)",
+        too_far: "SPOTTED (>1.1m)",
+        false_positive: "SPOTTED (>1.1m)", // older run files
         timeout: "TIMEOUT",
         wrong_object: "WRONG OBJECT",
       };
@@ -592,7 +593,8 @@
         const bboxEl = $("singleBbox"), tagEl = $("singleBboxTag");
         const bbox = parseBbox(item.bbox);
         if (bbox && bbox.length === 4) {
-          const [boxW, boxH] = meta.box;
+          // Newer run files say their boxes are already 0-1000.
+          const [boxW, boxH] = liveRuns[idx].bbox_scale ? [1000, 1000] : meta.box;
           const x1 = (bbox[0] / boxW) * 1000, x2 = (bbox[2] / boxW) * 1000;
           const y1 = (bbox[1] / boxH) * 1000, y2 = (bbox[3] / boxH) * 1000;
           bboxEl.style.display = "block";

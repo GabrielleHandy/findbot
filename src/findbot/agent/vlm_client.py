@@ -87,10 +87,12 @@ class OllamaVLMClient:
         base_url: str | None = None,
         model: str | None = None,
         timeout_s: float = 90.0,
+        bbox_space: tuple[float, float] = (1000.0, 1000.0),
     ) -> None:
         self.base_url = (base_url or settings.ollama_base_url).rstrip("/")
         self.model = model or settings.vlm_model
         self.timeout_s = timeout_s
+        self.bbox_space = bbox_space
 
     async def check_health(self) -> dict[str, Any]:
         """Check whether local Ollama is reachable and which models are installed."""
@@ -153,7 +155,9 @@ class OllamaVLMClient:
             resp.raise_for_status()
             raw_content = resp.json()["message"]["content"]
 
-        return parse_decision(raw_content)
+        decision = parse_decision(raw_content)
+        decision.target_bbox = to_thousand_scale(decision.target_bbox, self.bbox_space)
+        return decision
 
     async def rewrite_target_description(self, current_description:str, rejections:list[RejectedCandidate], refinements:list[str]) -> str:
         """Ask the VLM to rewrite the target description based on user feedback and rejected candidates."""
@@ -187,6 +191,19 @@ class OllamaVLMClient:
             print(f"Error rewriting target description: {exc}")
             return f"{current_description} ({', '.join(refinements)})"
     
+def to_thousand_scale(bbox: list[float], space: tuple[float, float]) -> list[float]:
+    """Convert a box from the model's own coordinate space to the 0-1000 scale we use everywhere.
+
+    We ask for 0-1000, but Qwen2.5-VL 7B replies in pixels of its resized input image
+    (1036x784 for our 640x480 frames), so its boxes came out about 22% too short.
+    """
+    if len(bbox) != 4:
+        return bbox
+    width, height = space
+    x1, y1, x2, y2 = bbox
+    return [x1 / width * 1000, y1 / height * 1000, x2 / width * 1000, y2 / height * 1000]
+
+
 def parse_decision(raw: str) -> AgentDecision:
     try:
         return AgentDecision.model_validate_json(raw)
@@ -213,11 +230,13 @@ class OpenAICompatVLMClient:
         model: str,
         timeout_s: float = 120.0,
         extra_body: dict[str, Any] | None = None,
+        bbox_space: tuple[float, float] = (1000.0, 1000.0),
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout_s = timeout_s
         self.extra_body = extra_body or {}
+        self.bbox_space = bbox_space
 
     async def check_health(self) -> dict[str, Any]:
         try:
@@ -269,7 +288,9 @@ class OpenAICompatVLMClient:
             resp = await client.post(f"{self.base_url}/v1/chat/completions", json=payload)
             resp.raise_for_status()
             raw_content = resp.json()["choices"][0]["message"]["content"]
-        return parse_decision(raw_content)
+        decision = parse_decision(raw_content)
+        decision.target_bbox = to_thousand_scale(decision.target_bbox, self.bbox_space)
+        return decision
     async def rewrite_target_description(self, current_description:str, rejections:list[RejectedCandidate], refinements:list[str]) -> str:
             """Ask the VLM to rewrite the target description based on user feedback and rejected candidates."""
             user_prompt = (
