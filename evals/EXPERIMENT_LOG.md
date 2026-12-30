@@ -200,3 +200,19 @@ A smart-sounding heuristic (`< 0.85` full 360° scan) caused a 33-point regressi
 
 ### Takeaway
 Experiments 1 to 6 were graded on distance only, so their success rates are not comparable with these.
+
+---
+
+## Experiment 8 — Shorter Guardrail Step *(tried and reverted)* (`max_steps=12`)
+
+* **Run Artifacts:** `evals/runs/20261230_*exp8-*.json`
+* **Changes Tested:** Capped the bbox guardrail's forward step at 0.5m (was 1.6m) and told the model when its `ask_user` was overridden.
+* **Why:** 35B traces showed the guardrail driving the rover away from objects it had correctly found.
+
+| Model | Exp 7 successes per run | Exp 8 successes per run | Exp 7 total | Exp 8 total |
+| :--- | :--- | :--- | ---: | ---: |
+| `qwen2.5vl:7b` | 2, 2, 2, 2 | 1, 1, 0 | 8 / 24 | 2 / 18 |
+| `qwen3.6-35b` | 1, 1, 1 | 0, 2, 2 | 3 / 18 | 4 / 18 |
+
+### Takeaway
+Reverted. The 7B got much worse and one extra success in 18 tries on the 35B is not a clear gain. The 35B did find the red mug twice, which it never did in Exp 7, so the long step is still a lead. The underlying problem is that box size is a poor measure of distance. In a 7B trace, a shorter step left the rover at 1.18m from the notebook: the box had grown past the rule's 16% cutoff while still outside the grader's 1.1m.

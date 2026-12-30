@@ -104,9 +104,3 @@ def test_dry_spell_triggers_local_vantage_rescan(session: SearchSession) -> None
     assert session._check_dry_spell_rescan(False) is True
     assert session.initial_scan_turns == 0
     assert session.dry_steps == 0
-
-
-def test_guardrail_drive_step_is_capped(session: SearchSession) -> None:
-    result = session._bbox_guardrail([450, 450, 550, 550], make_telemetry(front=3.0))
-
-    assert result["value"] <= 0.5
