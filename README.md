@@ -34,12 +34,14 @@ Before touching hardware, I tested every change across the same 6 cluttered-room
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: |
 | **Exp 1** | `qwen2.5vl:7b` | Baseline VLM agent | `33.3%` | `0.0%` | `8.83` | `4.67s` |
 | **Exp 2** | `qwen2.5vl:7b` | 360° scan + odometry stall guard + loop breakers | `33.3%` | `16.7%` | `7.33` | `3.58s` |
-| **Exp 3** | `qwen3.6-35b` | Bigger local VLM (`llama-server`), exact same robot code | **`66.7%`** *(100% visual find)* | `33.3%` | **`3.67`** | `21.08s` |
+| **Exp 3** | `qwen3.6-35b` | Bigger local VLM (`llama-server`), exact same robot code | **`66.7%`**\* | `33.3%` | **`3.67`** | `21.08s` |
 | **Exp 4** | `qwen2.5vl:7b` | Detailed MuJoCo shapes (mug handle, notebook spine/pages, backpack straps) | **`50.0%`** | `16.7%` | `5.83` | `3.35s` |
 | **Exp 5** | `qwen2.5vl:7b` | Forced 360° scan (`< 0.85`) + dry-spell re-scan *(regression caught!)* | `16.7%` | `33.3%` | `7.17` | `2.44s` |
 | **Exp 6** | `qwen2.5vl:7b` | Conditional scan (`< 0.45`) + turn-loop breaker + dry-spell re-scan | **`50.0%`** *(83.3% visual)* | `33.3%` | **`4.83`** | **`1.95s`** |
 
-**What I learned:** Exp 1 showed me most misses weren't vision failures — the robot was getting stuck in loops. Exp 3 proved swapping to a bigger model doubled strict success and hit **0 timeouts**, but at `~21s/step` on my 8 GB GPU. Exp 4 surprised me: without changing a single line of AI code, making the 3D objects look more realistic jumped `7B` from `33.3%` to **`50.0%`**. And **Exp 5 → Exp 6** is my favorite eval catch: forcing a full 360° scan below `0.85` sounded smart on paper, but the traces showed it spun away from a visible red mug at `0.50` into a blank wall — dropping success to `16.7%`. Restoring `< 0.45` and adding a 3-turn loop-breaker immediately flipped both `small_red_mug` and `large_red_bottle` to **success**, bringing `7B` down to **`4.83` avg steps** and **`1.95s/step`**!
+\* The grader only checks how close the rover stopped, not what it pointed at. In the Exp 3 trace, the `small_red_mug` "success" was actually a purple ottoman, so I count that run as 3 of 6. Each experiment is a single run of 6 searches, so scores move between runs.
+
+**What I learned:** Exp 1 showed me most misses weren't vision failures — the robot was getting stuck in loops. Exp 3 proved swapping to a bigger model raised strict success and hit **0 timeouts**, but at `~21s/step` on my 8 GB GPU. Exp 4 surprised me: without changing a single line of AI code, making the 3D objects look more realistic jumped `7B` from `33.3%` to **`50.0%`**. And **Exp 5 → Exp 6** is my favorite eval catch: forcing a full 360° scan below `0.85` sounded smart on paper, but the traces showed it spun away from a visible red mug at `0.50` into a blank wall — dropping success to `16.7%`. Restoring `< 0.45` and adding a 3-turn loop-breaker immediately flipped both `small_red_mug` and `large_red_bottle` to **success**, bringing `7B` down to **`4.83` avg steps** and **`1.95s/step`**!
 
 ---
 
@@ -53,7 +55,7 @@ Every V2 piece fixes a real bottleneck I watched in the V1 replays:
   - Capped PWM speed/duration, ultrasonic stop guard (`<= 0.25m`), and guaranteed motor-stop inside `try / finally` (keeping pose updates and `return` *outside* `finally:` so exceptions aren't swallowed).
   - Noisy ultrasonic parsing with last-good fallback and range clamping (`[0.02, 4.0]m`).
   - Zero-dependency `.env` loading in `config.py` (`FINDBOT_ROVER_MODE=elegoo`).
-- **Offline Unit Test Suite (11/11 passing):** Covers bbox normalization/guardrails, obstacle avoidance, best-sighting tie-breaking, `ElegooRover` safety invariants, and 1-swap batch escalation (`tests/test_guardrails.py`, `tests/test_elegoo_rover.py`, `tests/test_hybrid_router.py`).
+- **Offline Unit Test Suite (12/12 passing):** Covers bbox normalization/guardrails, obstacle avoidance, best-sighting tie-breaking, `ElegooRover` safety invariants, and 1-swap batch escalation (`tests/test_guardrails.py`, `tests/test_elegoo_rover.py`, `tests/test_hybrid_router.py`).
 
 ---
 
@@ -81,7 +83,7 @@ ollama pull qwen2.5vl:7b
 # 3. Copy .env.example to .env (use FINDBOT_ROVER_MODE=sim or elegoo)
 copy .env.example .env
 
-# 4. Run unit tests (11/11 offline, no GPU or car required)
+# 4. Run unit tests (12/12 offline, no GPU or car required)
 uv run --extra dev pytest -v
 
 # 5. Launch FindBot (MuJoCo sim or real ELEGOO car)

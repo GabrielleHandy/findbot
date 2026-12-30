@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FindBot — 100% Local Visual Search Robot</title>
-    <meta property="og:title" content="FindBot — 100% Local Visual Search Robot" />
-    <meta property="og:description" content="Privacy-first indoor search robot in MuJoCo 3D + ELEGOO V4.0 with Two-Phase Hybrid VLM routing and 6-experiment evals." />
-    <meta property="og:image" content="https://gabriellehandy.github.io/findbot/og-cover.jpg" />
+    <title>FindBot: a robot that finds the stuff I lose</title>
+    <meta property="og:title" content="FindBot: a robot that finds the stuff I lose" />
+    <meta property="og:description" content="Ask it to find something and a local vision model searches the room. No camera frames go to the cloud. Tested in simulation across 6 experiments, with real hardware in progress." />
+    <meta property="og:image" content="https://gabriellehandy.github.io/findbot/og-cover-sim.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -57,16 +57,18 @@
       }
       .ver-pill {
         padding: 0.14rem 0.5rem; border-radius: 999px;
-        font-family: "Share Tech Mono", monospace; font-size: 0.64rem; color: var(--muted);
+        font-family: "Share Tech Mono", monospace; font-size: 0.75rem; color: var(--muted);
         background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
       }
       .top-links { display: flex; align-items: center; gap: 0.45rem; }
       .top-link {
-        font-family: "Share Tech Mono", monospace; font-size: 0.72rem; color: var(--muted);
+        font-family: "Share Tech Mono", monospace; font-size: 0.8rem; color: var(--muted);
         text-decoration: none; padding: 0.28rem 0.68rem; border-radius: 999px;
         border: 1px solid var(--border); transition: 0.15s ease;
       }
       .top-link:hover { color: var(--cyan); border-color: rgba(56, 242, 255, 0.55); }
+
+      @media (max-width: 520px) { .ver-pill { display: none; } .top-link { white-space: nowrap; } }
 
       /* Single-Page Container */
       .page {
@@ -82,7 +84,7 @@
       @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } }
       .hero-copy { display: flex; flex-direction: column; gap: 0.95rem; }
       .eyebrow {
-        font-family: "Share Tech Mono", monospace; font-size: 0.7rem; letter-spacing: 0.14em;
+        font-family: "Share Tech Mono", monospace; font-size: 0.8rem; letter-spacing: 0.14em;
         color: var(--cyan); text-transform: uppercase;
       }
       .hero-title {
@@ -95,7 +97,7 @@
       .stat-badge {
         padding: 0.34rem 0.72rem; border-radius: 8px;
         background: rgba(18, 22, 34, 0.75); border: 1px solid var(--border);
-        font-family: "Share Tech Mono", monospace; font-size: 0.73rem; color: #e6eeff;
+        font-family: "Share Tech Mono", monospace; font-size: 0.8rem; color: #e6eeff;
       }
       .stat-badge strong { color: var(--green); }
       .stat-badge.cyan strong { color: var(--cyan); }
@@ -105,7 +107,7 @@
       .cta-btn {
         display: inline-flex; align-items: center; gap: 0.4rem;
         padding: 0.52rem 1.08rem; border-radius: 999px; cursor: pointer;
-        font-family: inherit; font-size: 0.84rem; font-weight: 600;
+        font-family: inherit; font-size: 0.88rem; font-weight: 600;
         text-decoration: none; transition: 0.16s ease;
       }
       .cta-btn.primary {
@@ -129,7 +131,7 @@
       .seg-btn {
         padding: 0.3rem 0.72rem; border-radius: 999px; border: 1px solid var(--border);
         background: rgba(18, 22, 34, 0.65); color: var(--muted);
-        font-family: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.15s ease;
+        font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.15s ease;
       }
       .seg-btn:hover { color: #fff; }
       .seg-btn.active-7b {
@@ -145,7 +147,7 @@
         display: inline-flex; align-items: center; gap: 0.34rem;
         padding: 0.22rem 0.62rem; border-radius: 999px;
         border: 1px solid var(--border-subtle); background: rgba(18, 22, 34, 0.55);
-        color: var(--muted); font-size: 0.72rem; cursor: pointer; transition: 0.15s ease;
+        color: var(--muted); font-family: inherit; font-size: 0.8rem; cursor: pointer; transition: 0.15s ease;
       }
       .case-pill:hover { color: #fff; }
       .case-pill.active {
@@ -154,12 +156,12 @@
       .dot { width: 6px; height: 6px; border-radius: 50%; }
       .dot.success { background: var(--green); box-shadow: 0 0 6px var(--green); }
       .dot.timeout { background: var(--amber); }
-      .dot.false_positive { background: var(--red); }
+      .dot.false_positive, .dot.wrong_object { background: var(--red); }
 
       /* Hero Video Viewport (Option 2 Exact Corner Brackets + Floating Player) */
       .player-wrap { display: flex; flex-direction: column; gap: 0.45rem; }
       .viewport-card {
-        position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden;
+        position: relative; aspect-ratio: 4 / 3; /* matches the 640x480 frames so boxes line up */ border-radius: 12px; overflow: hidden;
         background: #0a0d16; border: 1px solid var(--border);
         box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
       }
@@ -179,7 +181,7 @@
       .model-chip {
         position: absolute; top: 12px; left: 12px; z-index: 3;
         padding: 0.22rem 0.65rem; border-radius: 999px;
-        font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em;
+        font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em;
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       }
       .model-chip.m7b { background: rgba(14, 22, 34, 0.72); color: #d8f8ff; border: 1px solid rgba(56, 242, 255, 0.42); }
@@ -216,7 +218,7 @@
         padding: 3px 8px; border-radius: 5px;
         background: rgba(24, 68, 52, 0.8); backdrop-filter: blur(8px);
         border: 1px solid rgba(46, 242, 162, 0.55); color: #e2fff2;
-        font-size: 0.72rem; font-weight: 500; white-space: nowrap;
+        font-size: 0.8rem; font-weight: 500; white-space: nowrap;
       }
       .bbox.tag-left .bbox-tag { left: auto; right: calc(100% + 10px); }
 
@@ -234,7 +236,7 @@
         cursor: pointer; width: 24px; height: 24px; display: grid; place-items: center;
       }
       .fp-btn:hover { color: var(--cyan); }
-      .fp-time { font-family: "Share Tech Mono", monospace; font-size: 0.74rem; color: #cfd8ea; white-space: nowrap; }
+      .fp-time { font-family: "Share Tech Mono", monospace; font-size: 0.8rem; color: #cfd8ea; white-space: nowrap; }
       .stepper {
         flex: 1; display: flex; align-items: center; justify-content: space-between;
         position: relative; padding: 0 8px 13px; margin-top: 5px;
@@ -250,7 +252,7 @@
       .s-dot::after {
         content: attr(data-label);
         position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-        font-family: "Share Tech Mono", monospace; font-size: 0.62rem; color: var(--muted);
+        font-family: "Share Tech Mono", monospace; font-size: 0.75rem; color: var(--muted);
       }
       .s-dot.done { background: #8da2bf; border-color: #b7c8e0; }
       .s-dot.active {
@@ -261,21 +263,23 @@
       .s-dot.active::after { color: #fff; font-weight: 700; }
       .fp-status {
         padding: 0.18rem 0.58rem; border-radius: 999px;
-        font-family: "Share Tech Mono", monospace; font-size: 0.68rem; white-space: nowrap;
+        font-family: "Share Tech Mono", monospace; font-size: 0.75rem; white-space: nowrap;
       }
       .fp-status.success { background: rgba(46, 242, 162, 0.14); color: var(--green); border: 1px solid rgba(46, 242, 162, 0.42); }
       .fp-status.timeout { background: rgba(255, 190, 59, 0.14); color: var(--amber); border: 1px solid rgba(255, 190, 59, 0.42); }
-      .fp-status.false_positive { background: rgba(255, 92, 122, 0.14); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.42); }
+      .fp-status.false_positive, .fp-status.wrong_object { background: rgba(255, 92, 122, 0.14); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.42); }
       .live-caption {
         display: flex; align-items: center; gap: 0.5rem;
         padding: 0.42rem 0.72rem; border-radius: 8px;
         background: rgba(18, 22, 34, 0.55); border: 1px solid var(--border-subtle);
-        font-size: 0.76rem; color: #c7d2e8; line-height: 1.4;
+        font-size: 0.88rem; color: #c7d2e8; line-height: 1.4;
       }
       .live-caption .act {
-        font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--cyan);
+        font-family: "Share Tech Mono", monospace; font-size: 0.75rem; color: var(--cyan);
         white-space: nowrap; flex-shrink: 0;
       }
+
+      .rec-note { font-size: 0.88rem; line-height: 1.4; color: var(--amber); }
 
       /* 3-Column Bento Row */
       .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -290,12 +294,12 @@
       .card-title { font-size: 0.88rem; font-weight: 700; color: #fff; }
       .card-tag {
         padding: 0.14rem 0.5rem; border-radius: 999px;
-        font-family: "Share Tech Mono", monospace; font-size: 0.62rem;
+        font-family: "Share Tech Mono", monospace; font-size: 0.75rem;
         border: 1px solid var(--border); color: var(--muted);
       }
       .card-tag.green { color: var(--green); border-color: rgba(46, 242, 162, 0.4); background: rgba(46, 242, 162, 0.1); }
       .card-tag.amber { color: var(--amber); border-color: rgba(255, 190, 59, 0.4); background: rgba(255, 190, 59, 0.1); }
-      .card-note { font-size: 0.78rem; line-height: 1.48; color: #b7c3dc; }
+      .card-note { font-size: 0.88rem; line-height: 1.48; color: #b7c3dc; }
       .card-note strong { color: #fff; }
 
       /* Hybrid V2 Flow Mini Diagram */
@@ -303,12 +307,12 @@
       .flow-node {
         flex: 1; padding: 0.55rem 0.5rem; border-radius: 8px; text-align: center;
         background: rgba(12, 16, 28, 0.75); border: 1px solid var(--border);
-        font-size: 0.71rem; line-height: 1.3;
+        font-size: 0.8rem; line-height: 1.3;
       }
       .flow-node.cyan { border-color: rgba(56, 242, 255, 0.42); }
       .flow-node.pink { border-color: rgba(255, 62, 165, 0.45); }
-      .flow-node strong { display: block; font-size: 0.74rem; margin-bottom: 0.15rem; }
-      .flow-arrow { color: var(--muted); font-family: "Share Tech Mono", monospace; font-size: 0.85rem; }
+      .flow-node strong { display: block; font-size: 0.8rem; margin-bottom: 0.15rem; }
+      .flow-arrow { color: var(--muted); font-family: "Share Tech Mono", monospace; font-size: 0.88rem; }
 
       /* Hardware Status Pills */
       .hw-list { display: flex; flex-direction: column; gap: 0.4rem; }
@@ -316,10 +320,10 @@
         display: flex; align-items: center; justify-content: space-between;
         padding: 0.36rem 0.62rem; border-radius: 7px;
         background: rgba(12, 16, 28, 0.65); border: 1px solid var(--border-subtle);
-        font-size: 0.76rem; color: #dbe4f6;
+        font-size: 0.88rem; color: #dbe4f6;
       }
-      .hw-ok { font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--green); }
-      .hw-wait { font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--amber); }
+      .hw-ok { font-family: "Share Tech Mono", monospace; font-size: 0.75rem; color: var(--green); }
+      .hw-wait { font-family: "Share Tech Mono", monospace; font-size: 0.75rem; color: var(--amber); }
 
       /* Expandable Full Benchmark Table */
       details.bench-drawer {
@@ -329,14 +333,15 @@
       details.bench-drawer summary {
         cursor: pointer; list-style: none;
         display: flex; align-items: center; justify-content: space-between;
-        padding: 0.78rem 1.1rem; font-size: 0.82rem; font-weight: 600; color: #dce5f8;
+        padding: 0.78rem 1.1rem; font-size: 0.88rem; font-weight: 600; color: #dce5f8;
       }
       details.bench-drawer summary::-webkit-details-marker { display: none; }
       details.bench-drawer summary:hover { color: var(--cyan); }
       .drawer-body { padding: 0 1.1rem 1.05rem; border-top: 1px solid var(--border-subtle); overflow-x: auto; }
-      table { width: 100%; border-collapse: collapse; font-size: 0.79rem; margin-top: 0.6rem; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 0.6rem; }
       th, td { padding: 0.48rem 0.6rem; text-align: left; border-bottom: 1px solid var(--border-subtle); }
-      th { font-family: "Share Tech Mono", monospace; font-size: 0.68rem; color: var(--muted); }
+      th { font-family: "Share Tech Mono", monospace; font-size: 0.75rem; color: var(--muted); }
+      .foot { margin-top: 0.8rem; }
       tr.highlight td { background: rgba(46, 242, 162, 0.05); }
       tr.reg td { background: rgba(255, 190, 59, 0.05); }
     </style>
@@ -345,7 +350,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>🤖 FINDBOT</h1>
-        <span class="ver-pill">v2.1 · LIVE</span>
+        <span class="ver-pill">v2.1 · Recorded simulation</span>
       </div>
       <div class="top-links">
         <a class="top-link" href="https://github.com/GabrielleHandy/findbot" target="_blank" rel="noreferrer">GitHub ↗</a>
@@ -358,14 +363,14 @@
       <section class="hero">
         <div class="hero-copy">
           <span class="eyebrow">Applied AI · Robotics · Privacy-First</span>
-          <h2 class="hero-title">100% Local Visual Search Robot</h2>
+          <h2 class="hero-title">A robot that finds the stuff I lose</h2>
           <p class="hero-sub">
-            Explores cluttered rooms using local vision-language models with zero cloud frames — benchmarked in MuJoCo 3D and built to swap directly onto an ELEGOO V4.0 rover.
+            Tell it what you're missing and it searches the room with a vision model running 100% on my own laptop. No camera frames go to the cloud. It works in a 3D simulation today, and I'm moving it onto a real ELEGOO robot car.
           </p>
           <div class="stat-strip">
-            <span class="stat-badge"><strong>100%</strong> Visual (35B)</span>
-            <span class="stat-badge cyan"><strong>1.95s</strong> / Step (7B)</span>
-            <span class="stat-badge pink"><strong>12/12</strong> Unit Tests</span>
+            <span class="stat-badge"><strong>3 of 6</strong> found (7B, latest eval)</span>
+            <span class="stat-badge cyan"><strong>1.95s</strong> per step</span>
+            <span class="stat-badge pink"><strong>12/12</strong> unit tests</span>
           </div>
           <div class="cta-row">
             <button class="cta-btn primary" id="heroPlayBtn">▶ Play Replay</button>
@@ -373,8 +378,8 @@
           </div>
           <div class="selector-stack">
             <div class="model-pills">
-              <button class="seg-btn active-7b" id="mode7bBtn">⚡ 7B Fast (1.95s)</button>
-              <button class="seg-btn" id="mode35bBtn">🧠 35B Smart (100% Visual)</button>
+              <button class="seg-btn" id="mode7bBtn">⚡ 7B · Faster</button>
+              <button class="seg-btn active-35b" id="mode35bBtn">🧠 35B · Slower, sharper</button>
             </div>
             <div class="case-bar" id="caseBar"></div>
           </div>
@@ -393,6 +398,7 @@
               <span class="fp-status" id="singleStatusPill">--</span>
             </div>
           </div>
+          <p class="rec-note">Recorded Dec 17, before the Exp 6 fix. Results here won't match the latest eval numbers.</p>
           <div class="live-caption">
             <span class="act" id="singleAction">observing</span>
             <span id="singleThought">Loading recorded MuJoCo replay...</span>
@@ -405,10 +411,10 @@
         <!-- Card 1: Eval Story (Exp 1 -> Exp 6) -->
         <article class="card">
           <div class="card-head">
-            <span class="card-title">Eval Story (Exp 1 → 6)</span>
-            <span class="card-tag green">STRICT SUCCESS</span>
+            <span class="card-title">How testing improved it (Exp 1 to 6)</span>
+            <span class="card-tag green">SUCCESS RATE</span>
           </div>
-          <svg viewBox="0 0 320 105" width="100%" height="96" role="img" aria-label="Experiment strict success chart from Exp 1 to Exp 6">
+          <svg viewBox="0 0 320 105" width="100%" role="img" aria-label="Experiment strict success chart from Exp 1 to Exp 6">
             <line x1="20" y1="82" x2="305" y2="82" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
             <line x1="20" y1="48" x2="305" y2="48" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
             <line x1="20" y1="16" x2="305" y2="16" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
@@ -420,26 +426,27 @@
             <circle cx="191" cy="42" r="4" fill="#38f2ff" />
             <circle cx="244" cy="72" r="5" fill="#ffbe3b" />
             <circle cx="296" cy="42" r="5.5" fill="#2ef2a2" />
-            <text x="138" y="13" fill="#ff8bc9" font-size="9" text-anchor="middle" font-family="Share Tech Mono">66.7%</text>
-            <text x="244" y="62" fill="#ffbe3b" font-size="9" text-anchor="middle" font-family="Share Tech Mono">16.7%!</text>
-            <text x="296" y="30" fill="#2ef2a2" font-size="9" text-anchor="middle" font-family="Share Tech Mono">50%</text>
-            <text x="32" y="96" fill="#8e9cb8" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E1</text>
-            <text x="85" y="96" fill="#8e9cb8" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E2</text>
-            <text x="138" y="96" fill="#ff8bc9" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E3</text>
-            <text x="191" y="96" fill="#8e9cb8" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E4</text>
-            <text x="244" y="96" fill="#ffbe3b" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E5</text>
-            <text x="296" y="96" fill="#2ef2a2" font-size="9" text-anchor="middle" font-family="Share Tech Mono">E6</text>
+            <text x="138" y="13" fill="#ff8bc9" font-size="11" text-anchor="middle" font-family="Share Tech Mono">66.7%*</text>
+            <text x="244" y="62" fill="#ffbe3b" font-size="11" text-anchor="middle" font-family="Share Tech Mono">16.7%!</text>
+            <text x="296" y="30" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">50%</text>
+            <text x="32" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E1</text>
+            <text x="85" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E2</text>
+            <text x="138" y="96" fill="#ff8bc9" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E3</text>
+            <text x="191" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E4</text>
+            <text x="244" y="96" fill="#ffbe3b" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E5</text>
+            <text x="296" y="96" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E6</text>
           </svg>
           <p class="card-note">
             Caught the <strong>Exp 5 regression</strong> (forced 360° scan spun away from a visible mug). Fixed to <strong>4.83 avg steps</strong> &amp; <strong>1.95s/step</strong> on 7B.
+            <br />* Counted by hand, E3 is 50%. Details in the table below.
           </p>
         </article>
 
         <!-- Card 2: Hybrid V2 Router -->
         <article class="card">
           <div class="card-head">
-            <span class="card-title">Hybrid V2 Router</span>
-            <span class="card-tag green">O(1) GPU SWAP</span>
+            <span class="card-title">Two models, one small GPU</span>
+            <span class="card-tag green">1 SWAP MAX</span>
           </div>
           <div class="flow">
             <div class="flow-node cyan">
@@ -449,33 +456,33 @@
             <span class="flow-arrow">→</span>
             <div class="flow-node">
               <strong>&lt; 85%?</strong>
-              Cache JPEGs<br />no ping-pong
+              Save frames<br />keep scanning
             </div>
             <span class="flow-arrow">→</span>
             <div class="flow-node pink">
               <strong>1× 35B</strong>
-              Batch-verify<br />saved frames
+              Checks saved<br />frames at once
             </div>
           </div>
           <p class="card-note">
-            My 8 GB GPU holds <strong>one model at a time</strong>. Batching low-confidence frames avoids reloading per step — at most <strong>1 swap per search</strong>.
+            My 8 GB GPU holds <strong>one model at a time</strong>. So the fast model scans first, and the big one double-checks unsure frames in one batch. At most <strong>1 swap per search</strong>.
           </p>
         </article>
 
         <!-- Card 3: Hardware Bridge -->
         <article class="card">
           <div class="card-head">
-            <span class="card-title">Hardware Bridge</span>
-            <span class="card-tag amber">CAM PENDING</span>
+            <span class="card-title">Real robot progress</span>
+            <span class="card-tag amber">CAMERA PENDING</span>
           </div>
           <div class="hw-list">
-            <div class="hw-row"><span>ELEGOO V4.0 · ESP32-S3 Wi-Fi</span><span class="hw-ok">✓ OK</span></div>
-            <div class="hw-row"><span>Ultrasonic (Serial2 RX=3/TX=40)</span><span class="hw-ok">✓ {1_4}</span></div>
-            <div class="hw-row"><span>Servo Pan + Motor Safety Stop</span><span class="hw-ok">✓ {1_ok}</span></div>
-            <div class="hw-row"><span>BXF5001-5640-V3.0 Cam Ribbon</span><span class="hw-wait">⏳ Replacing</span></div>
+            <div class="hw-row"><span>Wi-Fi control</span><span class="hw-ok">✓ Working</span></div>
+            <div class="hw-row"><span>Distance sensor</span><span class="hw-ok">✓ Working</span></div>
+            <div class="hw-row"><span>Camera pan servo</span><span class="hw-ok">✓ Working</span></div>
+            <div class="hw-row"><span>Camera ribbon cable</span><span class="hw-wait">⏳ Replacing</span></div>
           </div>
           <p class="card-note">
-            Same <strong>RoverInterface</strong> swaps MuJoCo for real hardware via <code>.env</code> — isolated camera <code>0x105</code> to a torn ribbon cable.
+            The same agent code drives the simulator and the <strong>ELEGOO car</strong>. I traced the dead camera to a torn ribbon cable, and a replacement is on the way.
           </p>
         </article>
       </section>
@@ -494,12 +501,15 @@
             <tbody>
               <tr><td>Exp 1</td><td>qwen2.5vl:7b</td><td>Baseline VLM agent</td><td>33.3%</td><td>0.0%</td><td>8.83</td><td>4.67s</td></tr>
               <tr><td>Exp 2</td><td>qwen2.5vl:7b</td><td>360° scan + odometry stall guard</td><td>33.3%</td><td>16.7%</td><td>7.33</td><td>3.58s</td></tr>
-              <tr><td>Exp 3</td><td>qwen3.6-35b</td><td>Bigger local VLM (0 timeouts, 100% visual)</td><td><strong>66.7%</strong></td><td>33.3%</td><td><strong>3.67</strong></td><td>21.08s</td></tr>
+              <tr><td>Exp 3</td><td>qwen3.6-35b</td><td>Bigger local VLM (0 timeouts)</td><td><strong>66.7%*</strong></td><td>33.3%</td><td><strong>3.67</strong></td><td>21.08s</td></tr>
               <tr><td>Exp 4</td><td>qwen2.5vl:7b</td><td>Detailed MuJoCo geometry</td><td>50.0%</td><td>16.7%</td><td>5.83</td><td>3.35s</td></tr>
               <tr class="reg"><td>Exp 5</td><td>qwen2.5vl:7b</td><td>Forced &lt;0.85 scan (regression caught)</td><td>16.7%</td><td>33.3%</td><td>7.17</td><td>2.44s</td></tr>
               <tr class="highlight"><td><strong>Exp 6</strong></td><td>qwen2.5vl:7b</td><td>&lt;0.45 scan + turn-loop breaker + dry-spell rescan</td><td><strong>50.0%</strong></td><td>33.3%</td><td><strong>4.83</strong></td><td><strong>1.95s</strong></td></tr>
             </tbody>
           </table>
+          <p class="card-note foot">
+            * The grader only checks how close the robot stopped, not what it pointed at. Reading the Exp 3 trace, its red mug "success" was a purple ottoman, so I count <strong>3 of 6</strong>. Each experiment is one run of 6 searches, so scores move between runs.
+          </p>
         </div>
       </details>
     </main>
@@ -521,9 +531,17 @@
         success: "SUCCESS",
         false_positive: "SPOTTED (>1.1m)",
         timeout: "TIMEOUT",
+        wrong_object: "WRONG OBJECT",
       };
 
-      let liveRuns = [], mode = "7b", caseIdx = 1, stepIdx = 0, timer = null;
+      // The eval grader only checks distance to the target. In these recordings the robot
+      // stopped near the target but pointed at something else, so don't show them as wins.
+      const WRONG_OBJECT = new Set(["35b:small_red_mug"]); // boxed the red water bottle
+      function getOutcome(c) {
+        return WRONG_OBJECT.has(`${mode}:${c.case}`) ? "wrong_object" : c.outcome;
+      }
+
+      let liveRuns = [], mode = "35b", caseIdx = 1, stepIdx = 0, timer = null;
       const $ = (id) => document.getElementById(id);
 
       function parseBbox(raw) {
@@ -542,7 +560,7 @@
         const refRun = mode === "35b" ? liveRuns[1] : liveRuns[0];
         $("caseBar").innerHTML = refRun.results.map((r, i) => `
           <button class="case-pill ${i === caseIdx ? "active" : ""}" data-i="${i}">
-            <span class="dot ${r.outcome}"></span>${NICE_NAMES[r.case] || r.case}
+            <span class="dot ${getOutcome(r)}"></span>${NICE_NAMES[r.case] || r.case}
           </button>
         `).join("");
         document.querySelectorAll(".case-pill").forEach((b) => {
@@ -562,8 +580,8 @@
         $("singleModelChip").textContent = meta.chip;
         $("singleModelChip").className = `model-chip ${meta.cls}`;
         $("singleTime").textContent = `${String(clamped + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
-        $("singleStatusPill").textContent = `${Number(c.distance_m).toFixed(2)}m · ${OUTCOME_LABELS[c.outcome] || c.outcome}`;
-        $("singleStatusPill").className = `fp-status ${c.outcome}`;
+        $("singleStatusPill").textContent = `${Number(c.distance_m).toFixed(2)}m · ${OUTCOME_LABELS[getOutcome(c)]}`;
+        $("singleStatusPill").className = `fp-status ${getOutcome(c)}`;
 
         const imgEl = $("singleImg");
         if (item.frame) { imgEl.src = item.frame; imgEl.classList.add("loaded"); }
