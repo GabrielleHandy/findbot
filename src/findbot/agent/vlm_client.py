@@ -18,7 +18,7 @@ Your job is to explore a cluttered room and find the exact item the user asked f
 
 Rules:
 1. Study the camera image carefully along with your ultrasonic obstacle distances and pose.
-2. ONLY choose action="ask_user" if the target is VISIBLE and BOXED in the CURRENT image (never from memory of earlier steps), matches ALL specifications including color and shape (never ask about purple laundry/clutter for a red cup or blue headphones), and has confidence >= 0.75.
+2. If you clearly see an object that matches ALL of the user's current specifications AND does NOT match any previously rejected candidate, choose action="ask_user" with a short friendly question and confidence >= 0.65.
 3. If the user previously rejected a similar item (e.g., "no, it's bigger than that" or "no, it's on a table"), NEVER ask about that same rejected item again! Drive past it or turn away to search new areas and elevated surfaces (coffee table, couch, nightstand).
 4. If the front obstacle distance is < 0.45m, do NOT drive_forward — turn_left, turn_right, or backup instead.
 5. Use pan_tilt (tilt_deg from -20 looking up at couches/tables to +20 looking down at the floor) to inspect surfaces when nearby.
