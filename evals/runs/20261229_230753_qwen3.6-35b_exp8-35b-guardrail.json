@@ -1,0 +1,923 @@
+{
+  "timestamp": "20261229_230753",
+  "model": "qwen3.6-35b",
+  "tag": "exp8-35b-guardrail",
+  "max_steps": 12,
+  "bbox_scale": 1000,
+  "summary": {
+    "success_rate": 16.666666666666664,
+    "too_far_rate": 16.666666666666664,
+    "wrong_object_rate": 0.0,
+    "avg_steps": 9.333333333333334,
+    "avg_step_latency_s": 6.2735714285714295
+  },
+  "results": [
+    {
+      "case": "small_red_mug",
+      "query": "small red cup on the floor",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 0.59,
+      "elapsed_s": 89.39,
+      "matched_object": null,
+      "match_iou": 0.0,
+      "final_pose": {
+        "x": 1.04,
+        "y": 0.15,
+        "yaw_deg": 314.1,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] I see a small red cup on the floor to the right, which matches the target description. It is currently visible in the image. I will move forward and slightly right to get closer to it before asking the user.",
+          "bbox": "[860.0, 540.0, 930.0, 610.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] I see the small red cup on the floor, which matches the target description perfectly. It is currently visible in the image. I will move forward and slightly right to get closer to it before asking the user.",
+          "bbox": "[580.0, 530.0, 620.0, 570.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The small red cup is clearly visible on the blue rug in the foreground, matching the target description perfectly. It is close enough to be considered 'close up' for the purpose of asking the user, as I have already moved significantly towards it in previous steps.",
+          "bbox": "[610.0, 565.0, 665.0, 640.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "turn_right",
+          "confidence": "0.90",
+          "text": "[turn_right] The previous step incorrectly identified a purple ottoman as a red cup and drove forward 1.60m, which is physically impossible given the telemetry shows the robot is still at x=0.66m. The current image shows a purple ottoman and a blue sofa, but no red cup. I need to search the area again.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((1, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "turn_left",
+          "confidence": "0.85",
+          "text": "[turn_left] The previous steps were confused by the purple ottoman, but the target is a small red cup. I am currently facing a wall corner with a blue sofa to my left. I need to turn left to scan the floor area near the sofa and the blue rug to find the red cup.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Already visited this location ((1, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] I have scanned the immediate area near the sofa and ottoman but have not found the small red cup. The front distance is 2.25m, so I can move forward. I will drive forward while turning right to explore the open floor space and check the area behind the ottoman.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] The image shows a blue sofa and a blue rug, but no small red cup is visible. The front obstacle distance is 1.94m, so I can move forward. I will drive forward while turning right to explore the open floor space and check the area behind the ottoman.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] I have scanned the immediate area near the sofa and ottoman but have not found the small red cup. The front distance is 1.92m, so I can move forward. I will drive forward while turning right to explore the open floor space and check the area behind the ottoman.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "turn_right",
+          "confidence": "0.80",
+          "text": "[turn_right] The target is a small red cup on the floor. The current view shows a purple object very close to the front (0.08m), which is not the target. I need to move away from this obstacle to continue searching the floor.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] The current view shows a purple object very close to the front-left (0.06m) and a brown box ahead. The target is a small red cup on the floor. Since the front-left is blocked and the front distance is 1.07m, I should move forward while turning right to navigate around the purple object and scan the floor area near the brown box and green bin.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "turn_right",
+          "confidence": "0.80",
+          "text": "[turn_right] The front obstacle distance is 0.16m, which is less than 0.45m, so I must not drive forward. The target is a small red cup on the floor. I am currently facing a brown box and a green bin, with a purple object in the immediate foreground. I need to turn away from the purple object and the brown box to scan the floor area for the red cup.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] The target is a small red cup on the floor. The current view shows a brown box and a green bin, but no red cup is visible. The front obstacle distance is 1.32m, which is safe to move. I will drive forward while turning left to explore the area to the left of the brown box and the purple object.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        }
+      ]
+    },
+    {
+      "case": "large_red_bottle",
+      "query": "large red water bottle on the table",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 0.68,
+      "elapsed_s": 24.89,
+      "matched_object": "large_red_bottle",
+      "match_iou": 0.9,
+      "final_pose": {
+        "x": -0.2,
+        "y": 0.42,
+        "yaw_deg": 70.1,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          840.0,
+          0.0,
+          1000.0,
+          440.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The target is a large red water bottle on the table. It is clearly visible in the center of the image, sitting on the coffee table. The front obstacle distance is 3.02m, which is safe to drive forward. I will move closer to the table to get a better look and confirm the target.",
+          "bbox": "[595.0, 333.0, 638.0, 422.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The large red water bottle is clearly visible on the coffee table in the center of the image. It matches the target description perfectly (large, red, water bottle, on the table). I am close enough to confirm the details and should ask the user to verify.",
+          "bbox": "[638.0, 328.0, 671.0, 433.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "turn_right",
+          "confidence": "0.95",
+          "text": "[turn_right] The object in the center of the image is blue, not red as specified for the target 'large red water bottle'. Therefore, I must not ask the user about this item. I need to continue searching the room for the correct red object.",
+          "bbox": "[400.0, 340.0, 460.0, 390.0]"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table to the right. It matches the target description perfectly (large, red, water bottle, on the table). I am close enough to confirm the details and should ask the user to verify.",
+          "bbox": "[840.0, 0.0, 1000.0, 440.0]"
+        }
+      ]
+    },
+    {
+      "case": "blue_ball",
+      "query": "blue ball",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 1.121,
+      "elapsed_s": 69.77,
+      "matched_object": null,
+      "match_iou": 0.0,
+      "final_pose": {
+        "x": -0.51,
+        "y": 0.42,
+        "yaw_deg": 335.5,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is visible in the foreground on the left side of the image. It matches the target description perfectly. Since it is visible and close, I should move closer to it to get a better look and confirm its location before asking the user.",
+          "bbox": "[100.0, 590.0, 160.0, 660.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The blue ball is clearly visible in the foreground, matching the target description perfectly. It is close enough to be considered a candidate for confirmation.",
+          "bbox": "[390.0, 570.0, 440.0, 630.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is clearly visible on the blue couch in the background, matching the target description perfectly. It is currently too far away to ask the user about it, so I need to drive forward to get closer.",
+          "bbox": "[910.0, 350.0, 990.0, 390.0]"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((-1, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is clearly visible on the blue couch in the background, matching the target description perfectly. It is currently too far away to ask the user about it, so I need to drive forward to get closer.",
+          "bbox": "[580.0, 350.0, 650.0, 390.0]"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((-1, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is clearly visible on the blue couch in the background, matching the target description perfectly. It is currently too far away to ask the user about it, so I need to drive forward to get closer.",
+          "bbox": "[640.0, 340.0, 730.0, 380.0]"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Already visited this location ((-1, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is clearly visible on the blue couch in the background, matching the target description perfectly. It is currently too far away to ask the user about it, so I need to drive forward to get closer.",
+          "bbox": "[390.0, 390.0, 450.0, 430.0]"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is clearly visible on the blue couch in the background, matching the target description perfectly. It is currently too far away to ask the user about it, so I need to drive forward to get closer.",
+          "bbox": "[330.0, 340.0, 430.0, 400.0]"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((-1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is clearly visible on the blue couch in the background, matching the target description perfectly. It is currently too far away to ask the user about it, so I need to drive forward to get closer.",
+          "bbox": "[245.0, 330.0, 345.0, 390.0]"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((-1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is clearly visible on the couch, but I am still too far away to ask the user about it. I need to drive forward to get closer.",
+          "bbox": "[490.0, 330.0, 580.0, 390.0]"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((-1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] The blue ball is clearly visible on the couch, but I am still too far away to ask the user about it. I need to drive forward to get closer.",
+          "bbox": "[480.0, 330.0, 580.0, 390.0]"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((-1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "turn_right",
+          "confidence": "0.90",
+          "text": "[turn_right] I have turned right and am now facing a table with a red bottle. The previous target was a blue ball, which is not visible in this current view. I need to continue searching the room for the blue ball.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((-1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "turn_right",
+          "confidence": "0.90",
+          "text": "[turn_right] I am currently facing a table with a red bottle, but my target is a blue ball. The blue ball is not visible in the current view. I need to turn and scan the room to locate the blue ball.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        }
+      ]
+    },
+    {
+      "case": "blue_headphones",
+      "query": "blue headphones on the couch",
+      "outcome": "too_far",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 1.383,
+      "elapsed_s": 22.4,
+      "matched_object": "blue_headphones",
+      "match_iou": 0.77,
+      "final_pose": {
+        "x": -0.2,
+        "y": 0.45,
+        "yaw_deg": 90.0,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          380.0,
+          340.0,
+          460.0,
+          400.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I see the blue headphones on the couch in the center of the image. They match the target description perfectly. Since the target is visible and boxed, I should ask the user to confirm.",
+          "bbox": "[460.0, 370.0, 490.0, 400.0]"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The blue headphones are clearly visible on the couch in the center of the image, matching the target description perfectly. Since the target is visible and boxed, I should ask the user to confirm.",
+          "bbox": "[410.0, 365.0, 490.0, 410.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(0.99)"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The blue headphones are clearly visible on the couch in the center of the image, matching the target description perfectly. Since the target is visible and boxed, I should ask the user to confirm.",
+          "bbox": "[380.0, 340.0, 465.0, 400.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(0.48)"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The blue headphones are clearly visible on the couch in the center of the image, matching the target description perfectly. Since the target is visible and boxed, I should ask the user to confirm.",
+          "bbox": "[380.0, 340.0, 460.0, 400.0]"
+        }
+      ]
+    },
+    {
+      "case": "yellow_notebook",
+      "query": "yellow notebook",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 0.717,
+      "elapsed_s": 70.51,
+      "matched_object": null,
+      "match_iou": 0.0,
+      "final_pose": {
+        "x": -0.46,
+        "y": 0.45,
+        "yaw_deg": 75.2,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] The target is a yellow notebook. I can see a yellow object on the floor to the left, which matches the description. I need to get closer to confirm it is a notebook and not just a yellow piece of paper or mat.",
+          "bbox": "[130.0, 515.0, 265.0, 555.0]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have identified a yellow object on the floor that matches the target description of a yellow notebook. It is located at approximately [420, 520, 540, 550]. Since I am still at a distance and need to confirm the object is indeed a notebook before asking the user, I will drive forward to get closer.",
+          "bbox": "[420.0, 520.0, 540.0, 550.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The yellow notebook is clearly visible in the center of the image, and I am now close enough to confirm its identity. Since the target is visible, boxed, and matches the description with high confidence, I should ask the user to confirm.",
+          "bbox": "[420.0, 520.0, 540.0, 550.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] The previous step identified a yellow object as a notebook, but the current image shows no yellow objects at all, only large blue and green structures. This suggests the previous identification was incorrect or the robot moved past it. Since the target is not visible and the previous candidate was likely rejected or misidentified, I need to turn and search a new area.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((-2, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] The previous candidate was rejected because it was not a yellow notebook. The current image shows no yellow objects, only blue structures and a table. I need to continue searching for the yellow notebook by moving forward and scanning the area.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] The current image shows no yellow notebook, only blue structures and a table. Since the target is not visible and the previous candidate was likely rejected or misidentified, I need to turn and search a new area.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((-2, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] The current image shows a blue sofa and a table, but no yellow notebook is visible. The front obstacle distance is 0.96m, which is safe to move forward. I need to continue searching the room for the yellow notebook.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((-2, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] The current image shows a blue sofa and a table, but no yellow notebook is visible. The front obstacle distance is 0.96m, which is safe to move forward. I need to continue searching the room for the yellow notebook.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] The current image shows a blue sofa and a table, but no yellow notebook is visible. The front obstacle distance is 0.96m, which is safe to move forward. I need to continue searching the room for the yellow notebook.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((-1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] The current image shows a blue sofa and a table, but no yellow notebook is visible. The front obstacle distance is 0.96m, which is safe to move forward. I need to continue searching the room for the yellow notebook.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((-1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] The current image shows a blue sofa and a table, but no yellow notebook is visible. The front obstacle distance is 0.96m, which is safe to move forward. I need to continue searching the room for the yellow notebook.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((-1, 1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have been driving forward but have not found the yellow notebook. The current image shows a blue sofa and a table, but no yellow notebook is visible. The front obstacle distance is 0.96m, which is safe to move forward. I need to continue searching the room for the yellow notebook.",
+          "bbox": "[]"
+        }
+      ]
+    },
+    {
+      "case": "green_backpack",
+      "query": "green backpack",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 2.629,
+      "elapsed_s": 74.36,
+      "matched_object": null,
+      "match_iou": 0.0,
+      "final_pose": {
+        "x": -0.61,
+        "y": 0.45,
+        "yaw_deg": 100.0,
+        "pan_deg": 0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] I am currently facing a blue couch with a coffee table. The target is a green backpack, but I do not see one in the current view. I need to explore the room to find it. I will drive forward and turn left to scan the area near the green cylindrical object on the left.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have moved forward and am now closer to the green cylindrical object on the left. I need to get closer to inspect it and check if it is the green backpack.",
+          "bbox": "[0.0, 400.0, 150.0, 600.0]"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Already visited this location ((0, -2)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have turned left and am now facing the green cylindrical object. It is not a backpack, but it is the most prominent green object in the room. I will drive forward to get closer to it and inspect it more thoroughly to ensure it's not the target, or to use it as a landmark to search the surrounding area.",
+          "bbox": "[230.0, 370.0, 400.0, 540.0]"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -2)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] I have approached the green cylindrical object, which is clearly not a backpack. Since the target is a green backpack and I have not found it yet, I need to continue searching the room, specifically looking for elevated surfaces like the blue structure on the right which might be a couch or shelf.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((0, -2)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have scanned the room and identified a green cylindrical object, but it is clearly not a backpack. The user is looking for a green backpack, and I have not found one yet. I need to continue searching the room, particularly around the blue furniture which might be a couch or shelf where a backpack could be located.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] I have scanned the room and identified a green cylindrical object, but it is clearly not a backpack. The user is looking for a green backpack, and I have not found one yet. I need to continue searching the room, particularly around the blue furniture which might be a couch or shelf where a backpack could be located.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((-1, -1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have scanned the room and identified a green cylindrical object, but it is clearly not a backpack. The user is looking for a green backpack, and I have not found one yet. I need to continue searching the room, particularly around the blue furniture which might be a couch or shelf where a backpack could be located.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((-1, -1)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] I have scanned the room and identified a green cylindrical object, but it is clearly not a backpack. The user is looking for a green backpack, and I have not found one yet. I need to continue searching the room, particularly around the blue furniture which might be a couch or shelf where a backpack could be located.",
+          "bbox": "[]"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have scanned the room and identified a green cylindrical object, but it is clearly not a backpack. The user is looking for a green backpack, and I have not found one yet. I need to continue searching the room, particularly around the blue furniture which might be a couch or shelf where a backpack could be located.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((-1, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "turn_left",
+          "confidence": "0.85",
+          "text": "[turn_left] I am currently facing a table with a distance of 0.30m, which is less than the 0.45m safety limit, so I cannot drive forward. I need to turn to find the green backpack. The blue couch in the background is a likely place for a backpack, so I will turn left to face it and scan the area.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((-1, 0)), turning to explore new ground..."
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have scanned the room and identified a green cylindrical object, but it is clearly not a backpack. The user is looking for a green backpack, and I have not found one yet. I need to continue searching the room, particularly around the blue furniture which might be a couch or shelf where a backpack could be located.",
+          "bbox": "[580.0, 340.0, 650.0, 390.0]"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Analyzing view with qwen3.6-35b..."
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have scanned the room and identified a blue object on the couch, but the user is looking for a green backpack. Since the target is not visible, I need to continue searching the room, particularly around the blue furniture which might be a couch or shelf where a backpack could be located.",
+          "bbox": "[]"
+        }
+      ]
+    }
+  ]
+}

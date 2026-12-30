@@ -1,0 +1,34 @@
+Loading model 'qwen3.6-35b' via ModelManager (35B can take ~1 min)...
+Running [small_red_mug] query='small red cup on the floor'...
+  -> wrong_object in 8 steps (dist=0.203m, 169.17s)
+Running [large_red_bottle] query='large red water bottle on the table'...
+  -> success in 2 steps (dist=1.039m, 12.86s)
+Running [blue_ball] query='blue ball'...
+  -> timeout in 12 steps (dist=0.849m, 79.72s)
+Running [blue_headphones] query='blue headphones on the couch'...
+  -> too_far in 5 steps (dist=1.383m, 31.11s)
+Running [yellow_notebook] query='yellow notebook'...
+  -> wrong_object in 4 steps (dist=0.174m, 22.96s)
+Running [green_backpack] query='green backpack'...
+  -> timeout in 12 steps (dist=2.413m, 77.09s)
+
+## FindBot Eval Report ù `qwen3.6-35b`
+
+| Case | Outcome | Boxed (IoU) | Steps | Distance (m) | Time (s) |
+| :--- | :--- | :--- | ---: | ---: | ---: |
+| `small_red_mug` | **wrong_object** | nightstand (0.00) | 8 | 0.20 | 169.2 |
+| `large_red_bottle` | **success** | large_red_bottle (0.81) | 2 | 1.04 | 12.9 |
+| `blue_ball` | **timeout** | - (0.00) | 12 | 0.85 | 79.7 |
+| `blue_headphones` | **too_far** | blue_headphones (0.67) | 5 | 1.38 | 31.1 |
+| `yellow_notebook` | **wrong_object** | ottoman (0.96) | 4 | 0.17 | 23.0 |
+| `green_backpack` | **timeout** | - (0.00) | 12 | 2.41 | 77.1 |
+
+### Summary
+- **Success Rate:** 16.7%
+- **Too-Far Rate:** 16.7%
+- **Wrong-Object Rate:** 33.3%
+- **Avg Steps:** 7.17
+- **Avg Latency / Step:** 9.14s
+
+Saved full traced results to C:\Users\Gabby\.gemini\antigravity\scratch\findbot\evals\runs\20261229_223254_qwen3.6-35b_exp7-35b-graded-run2.json
+Synced live-framed replay JSON to C:\Users\Gabby\.gemini\antigravity\scratch\findbot\docs\runs\20261229_223254_qwen3.6-35b_exp7-35b-graded-run2.json
