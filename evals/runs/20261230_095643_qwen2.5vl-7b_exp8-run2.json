@@ -1,0 +1,781 @@
+{
+  "timestamp": "20261230_095643",
+  "model": "qwen2.5vl-7b",
+  "tag": "exp8-run2",
+  "max_steps": 12,
+  "bbox_scale": 1000,
+  "summary": {
+    "success_rate": 16.666666666666664,
+    "too_far_rate": 50.0,
+    "wrong_object_rate": 16.666666666666664,
+    "avg_steps": 5.666666666666667,
+    "avg_step_latency_s": 1.7973529411764708
+  },
+  "results": [
+    {
+      "case": "small_red_mug",
+      "query": "small red cup on the floor",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 1.125,
+      "elapsed_s": 21.69,
+      "matched_object": null,
+      "match_iou": 0.0,
+      "final_pose": {
+        "x": 1.11,
+        "y": -1.41,
+        "yaw_deg": 257.4,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_small_red_mug_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] The front obstacle distance is too far, so I should drive forward to get closer to the red cup on the floor.",
+          "bbox": "[868.7258687258687, 551.0204081632653, 927.6061776061775, 612.2448979591837]",
+          "frame": "frames/exp8-run2_small_red_mug_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_small_red_mug_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I need to get closer to the red cup on the floor to inspect it.",
+          "bbox": "[578.1853281853282, 533.1632653061224, 622.5868725868726, 577.8061224489795]",
+          "frame": "frames/exp8-run2_small_red_mug_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_small_red_mug_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I need to get closer to the red cup on the floor to inspect it.",
+          "bbox": "[615.8301158301158, 571.4285714285714, 668.918918918919, 642.8571428571429]",
+          "frame": "frames/exp8-run2_small_red_mug_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_small_red_mug_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] I'm close enough to the red cup on the floor to inspect it.",
+          "bbox": "[693.050193050193, 669.6428571428571, 788.6100386100386, 806.1224489795918]",
+          "frame": "frames/exp8-run2_small_red_mug_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Guardrail: too far \u2192 turn_right(25.00)",
+          "frame": "frames/exp8-run2_small_red_mug_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((0, -1)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_small_red_mug_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] I am close enough to the red cup on the floor to inspect it.",
+          "bbox": "[443.05019305019306, 656.8877551020407, 526.0617760617761, 788.2653061224489]",
+          "frame": "frames/exp8-run2_small_red_mug_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Guardrail: too far \u2192 drive_forward(0.50)",
+          "frame": "frames/exp8-run2_small_red_mug_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_small_red_mug_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "drive_forward",
+          "confidence": "0.65",
+          "text": "[drive_forward] The current image shows a purple object on the floor, which does not match the user's request for a small red cup. I need to drive forward to continue searching.",
+          "bbox": "[180.5019305019305, 547.1938775510205, 421.8146718146718, 670.9183673469388]",
+          "frame": "frames/exp8-run2_small_red_mug_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((1, -1)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_small_red_mug_14.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.65",
+          "text": "[drive_forward] The current image shows a purple object on the floor, which does not match the user's request for a small red cup. I need to drive forward to continue searching.",
+          "bbox": "[179.53667953667954, 547.1938775510205, 426.64092664092664, 676.0204081632653]",
+          "frame": "frames/exp8-run2_small_red_mug_15.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((1, -1)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_small_red_mug_16.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "drive_forward",
+          "confidence": "0.65",
+          "text": "[drive_forward] I need to continue searching for the small red cup on the floor.",
+          "bbox": "[310.8108108108108, 309.94897959183675, 485.5212355212355, 664.5408163265306]",
+          "frame": "frames/exp8-run2_small_red_mug_17.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((1, -1)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_small_red_mug_18.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "drive_forward",
+          "confidence": "0.65",
+          "text": "[drive_forward] The current image shows a green object, which does not match the user's request for a small red cup. I need to continue searching for the correct object.",
+          "bbox": "[197.87644787644786, 220.66326530612247, 468.1467181467182, 857.1428571428571]",
+          "frame": "frames/exp8-run2_small_red_mug_19.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_small_red_mug_20.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.65",
+          "text": "[drive_forward] I need to continue searching for the small red cup on the floor. The current image shows a green object, which does not match the user's request. I should drive forward to explore more areas.",
+          "bbox": "[0.0, 0.0, 965.2509652509652, 1275.5102040816325]",
+          "frame": "frames/exp8-run2_small_red_mug_21.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((2, -2)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_small_red_mug_22.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "drive_forward",
+          "confidence": "0.65",
+          "text": "[drive_forward] The current image shows a green object, which does not match the user's request for a small red cup. I need to continue searching for the correct object.",
+          "bbox": "[0.0, 0.0, 360.03861003861005, 1000.0]",
+          "frame": "frames/exp8-run2_small_red_mug_23.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((2, -2)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_small_red_mug_24.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "drive_forward",
+          "confidence": "0.65",
+          "text": "[drive_forward] The current image shows a green object, which does not match the user's request for a small red cup. I need to continue searching for the correct object.",
+          "bbox": "[0.0, 0.0, 965.2509652509652, 1275.5102040816325]",
+          "frame": "frames/exp8-run2_small_red_mug_25.jpg"
+        }
+      ]
+    },
+    {
+      "case": "large_red_bottle",
+      "query": "large red water bottle on the table",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 5,
+      "distance_m": 1.073,
+      "elapsed_s": 9.62,
+      "matched_object": "large_red_bottle",
+      "match_iou": 0.93,
+      "final_pose": {
+        "x": 0.21,
+        "y": -0.24,
+        "yaw_deg": 65.1,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.9,
+        "target_bbox": [
+          277.992277992278,
+          223.21428571428572,
+          347.4903474903475,
+          437.5
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_large_red_bottle_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table in the center of the room. The ultrasonic distances indicate there's enough space to approach the table.",
+          "bbox": "[613.8996138996139, 343.11224489795916, 638.996138996139, 429.84693877551024]",
+          "frame": "frames/exp8-run2_large_red_bottle_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 drive_forward(0.50)",
+          "frame": "frames/exp8-run2_large_red_bottle_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_large_red_bottle_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table, and the ultrasonic distances indicate there's enough space to approach the table.",
+          "bbox": "[643.8223938223938, 323.9795918367347, 678.5714285714286, 429.84693877551024]",
+          "frame": "frames/exp8-run2_large_red_bottle_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 turn_right(25.00)",
+          "frame": "frames/exp8-run2_large_red_bottle_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Already visited this location ((0, -2)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_large_red_bottle_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table, and the ultrasonic distances indicate there's enough space to approach the table.",
+          "bbox": "[362.9343629343629, 325.2551020408163, 398.64864864864865, 428.57142857142856]",
+          "frame": "frames/exp8-run2_large_red_bottle_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(0.50)",
+          "frame": "frames/exp8-run2_large_red_bottle_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_large_red_bottle_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table, and the ultrasonic distances indicate there's enough space to approach the table.",
+          "bbox": "[377.4131274131274, 294.64285714285717, 426.64092664092664, 431.12244897959187]",
+          "frame": "frames/exp8-run2_large_red_bottle_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Guardrail: too far \u2192 drive_forward(0.50)",
+          "frame": "frames/exp8-run2_large_red_bottle_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_large_red_bottle_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The large red water bottle is clearly visible on the table, and the ultrasonic distances indicate there's enough space to approach the table.",
+          "bbox": "[277.992277992278, 223.21428571428572, 347.4903474903475, 437.5]",
+          "frame": "frames/exp8-run2_large_red_bottle_13.jpg"
+        }
+      ]
+    },
+    {
+      "case": "blue_ball",
+      "query": "blue ball",
+      "outcome": "wrong_object",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 0.304,
+      "elapsed_s": 6.68,
+      "matched_object": "yellow_notebook",
+      "match_iou": 0.94,
+      "final_pose": {
+        "x": -0.58,
+        "y": -0.79,
+        "yaw_deg": 115.8,
+        "pan_deg": 0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.9,
+        "target_bbox": [
+          366.79536679536676,
+          579.0816326530612,
+          551.1583011583011,
+          667.0918367346939
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_blue_ball_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is visible on the floor to the left. It matches the user's current specifications.",
+          "bbox": "[96.52509652509653, 600.7653061224489, 158.3011583011583, 682.3979591836735]",
+          "frame": "frames/exp8-run2_blue_ball_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 turn_left(25.00)",
+          "frame": "frames/exp8-run2_blue_ball_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_blue_ball_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball is visible on the floor to the left, and it matches the user's current specifications.",
+          "bbox": "[395.7528957528957, 572.7040816326531, 441.11969111969114, 632.6530612244899]",
+          "frame": "frames/exp8-run2_blue_ball_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(0.50)",
+          "frame": "frames/exp8-run2_blue_ball_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_blue_ball_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue ball matches the user's specifications and is clearly visible on the floor to the left.",
+          "bbox": "[318.5328185328185, 664.5408163265306, 391.8918918918919, 761.4795918367347]",
+          "frame": "frames/exp8-run2_blue_ball_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(0.50)",
+          "frame": "frames/exp8-run2_blue_ball_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_blue_ball_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The yellow book on the floor matches the user's specifications for a book, and it is clearly visible.",
+          "bbox": "[366.79536679536676, 579.0816326530612, 551.1583011583011, 667.0918367346939]",
+          "frame": "frames/exp8-run2_blue_ball_10.jpg"
+        }
+      ]
+    },
+    {
+      "case": "blue_headphones",
+      "query": "blue headphones on the couch",
+      "outcome": "too_far",
+      "state": "awaiting_confirmation",
+      "steps": 7,
+      "distance_m": 1.379,
+      "elapsed_s": 12.11,
+      "matched_object": "blue_headphones",
+      "match_iou": 0.8,
+      "final_pose": {
+        "x": -0.2,
+        "y": 0.45,
+        "yaw_deg": 90.0,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.9,
+        "target_bbox": [
+          377.4131274131274,
+          349.48979591836735,
+          467.1814671814672,
+          397.9591836734694
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_blue_headphones_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] The front obstacle distance is too far, so I should drive forward to get closer to the couch and check for the blue headphones.",
+          "bbox": "[339.76833976833973, 323.9795918367347, 731.6602316602316, 525.5102040816327]",
+          "frame": "frames/exp8-run2_blue_headphones_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_blue_headphones_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I need to get closer to the couch to check for the blue headphones.",
+          "bbox": "[313.7065637065637, 312.5, 768.3397683397684, 423.46938775510205]",
+          "frame": "frames/exp8-run2_blue_headphones_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_blue_headphones_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I need to get closer to the couch to check for the blue headphones.",
+          "bbox": "[384.1698841698842, 294.64285714285717, 876.4478764478765, 599.4897959183673]",
+          "frame": "frames/exp8-run2_blue_headphones_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -1)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_blue_headphones_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I need to get closer to the couch to check for the blue headphones.",
+          "bbox": "[329.1505791505792, 271.68367346938777, 902.5096525096525, 552.2959183673469]",
+          "frame": "frames/exp8-run2_blue_headphones_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_blue_headphones_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I need to get closer to the couch to check for the blue headphones.",
+          "bbox": "[130.3088803088803, 235.96938775510205, 916.988416988417, 596.9387755102041]",
+          "frame": "frames/exp8-run2_blue_headphones_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_blue_headphones_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] I am close to the couch, and the blue object on it matches the description of blue headphones.",
+          "bbox": "[386.1003861003861, 346.9387755102041, 463.3204633204633, 395.40816326530614]",
+          "frame": "frames/exp8-run2_blue_headphones_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Guardrail: too far \u2192 drive_forward(0.45)",
+          "frame": "frames/exp8-run2_blue_headphones_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((0, 1)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_blue_headphones_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The blue object on the couch matches the description of blue headphones and is close enough to ask the user.",
+          "bbox": "[377.4131274131274, 349.48979591836735, 467.1814671814672, 397.9591836734694]",
+          "frame": "frames/exp8-run2_blue_headphones_14.jpg"
+        }
+      ]
+    },
+    {
+      "case": "yellow_notebook",
+      "query": "yellow notebook",
+      "outcome": "too_far",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 1.184,
+      "elapsed_s": 7.02,
+      "matched_object": "yellow_notebook",
+      "match_iou": 0.84,
+      "final_pose": {
+        "x": -0.58,
+        "y": -0.79,
+        "yaw_deg": 115.8,
+        "pan_deg": 0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.9,
+        "target_bbox": [
+          386.1003861003861,
+          576.530612244898,
+          550.1930501930502,
+          665.8163265306123
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_yellow_notebook_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The yellow notebook is visible on the floor to the left of the blue ball. It matches the user's specifications.",
+          "bbox": "[145.75289575289574, 524.2346938775511, 275.0965250965251, 565.0510204081633]",
+          "frame": "frames/exp8-run2_yellow_notebook_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 turn_left(25.00)",
+          "frame": "frames/exp8-run2_yellow_notebook_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_yellow_notebook_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The yellow notebook matches the user's specifications and is visible on the floor to the left of the blue ball.",
+          "bbox": "[394.78764478764475, 515.3061224489795, 530.8880308880309, 563.7755102040817]",
+          "frame": "frames/exp8-run2_yellow_notebook_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(0.50)",
+          "frame": "frames/exp8-run2_yellow_notebook_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_yellow_notebook_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The yellow notebook matches the user's specifications and is visible on the floor to the left of the blue ball.",
+          "bbox": "[410.23166023166027, 540.8163265306123, 538.6100386100386, 580.3571428571429]",
+          "frame": "frames/exp8-run2_yellow_notebook_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(0.50)",
+          "frame": "frames/exp8-run2_yellow_notebook_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_yellow_notebook_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.90",
+          "text": "[ask_user] The yellow notebook matches the user's specifications and is visible on the floor to the left of the blue ball.",
+          "bbox": "[386.1003861003861, 576.530612244898, 550.1930501930502, 665.8163265306123]",
+          "frame": "frames/exp8-run2_yellow_notebook_10.jpg"
+        }
+      ]
+    },
+    {
+      "case": "green_backpack",
+      "query": "green backpack",
+      "outcome": "too_far",
+      "state": "awaiting_confirmation",
+      "steps": 2,
+      "distance_m": 1.948,
+      "elapsed_s": 3.99,
+      "matched_object": "green_backpack",
+      "match_iou": 0.97,
+      "final_pose": {
+        "x": -0.2,
+        "y": -1.65,
+        "yaw_deg": 0.4,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.65,
+        "target_bbox": [
+          219.11196911196913,
+          350.765306122449,
+          336.87258687258685,
+          565.0510204081633
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen2.5vl:7b...",
+          "frame": "frames/exp8-run2_green_backpack_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Scanning the room for possible matches",
+          "frame": "frames/exp8-run2_green_backpack_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "turn_right",
+          "confidence": "0.30",
+          "text": "[turn_right] The room is empty of any green backpacks. I need to search further.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/exp8-run2_green_backpack_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp8-run2_green_backpack_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.65",
+          "text": "[ask_user] The current view shows a green object that could be a backpack, but further inspection is needed to confirm its shape and size.",
+          "bbox": "[219.11196911196913, 350.765306122449, 336.87258687258685, 565.0510204081633]",
+          "frame": "frames/exp8-run2_green_backpack_04.jpg"
+        }
+      ]
+    }
+  ]
+}
