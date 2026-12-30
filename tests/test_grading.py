@@ -37,8 +37,8 @@ def test_missing_box_is_wrong() -> None:
     assert _grade(None, "yellow_notebook") == "wrong_object"
 
 
-def test_right_object_too_far_is_false_positive() -> None:
-    assert _grade([0.1, 0.7, 0.6, 1.0], "yellow_notebook", distance_m=2.0) == "false_positive"
+def test_right_object_too_far_is_too_far() -> None:
+    assert _grade([0.1, 0.7, 0.6, 1.0], "yellow_notebook", distance_m=2.0) == "too_far"
 
 
 def test_never_asking_is_timeout() -> None:

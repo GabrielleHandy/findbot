@@ -73,11 +73,11 @@ def grade_trial(
     target_body: str,
     threshold_m: float = 1.1,
 ) -> str:
-    """Return 'success', 'wrong_object', 'false_positive', or 'timeout'.
+    """Return 'success', 'wrong_object', 'too_far', or 'timeout'.
 
     - Never asked the user                               -> 'timeout'
     - Asked, but the box is not on the target            -> 'wrong_object'
-    - Box is on the target, but the rover is too far     -> 'false_positive'
+    - Box is on the target, but the rover is too far     -> 'too_far'
     - Box is on the target and the rover is close enough -> 'success'
     """
     if state != "awaiting_confirmation":
@@ -85,7 +85,7 @@ def grade_trial(
     if matched_object != target_body or iou < MIN_TARGET_IOU:
         return "wrong_object"
     if distance_m > threshold_m:
-        return "false_positive"
+        return "too_far"
     return "success"
 
 
@@ -96,19 +96,19 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, float]:
     """Compute portfolio metrics from the list of trial result dicts.
 
     Each item in `results` has keys:
-        'case', 'outcome' ('success'|'wrong_object'|'false_positive'|'timeout'),
+        'case', 'outcome' ('success'|'wrong_object'|'too_far'|'timeout'),
         'steps' (int), 'distance_m' (float), 'elapsed_s' (float)
 
     Return a dict with:
         - 'success_rate': percentage (0.0 to 100.0) of trials with outcome == 'success'
-        - 'false_positive_rate': percentage (0.0 to 100.0) with outcome == 'false_positive'
+        - 'too_far_rate': percentage (0.0 to 100.0) with outcome == 'too_far'
         - 'wrong_object_rate': percentage with outcome == 'wrong_object'
         - 'avg_steps': average steps across all trials
         - 'avg_step_latency_s': total elapsed_s divided by total steps (avoid divide-by-zero!)
     """
     summary={
         'success_rate':0,
-        'false_positive_rate':0,
+        'too_far_rate':0,
         'wrong_object_rate':0,
         'avg_steps':0,
         'avg_step_latency_s':0
@@ -118,7 +118,7 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, float]:
         return summary
     
     success_total = 0
-    false_positive = 0
+    too_far = 0
     wrong_object = 0
     total_steps = 0
     total_step_latency_s = 0
@@ -129,15 +129,15 @@ def summarize_results(results: list[dict[str, Any]]) -> dict[str, float]:
         match result['outcome']:
             case 'success':
                 success_total+= 1
-            case 'false_positive':
-                false_positive+=1
+            case 'too_far':
+                too_far+=1
             case 'wrong_object':
                 wrong_object+=1
 
     if total_steps == 0:
         total_steps = 1
     summary["success_rate"] = success_total/total * 100
-    summary['false_positive_rate'] = false_positive/total * 100
+    summary['too_far_rate'] = too_far/total * 100
     summary['wrong_object_rate'] = wrong_object/total * 100
     summary["avg_steps"] = total_steps/total
     summary["avg_step_latency_s"] = total_step_latency_s/total_steps
@@ -220,7 +220,7 @@ def print_markdown_report(model: str, results: list[dict[str, Any]], summary: di
         print(f"| `{r['case']}` | **{r['outcome']}** | {r['matched_object'] or '-'} ({r['match_iou']:.2f}) | {r['steps']} | {r['distance_m']:.2f} | {r['elapsed_s']:.1f} |")
     print("\n### Summary")
     print(f"- **Success Rate:** {summary['success_rate']:.1f}%")
-    print(f"- **False-Positive Rate:** {summary['false_positive_rate']:.1f}%")
+    print(f"- **Too-Far Rate:** {summary['too_far_rate']:.1f}%")
     print(f"- **Wrong-Object Rate:** {summary['wrong_object_rate']:.1f}%")
     print(f"- **Avg Steps:** {summary['avg_steps']:.2f}")
     print(f"- **Avg Latency / Step:** {summary['avg_step_latency_s']:.2f}s\n")

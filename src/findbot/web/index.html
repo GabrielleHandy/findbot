@@ -290,7 +290,8 @@
       font-weight: 700;
     }
     .outcome.success { background: rgba(34,197,94,0.18); color: var(--green); }
-    .outcome.false_positive { background: rgba(245,158,11,0.18); color: var(--amber); }
+    .outcome.too_far, .outcome.false_positive { background: rgba(245,158,11,0.18); color: var(--amber); }
+    .outcome.wrong_object { background: rgba(239,68,68,0.18); color: #fca5a5; }
     .outcome.timeout { background: rgba(239,68,68,0.18); color: #fca5a5; }
     .trace-step {
       font-family: monospace;
@@ -735,10 +736,12 @@
       ]);
       const sA = runA.summary || {};
       const sB = runB ? (runB.summary || {}) : null;
+      // Runs saved before the rename call this false_positive_rate.
+      const tooFar = (s) => s?.too_far_rate ?? s?.false_positive_rate;
 
       document.getElementById('evalKpis').innerHTML = `
         <div class="kpi"><div class="label">Success Rate</div><div class="val" style="color:var(--green)">${(sA.success_rate ?? 0).toFixed(1)}%</div>${fmtDelta(sA.success_rate ?? 0, sB?.success_rate, '%', true)}</div>
-        <div class="kpi"><div class="label">False-Positive Rate</div><div class="val" style="color:var(--amber)">${(sA.false_positive_rate ?? 0).toFixed(1)}%</div>${fmtDelta(sA.false_positive_rate ?? 0, sB?.false_positive_rate, '%', false)}</div>
+        <div class="kpi"><div class="label">Too-Far Rate</div><div class="val" style="color:var(--amber)">${(tooFar(sA) ?? 0).toFixed(1)}%</div>${fmtDelta(tooFar(sA) ?? 0, tooFar(sB), '%', false)}</div>
         <div class="kpi"><div class="label">Avg Steps</div><div class="val">${(sA.avg_steps ?? 0).toFixed(2)}</div>${fmtDelta(sA.avg_steps ?? 0, sB?.avg_steps, '', false)}</div>
         <div class="kpi"><div class="label">Avg Latency / Step</div><div class="val">${(sA.avg_step_latency_s ?? 0).toFixed(2)}s</div>${fmtDelta(sA.avg_step_latency_s ?? 0, sB?.avg_step_latency_s, 's', false)}</div>
       `;

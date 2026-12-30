@@ -156,7 +156,7 @@
       .dot { width: 6px; height: 6px; border-radius: 50%; }
       .dot.success { background: var(--green); box-shadow: 0 0 6px var(--green); }
       .dot.timeout { background: var(--amber); }
-      .dot.false_positive, .dot.wrong_object { background: var(--red); }
+      .dot.too_far, .dot.false_positive, .dot.wrong_object { background: var(--red); }
 
       /* Hero Video Viewport (Option 2 Exact Corner Brackets + Floating Player) */
       .player-wrap { display: flex; flex-direction: column; gap: 0.45rem; }
@@ -267,7 +267,7 @@
       }
       .fp-status.success { background: rgba(46, 242, 162, 0.14); color: var(--green); border: 1px solid rgba(46, 242, 162, 0.42); }
       .fp-status.timeout { background: rgba(255, 190, 59, 0.14); color: var(--amber); border: 1px solid rgba(255, 190, 59, 0.42); }
-      .fp-status.false_positive, .fp-status.wrong_object { background: rgba(255, 92, 122, 0.14); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.42); }
+      .fp-status.too_far, .fp-status.false_positive, .fp-status.wrong_object { background: rgba(255, 92, 122, 0.14); color: var(--red); border: 1px solid rgba(255, 92, 122, 0.42); }
       .live-caption {
         display: flex; align-items: center; gap: 0.5rem;
         padding: 0.42rem 0.72rem; border-radius: 8px;
@@ -531,7 +531,8 @@
       };
       const OUTCOME_LABELS = {
         success: "SUCCESS",
-        false_positive: "SPOTTED (>1.1m)",
+        too_far: "SPOTTED (>1.1m)",
+        false_positive: "SPOTTED (>1.1m)", // older run files
         timeout: "TIMEOUT",
         wrong_object: "WRONG OBJECT",
       };
