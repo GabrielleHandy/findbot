@@ -55,7 +55,7 @@ Every V2 piece fixes a real bottleneck I watched in the V1 replays:
   - Capped PWM speed/duration, ultrasonic stop guard (`<= 0.25m`), and guaranteed motor-stop inside `try / finally` (keeping pose updates and `return` *outside* `finally:` so exceptions aren't swallowed).
   - Noisy ultrasonic parsing with last-good fallback and range clamping (`[0.02, 4.0]m`).
   - Zero-dependency `.env` loading in `config.py` (`FINDBOT_ROVER_MODE=elegoo`).
-- **Offline Unit Test Suite (19/19 passing):** Covers bbox normalization/guardrails, obstacle avoidance, best-sighting tie-breaking, `ElegooRover` safety invariants, and 1-swap batch escalation (`tests/test_guardrails.py`, `tests/test_elegoo_rover.py`, `tests/test_hybrid_router.py`), plus the eval grader and box-scale conversion (`tests/test_grading.py`).
+- **Offline Unit Test Suite (20/20 passing):** Covers bbox normalization/guardrails, obstacle avoidance, best-sighting tie-breaking, `ElegooRover` safety invariants, and 1-swap batch escalation (`tests/test_guardrails.py`, `tests/test_elegoo_rover.py`, `tests/test_hybrid_router.py`), plus the eval grader and box-scale conversion (`tests/test_grading.py`).
 
 ---
 
@@ -83,7 +83,7 @@ ollama pull qwen2.5vl:7b
 # 3. Copy .env.example to .env (use FINDBOT_ROVER_MODE=sim or elegoo)
 copy .env.example .env
 
-# 4. Run unit tests (19/19 offline, no GPU or car required)
+# 4. Run unit tests (20/20 offline, no GPU or car required)
 uv run --extra dev pytest -v
 
 # 5. Launch FindBot (MuJoCo sim or real ELEGOO car)
