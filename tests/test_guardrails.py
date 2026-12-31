@@ -104,3 +104,29 @@ def test_dry_spell_triggers_local_vantage_rescan(session: SearchSession) -> None
     assert session._check_dry_spell_rescan(False) is True
     assert session.initial_scan_turns == 0
     assert session.dry_steps == 0
+
+
+# --- Exp 10: distance from the box, and not driving past things ---
+def test_floor_distance_from_bottom_of_box(session: SearchSession) -> None:
+    # Red mug as seen from the start spot: its bottom edge is at row 293 of 480, about 1.25m ahead.
+    assert session._floor_distance([0.87, 0.55, 0.93, 293 / 480], make_telemetry()) == pytest.approx(1.25, abs=0.05)
+
+
+def test_floor_distance_unknown_for_raised_objects(session: SearchSession) -> None:
+    assert session._floor_distance([0.45, 0.38, 0.49, 0.41], make_telemetry()) is None
+
+
+def test_guardrail_stops_short_of_floor_object(session: SearchSession) -> None:
+    result = session._bbox_guardrail([450, 570, 550, 610], make_telemetry(front=3.0))
+    assert result["action"] == "drive_forward"
+    assert result["value"] == pytest.approx(0.65, abs=0.05)  # about 1.25m away, stop 0.6m short
+
+
+def test_guardrail_takes_small_steps_at_raised_objects(session: SearchSession) -> None:
+    result = session._bbox_guardrail([450, 380, 490, 415], make_telemetry(front=3.0))
+    assert (result["action"], result["value"]) == ("drive_forward", 0.6)
+
+
+def test_guardrail_lets_it_ask_when_blocked(session: SearchSession) -> None:
+    result = session._bbox_guardrail([450, 310, 490, 380], make_telemetry(front=0.04))
+    assert result["override"] == "false"
