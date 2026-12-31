@@ -51,13 +51,13 @@ Before touching hardware, I tested every change across the same 6 cluttered-room
 
 Every V2 piece fixes a real bottleneck I watched in the V1 replays:
 
-- **Best-Sighting Goal-Lock (`_recover_best_sighting`):** Originally I considered locking onto the *oldest* sighting (FIFO), then realized a noisy `46%` glimpse early on would waste steps. Now the rover finishes its 360° scan (with an early exit if it hits `≥ 85%` confidence), remembers every sighting above `45%`, and pivots straight back to the **highest-confidence match** (using earliest step as the tie-breaker).
-- **Two-Phase Batch Escalation Router (`_batch_verify_candidates`):** My 8 GB GPU can only hold one model at a time, so ping-ponging `7B ↔ 35B` per frame would lose all speed gains to reload time. Instead, fast `7B` runs the whole 360° scan and caches candidate JPEGs; only if nothing clears `85%` does it swap to `35B` **at most once** to batch-verify every saved frame before steering to the winner.
+- **Best-Sighting Goal-Lock (`_recover_best_sighting`):** Originally I considered locking onto the *oldest* sighting (FIFO), then realized a noisy `46%` glimpse early on would waste steps. Now the rover remembers any view with a box or at least `45%` confidence. When the current view drops below `60%`, it turns back toward the **highest-confidence** sighting, as long as that one reached `60%` (ties go to the earliest step). The room scan (up to three 90° turns) only runs while confidence is below `45%`.
+- **Two-Phase Batch Escalation Router (`_batch_verify_candidates`):** My 8 GB GPU can only hold one model at a time, so ping-ponging `7B ↔ 35B` per frame would lose all speed gains to reload time. Instead, the fast `7B` searches and saves candidate JPEGs. Once all three scan turns are used and a view is still under `60%`, it swaps to the `35B` **at most once** and re-checks every saved frame. This runs in the web app only. The eval script does not turn it on, so none of the results here measure it.
 - **Sim-to-Real Hardware Adapter (`ElegooRover`):** Implements the same `RoverInterface` contract as MuJoCo over local Wi-Fi HTTP (`GET /capture`, `POST /cmd`), with:
   - Capped PWM speed/duration, ultrasonic stop guard (`<= 0.25m`), and guaranteed motor-stop inside `try / finally` (keeping pose updates and `return` *outside* `finally:` so exceptions aren't swallowed).
   - Noisy ultrasonic parsing with last-good fallback and range clamping (`[0.02, 4.0]m`).
   - Zero-dependency `.env` loading in `config.py` (`FINDBOT_ROVER_MODE=elegoo`).
-- **Offline Unit Test Suite (19/19 passing):** Covers bbox normalization/guardrails, obstacle avoidance, best-sighting tie-breaking, `ElegooRover` safety invariants, and 1-swap batch escalation (`tests/test_guardrails.py`, `tests/test_elegoo_rover.py`, `tests/test_hybrid_router.py`), plus the eval grader and box-scale conversion (`tests/test_grading.py`).
+- **Offline Unit Test Suite (25/25 passing):** Covers bbox normalization/guardrails, obstacle avoidance, best-sighting tie-breaking, `ElegooRover` safety invariants, and 1-swap batch escalation (`tests/test_guardrails.py`, `tests/test_elegoo_rover.py`, `tests/test_hybrid_router.py`), plus the eval grader and box-scale conversion (`tests/test_grading.py`).
 
 ---
 
@@ -85,7 +85,7 @@ ollama pull qwen2.5vl:7b
 # 3. Copy .env.example to .env (use FINDBOT_ROVER_MODE=sim or elegoo)
 copy .env.example .env
 
-# 4. Run unit tests (19/19 offline, no GPU or car required)
+# 4. Run unit tests (25/25 offline, no GPU or car required)
 uv run --extra dev pytest -v
 
 # 5. Launch FindBot (MuJoCo sim or real ELEGOO car)
