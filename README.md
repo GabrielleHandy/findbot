@@ -94,3 +94,5 @@ uv run uvicorn findbot.server.app:app --host 0.0.0.0 --port 8000
 # 6. Run the headless MuJoCo eval harness
 uv run python evals/run_eval.py --model-id qwen2.5vl-7b --max-steps 12 --tag my-run
 ```
+
+Add `--scene detailed` to let the model look into a room with better shapes, textures and lighting. The layout, physics and distance sensors stay the same, so only the pictures change. Rebuild that room with `scripts/compare/build_detailed_room.py`.

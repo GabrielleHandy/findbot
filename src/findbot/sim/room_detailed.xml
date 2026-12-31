@@ -1,0 +1,247 @@
+<mujoco model="findbot_detailed_room">
+  <compiler angle="degree" coordinate="local" />
+  <option timestep="0.01" gravity="0 0 -9.81" integrator="implicitfast" />
+  <visual>
+    <global offwidth="1280" offheight="960" />
+    <headlight diffuse="0.25 0.25 0.25" ambient="0.38 0.36 0.34" specular="0.1 0.1 0.1" />
+    <rgba haze="0.92 0.92 0.94 1" />
+    <quality shadowsize="4096" offsamples="8" />
+  </visual>
+  <asset>
+    <texture name="floor_tex" type="2d" builtin="checker" width="512" height="512" rgb1="0.78 0.67 0.54" rgb2="0.72 0.61 0.48" />
+    <material name="floor_mat" texture="floor_tex" texrepeat="10 10" reflectance="0.08" />
+    <material name="wall_mat" rgba="0.90 0.89 0.85 1" />
+    <material name="rug_mat" rgba="0.55 0.58 0.63 1" />
+    <material name="couch_mat" rgba="0.22 0.26 0.34 1" />
+    <material name="wood_mat" rgba="0.46 0.31 0.19 1" />
+    <material name="rover_chassis" rgba="0.16 0.18 0.22 1" />
+    <material name="rover_mast" rgba="0.92 0.45 0.12 1" />
+    <material name="wheel_mat" rgba="0.08 0.08 0.09 1" />
+    <material name="beacon_off" rgba="0.35 0.35 0.38 1" />
+    <texture name="tex_ead5d3e8" type="2d" file="assets/ead5d3e8.png" />
+    <texture name="tex_b6cfee0e" type="2d" file="assets/b6cfee0e.png" />
+    <texture name="tex_ac142433" type="2d" file="assets/ac142433.png" />
+    <texture name="tex_98cf7bbf" type="2d" file="assets/98cf7bbf.png" />
+    <texture name="tex_5e766022" type="2d" file="assets/5e766022.png" />
+    <texture name="tex_1a2da95d" type="2d" file="assets/1a2da95d.png" />
+    <texture name="tex_78aeae7f" type="2d" file="assets/78aeae7f.png" />
+    <texture name="tex_14a31a49" type="2d" file="assets/14a31a49.png" />
+    <texture name="tex_1dec14a7" type="2d" file="assets/1dec14a7.png" />
+    <texture name="tex_ae9f09ec" type="2d" file="assets/ae9f09ec.png" />
+    <texture name="tex_7d19d8a5" type="2d" file="assets/7d19d8a5.png" />
+    <texture name="tex_a683932f" type="2d" file="assets/a683932f.png" />
+    <texture name="tex_65fe1b83" type="2d" file="assets/65fe1b83.png" />
+    <texture name="tex_bcb77176" type="2d" file="assets/bcb77176.png" />
+    <texture name="tex_8a3e6588" type="2d" file="assets/8a3e6588.png" />
+    <texture name="tex_e549c6d7" type="2d" file="assets/e549c6d7.png" />
+    <texture name="tex_0617857e" type="2d" file="assets/0617857e.png" />
+    <texture name="tex_c6d660bf" type="2d" file="assets/c6d660bf.png" />
+    <texture name="tex_d481d9ff" type="2d" file="assets/d481d9ff.png" />
+    <material name="d_ead5d3e8_ffffff_55" rgba="1.000 1.000 1.000 1" specular="0.22" shininess="0.45" texture="tex_ead5d3e8" texrepeat="2 2" />
+    <material name="d_b6cfee0e_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_b6cfee0e" />
+    <material name="d_plain_f7f4ee_50" rgba="0.969 0.957 0.933 1" specular="0.25" shininess="0.50" />
+    <material name="d_plain_6d4a2f_75" rgba="0.427 0.290 0.184 1" specular="0.12" shininess="0.25" />
+    <material name="d_ac142433_ffffff_75" rgba="1.000 1.000 1.000 1" specular="0.12" shininess="0.25" texture="tex_ac142433" />
+    <material name="d_98cf7bbf_ffffff_75" rgba="1.000 1.000 1.000 1" specular="0.12" shininess="0.25" texture="tex_98cf7bbf" />
+    <material name="d_5e766022_ffffff_75" rgba="1.000 1.000 1.000 1" specular="0.12" shininess="0.25" texture="tex_5e766022" />
+    <material name="d_1a2da95d_ffffff_75" rgba="1.000 1.000 1.000 1" specular="0.12" shininess="0.25" texture="tex_1a2da95d" />
+    <material name="d_78aeae7f_ffffff_100" rgba="1.000 1.000 1.000 1" specular="0.00" shininess="0.00" texture="tex_78aeae7f" />
+    <material name="d_14a31a49_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_14a31a49" />
+    <material name="d_plain_3b2a1c_75" rgba="0.231 0.165 0.110 1" specular="0.12" shininess="0.25" />
+    <material name="d_1dec14a7_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_1dec14a7" />
+    <material name="d_ae9f09ec_ffffff_38" rgba="1.000 1.000 1.000 1" specular="0.31" shininess="0.62" texture="tex_ae9f09ec" />
+    <material name="d_plain_d9b36c_30" rgba="0.851 0.702 0.424 1" specular="0.35" shininess="0.70" />
+    <material name="d_7d19d8a5_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_7d19d8a5" />
+    <material name="d_plain_d8231f_22" rgba="0.847 0.137 0.122 1" specular="0.39" shininess="0.78" />
+    <material name="d_plain_3b2214_20" rgba="0.231 0.133 0.078 1" specular="0.40" shininess="0.80" />
+    <material name="d_plain_d61f1f_30" rgba="0.839 0.122 0.122 1" specular="0.35" shininess="0.70" />
+    <material name="d_plain_202026_45" rgba="0.125 0.125 0.149 1" specular="0.28" shininess="0.55" />
+    <material name="d_plain_f3efe8_75" rgba="0.953 0.937 0.910 1" specular="0.12" shininess="0.25" />
+    <material name="d_plain_1f6be8_30" rgba="0.122 0.420 0.910 1" specular="0.35" shininess="0.70" />
+    <material name="d_plain_f4f4f4_75" rgba="0.957 0.957 0.957 1" specular="0.12" shininess="0.25" />
+    <material name="d_plain_1a73f2_30" rgba="0.102 0.451 0.949 1" specular="0.35" shininess="0.70" />
+    <material name="d_plain_1d2230_40" rgba="0.114 0.133 0.188 1" specular="0.30" shininess="0.60" />
+    <material name="d_plain_f4f1e8_75" rgba="0.957 0.945 0.910 1" specular="0.12" shininess="0.25" />
+    <material name="d_plain_f5cf23_45" rgba="0.961 0.812 0.137 1" specular="0.28" shininess="0.55" />
+    <material name="d_plain_262631_75" rgba="0.149 0.149 0.192 1" specular="0.12" shininess="0.25" />
+    <material name="d_plain_fbfaf5_75" rgba="0.984 0.980 0.961 1" specular="0.12" shininess="0.25" />
+    <material name="d_a683932f_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_a683932f" />
+    <material name="d_65fe1b83_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_65fe1b83" />
+    <material name="d_plain_1d232b_80" rgba="0.114 0.137 0.169 1" specular="0.10" shininess="0.20" />
+    <material name="d_plain_f57519_35" rgba="0.961 0.459 0.098 1" specular="0.33" shininess="0.65" />
+    <material name="d_plain_2a2a30_75" rgba="0.165 0.165 0.188 1" specular="0.12" shininess="0.25" />
+    <material name="d_bcb77176_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_bcb77176" />
+    <material name="d_plain_d8c29a_30" rgba="0.847 0.761 0.604 1" specular="0.35" shininess="0.70" />
+    <material name="d_plain_f2efe9_75" rgba="0.949 0.937 0.914 1" specular="0.12" shininess="0.25" />
+    <material name="d_plain_474a57_75" rgba="0.278 0.290 0.341 1" specular="0.12" shininess="0.25" />
+    <material name="d_plain_1c1d23_75" rgba="0.110 0.114 0.137 1" specular="0.12" shininess="0.25" />
+    <material name="d_8a3e6588_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_8a3e6588" />
+    <material name="d_e549c6d7_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_e549c6d7" />
+    <material name="d_0617857e_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_0617857e" />
+    <material name="d_c6d660bf_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_c6d660bf" />
+    <material name="d_d481d9ff_ffffff_95" rgba="1.000 1.000 1.000 1" specular="0.03" shininess="0.05" texture="tex_d481d9ff" />
+    <material name="d_plain_7a5fa0_75" rgba="0.478 0.373 0.627 1" specular="0.12" shininess="0.25" />
+    <mesh name="blue_headphones__plain_1a73f2_30" file="assets/blue_headphones__plain_1a73f2_30.obj" inertia="shell" />
+    <mesh name="blue_headphones__plain_1d2230_40" file="assets/blue_headphones__plain_1d2230_40.obj" inertia="shell" />
+    <mesh name="clutter_box__bcb77176_ffffff_95" file="assets/clutter_box__bcb77176_ffffff_95.obj" inertia="shell" />
+    <mesh name="clutter_box__plain_d8c29a_30" file="assets/clutter_box__plain_d8c29a_30.obj" inertia="shell" />
+    <mesh name="clutter_laundry__0617857e_ffffff_95" file="assets/clutter_laundry__0617857e_ffffff_95.obj" inertia="shell" />
+    <mesh name="clutter_laundry__8a3e6588_ffffff_95" file="assets/clutter_laundry__8a3e6588_ffffff_95.obj" inertia="shell" />
+    <mesh name="clutter_laundry__c6d660bf_ffffff_95" file="assets/clutter_laundry__c6d660bf_ffffff_95.obj" inertia="shell" />
+    <mesh name="clutter_laundry__d481d9ff_ffffff_95" file="assets/clutter_laundry__d481d9ff_ffffff_95.obj" inertia="shell" />
+    <mesh name="clutter_laundry__e549c6d7_ffffff_95" file="assets/clutter_laundry__e549c6d7_ffffff_95.obj" inertia="shell" />
+    <mesh name="clutter_laundry__plain_7a5fa0_75" file="assets/clutter_laundry__plain_7a5fa0_75.obj" inertia="shell" />
+    <mesh name="clutter_shoe_1__plain_1c1d23_75" file="assets/clutter_shoe_1__plain_1c1d23_75.obj" inertia="shell" />
+    <mesh name="clutter_shoe_1__plain_474a57_75" file="assets/clutter_shoe_1__plain_474a57_75.obj" inertia="shell" />
+    <mesh name="clutter_shoe_1__plain_f2efe9_75" file="assets/clutter_shoe_1__plain_f2efe9_75.obj" inertia="shell" />
+    <mesh name="coffee_table__ae9f09ec_ffffff_38" file="assets/coffee_table__ae9f09ec_ffffff_38.obj" inertia="shell" />
+    <mesh name="couch__14a31a49_ffffff_95" file="assets/couch__14a31a49_ffffff_95.obj" inertia="shell" />
+    <mesh name="couch__1dec14a7_ffffff_95" file="assets/couch__1dec14a7_ffffff_95.obj" inertia="shell" />
+    <mesh name="couch__plain_3b2a1c_75" file="assets/couch__plain_3b2a1c_75.obj" inertia="shell" />
+    <mesh name="green_backpack__65fe1b83_ffffff_95" file="assets/green_backpack__65fe1b83_ffffff_95.obj" inertia="shell" />
+    <mesh name="green_backpack__a683932f_ffffff_95" file="assets/green_backpack__a683932f_ffffff_95.obj" inertia="shell" />
+    <mesh name="green_backpack__plain_1d232b_80" file="assets/green_backpack__plain_1d232b_80.obj" inertia="shell" />
+    <mesh name="green_backpack__plain_d9b36c_30" file="assets/green_backpack__plain_d9b36c_30.obj" inertia="shell" />
+    <mesh name="large_red_bottle__plain_202026_45" file="assets/large_red_bottle__plain_202026_45.obj" inertia="shell" />
+    <mesh name="large_red_bottle__plain_d61f1f_30" file="assets/large_red_bottle__plain_d61f1f_30.obj" inertia="shell" />
+    <mesh name="large_red_bottle__plain_f3efe8_75" file="assets/large_red_bottle__plain_f3efe8_75.obj" inertia="shell" />
+    <mesh name="nightstand__ae9f09ec_ffffff_38" file="assets/nightstand__ae9f09ec_ffffff_38.obj" inertia="shell" />
+    <mesh name="nightstand__plain_d9b36c_30" file="assets/nightstand__plain_d9b36c_30.obj" inertia="shell" />
+    <mesh name="orange_remote__plain_2a2a30_75" file="assets/orange_remote__plain_2a2a30_75.obj" inertia="shell" />
+    <mesh name="orange_remote__plain_f57519_35" file="assets/orange_remote__plain_f57519_35.obj" inertia="shell" />
+    <mesh name="ottoman__7d19d8a5_ffffff_95" file="assets/ottoman__7d19d8a5_ffffff_95.obj" inertia="shell" />
+    <mesh name="small_blue_ball__plain_1f6be8_30" file="assets/small_blue_ball__plain_1f6be8_30.obj" inertia="shell" />
+    <mesh name="small_blue_ball__plain_f4f4f4_75" file="assets/small_blue_ball__plain_f4f4f4_75.obj" inertia="shell" />
+    <mesh name="small_red_mug__plain_3b2214_20" file="assets/small_red_mug__plain_3b2214_20.obj" inertia="shell" />
+    <mesh name="small_red_mug__plain_d8231f_22" file="assets/small_red_mug__plain_d8231f_22.obj" inertia="shell" />
+    <mesh name="world__1a2da95d_ffffff_75" file="assets/world__1a2da95d_ffffff_75.obj" inertia="shell" />
+    <mesh name="world__5e766022_ffffff_75" file="assets/world__5e766022_ffffff_75.obj" inertia="shell" />
+    <mesh name="world__78aeae7f_ffffff_100" file="assets/world__78aeae7f_ffffff_100.obj" inertia="shell" />
+    <mesh name="world__98cf7bbf_ffffff_75" file="assets/world__98cf7bbf_ffffff_75.obj" inertia="shell" />
+    <mesh name="world__ac142433_ffffff_75" file="assets/world__ac142433_ffffff_75.obj" inertia="shell" />
+    <mesh name="world__b6cfee0e_ffffff_95" file="assets/world__b6cfee0e_ffffff_95.obj" inertia="shell" />
+    <mesh name="world__plain_6d4a2f_75" file="assets/world__plain_6d4a2f_75.obj" inertia="shell" />
+    <mesh name="world__plain_f7f4ee_50" file="assets/world__plain_f7f4ee_50.obj" inertia="shell" />
+    <mesh name="yellow_notebook__plain_262631_75" file="assets/yellow_notebook__plain_262631_75.obj" inertia="shell" />
+    <mesh name="yellow_notebook__plain_f4f1e8_75" file="assets/yellow_notebook__plain_f4f1e8_75.obj" inertia="shell" />
+    <mesh name="yellow_notebook__plain_f5cf23_45" file="assets/yellow_notebook__plain_f5cf23_45.obj" inertia="shell" />
+    <mesh name="yellow_notebook__plain_fbfaf5_75" file="assets/yellow_notebook__plain_fbfaf5_75.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <light pos="-1.4 -1.1 3.2" dir="0.4 0.35 -0.85" directional="true" diffuse="0.55 0.50 0.43" specular="0.15 0.15 0.15" castshadow="true" />
+    <light pos="1.8 1.0 2.4" dir="-0.5 -0.3 -0.8" directional="true" diffuse="0.16 0.19 0.25" specular="0 0 0" castshadow="false" />
+    <camera name="overhead_cam" pos="0 0 6.2" xyaxes="1 0 0 0 1 0" fovy="52" />
+    <body name="couch" pos="0.0 1.95 0">
+      <geom type="mesh" mesh="couch__14a31a49_ffffff_95" material="d_14a31a49_ffffff_95" pos="-0 -1.95 -0" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="couch__1dec14a7_ffffff_95" material="d_1dec14a7_ffffff_95" pos="-0 -1.95 -0" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="couch__plain_3b2a1c_75" material="d_plain_3b2a1c_75" pos="-0 -1.95 -0" contype="0" conaffinity="0" />
+    </body>
+    <body name="coffee_table" pos="0.1 0.85 0">
+      <geom type="mesh" mesh="coffee_table__ae9f09ec_ffffff_38" material="d_ae9f09ec_ffffff_38" pos="-0.1 -0.85 -0" contype="0" conaffinity="0" />
+    </body>
+    <body name="nightstand" pos="2.05 -0.35 0">
+      <geom type="mesh" mesh="nightstand__ae9f09ec_ffffff_38" material="d_ae9f09ec_ffffff_38" pos="-2.05 0.35 -0" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="nightstand__plain_d9b36c_30" material="d_plain_d9b36c_30" pos="-2.05 0.35 -0" contype="0" conaffinity="0" />
+    </body>
+    <body name="ottoman" pos="-1.75 0.55 0">
+      <geom type="mesh" mesh="ottoman__7d19d8a5_ffffff_95" material="d_7d19d8a5_ffffff_95" pos="1.75 -0.55 -0" contype="0" conaffinity="0" />
+    </body>
+    <body name="small_red_mug" pos="0.72 -0.35 0.045">
+      <geom type="mesh" mesh="small_red_mug__plain_3b2214_20" material="d_plain_3b2214_20" pos="-0.72 0.35 -0.045" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="small_red_mug__plain_d8231f_22" material="d_plain_d8231f_22" pos="-0.72 0.35 -0.045" contype="0" conaffinity="0" />
+    </body>
+    <body name="large_red_bottle" pos="0.35 0.82 0.415">
+      <geom type="mesh" mesh="large_red_bottle__plain_202026_45" material="d_plain_202026_45" pos="-0.35 -0.82 -0.415" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="large_red_bottle__plain_d61f1f_30" material="d_plain_d61f1f_30" pos="-0.35 -0.82 -0.415" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="large_red_bottle__plain_f3efe8_75" material="d_plain_f3efe8_75" pos="-0.35 -0.82 -0.415" contype="0" conaffinity="0" />
+    </body>
+    <body name="small_blue_ball" pos="-0.85 -0.65 0.045">
+      <geom type="mesh" mesh="small_blue_ball__plain_1f6be8_30" material="d_plain_1f6be8_30" pos="0.85 0.65 -0.045" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="small_blue_ball__plain_f4f4f4_75" material="d_plain_f4f4f4_75" pos="0.85 0.65 -0.045" contype="0" conaffinity="0" />
+    </body>
+    <body name="blue_headphones" pos="-0.38 1.82 0.40">
+      <geom type="mesh" mesh="blue_headphones__plain_1a73f2_30" material="d_plain_1a73f2_30" pos="0.38 -1.82 -0.4" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="blue_headphones__plain_1d2230_40" material="d_plain_1d2230_40" pos="0.38 -1.82 -0.4" contype="0" conaffinity="0" />
+    </body>
+    <body name="yellow_notebook" pos="-1.15 0.25 0.015">
+      <geom type="mesh" mesh="yellow_notebook__plain_262631_75" material="d_plain_262631_75" pos="1.15 -0.25 -0.015" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="yellow_notebook__plain_f4f1e8_75" material="d_plain_f4f1e8_75" pos="1.15 -0.25 -0.015" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="yellow_notebook__plain_f5cf23_45" material="d_plain_f5cf23_45" pos="1.15 -0.25 -0.015" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="yellow_notebook__plain_fbfaf5_75" material="d_plain_fbfaf5_75" pos="1.15 -0.25 -0.015" contype="0" conaffinity="0" />
+    </body>
+    <body name="green_backpack" pos="1.62 -0.95 0.18">
+      <geom type="mesh" mesh="green_backpack__65fe1b83_ffffff_95" material="d_65fe1b83_ffffff_95" pos="-1.62 0.95 -0.18" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="green_backpack__a683932f_ffffff_95" material="d_a683932f_ffffff_95" pos="-1.62 0.95 -0.18" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="green_backpack__plain_1d232b_80" material="d_plain_1d232b_80" pos="-1.62 0.95 -0.18" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="green_backpack__plain_d9b36c_30" material="d_plain_d9b36c_30" pos="-1.62 0.95 -0.18" contype="0" conaffinity="0" />
+    </body>
+    <body name="orange_remote" pos="1.95 -0.35 0.455">
+      <geom type="mesh" mesh="orange_remote__plain_2a2a30_75" material="d_plain_2a2a30_75" pos="-1.95 0.35 -0.455" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="orange_remote__plain_f57519_35" material="d_plain_f57519_35" pos="-1.95 0.35 -0.455" contype="0" conaffinity="0" />
+    </body>
+    <body name="clutter_box" pos="-0.65 -1.45 0.11">
+      <geom type="mesh" mesh="clutter_box__bcb77176_ffffff_95" material="d_bcb77176_ffffff_95" pos="0.65 1.45 -0.11" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="clutter_box__plain_d8c29a_30" material="d_plain_d8c29a_30" pos="0.65 1.45 -0.11" contype="0" conaffinity="0" />
+    </body>
+    <body name="clutter_shoe_1" pos="0.35 -1.25 0.045">
+      <geom type="mesh" mesh="clutter_shoe_1__plain_1c1d23_75" material="d_plain_1c1d23_75" pos="-0.35 1.25 -0.045" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="clutter_shoe_1__plain_474a57_75" material="d_plain_474a57_75" pos="-0.35 1.25 -0.045" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="clutter_shoe_1__plain_f2efe9_75" material="d_plain_f2efe9_75" pos="-0.35 1.25 -0.045" contype="0" conaffinity="0" />
+    </body>
+    <body name="clutter_laundry" pos="1.15 0.45 0.07">
+      <geom type="mesh" mesh="clutter_laundry__0617857e_ffffff_95" material="d_0617857e_ffffff_95" pos="-1.15 -0.45 -0.07" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="clutter_laundry__8a3e6588_ffffff_95" material="d_8a3e6588_ffffff_95" pos="-1.15 -0.45 -0.07" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="clutter_laundry__c6d660bf_ffffff_95" material="d_c6d660bf_ffffff_95" pos="-1.15 -0.45 -0.07" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="clutter_laundry__d481d9ff_ffffff_95" material="d_d481d9ff_ffffff_95" pos="-1.15 -0.45 -0.07" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="clutter_laundry__e549c6d7_ffffff_95" material="d_e549c6d7_ffffff_95" pos="-1.15 -0.45 -0.07" contype="0" conaffinity="0" />
+      <geom type="mesh" mesh="clutter_laundry__plain_7a5fa0_75" material="d_plain_7a5fa0_75" pos="-1.15 -0.45 -0.07" contype="0" conaffinity="0" />
+    </body>
+    <body name="rover" pos="-0.2 -1.65 0.05">
+      <joint name="rover_x" type="slide" axis="1 0 0" range="-2.15 2.15" damping="8.0" />
+      <joint name="rover_y" type="slide" axis="0 1 0" range="-2.15 2.15" damping="8.0" />
+      <joint name="rover_yaw" type="hinge" axis="0 0 1" damping="2.5" />
+      <geom name="rover_body" type="box" pos="0 0 0.03" size="0.13 0.095 0.032" material="rover_chassis" mass="1.2" />
+      <geom name="rover_bumper" type="capsule" fromto="0.135 -0.09 0.015 0.135 0.09 0.015" size="0.015" material="rover_mast" />
+      <geom name="wheel_fl" type="cylinder" pos="0.08 0.105 0" euler="90 0 0" size="0.042 0.018" material="wheel_mat" contype="0" conaffinity="0" />
+      <geom name="wheel_fr" type="cylinder" pos="0.08 -0.105 0" euler="90 0 0" size="0.042 0.018" material="wheel_mat" contype="0" conaffinity="0" />
+      <geom name="wheel_rl" type="cylinder" pos="-0.08 0.105 0" euler="90 0 0" size="0.042 0.018" material="wheel_mat" contype="0" conaffinity="0" />
+      <geom name="wheel_rr" type="cylinder" pos="-0.08 -0.105 0" euler="90 0 0" size="0.042 0.018" material="wheel_mat" contype="0" conaffinity="0" />
+      <site name="rf_front_site" pos="0.155 0 0.045" euler="0 90 0" size="0.008" rgba="0.2 0.9 0.9 0.8" />
+      <site name="rf_left_site" pos="0.145 0.07 0.045" euler="-30 90 0" size="0.008" rgba="0.2 0.9 0.9 0.8" />
+      <site name="rf_right_site" pos="0.145 -0.07 0.045" euler="30 90 0" size="0.008" rgba="0.2 0.9 0.9 0.8" />
+      <geom name="camera_mast" type="cylinder" pos="0.02 0 0.15" size="0.016 0.09" material="rover_mast" />
+      <geom name="beacon_led" type="sphere" pos="-0.07 0 0.085" size="0.024" material="beacon_off" contype="0" conaffinity="0" />
+      <body name="cam_pan_body" pos="0.02 0 0.255">
+        <joint name="cam_pan" type="hinge" axis="0 0 1" range="-75 75" damping="0.8" />
+        <geom name="pan_bracket" type="box" size="0.022 0.022 0.012" material="rover_chassis" contype="0" conaffinity="0" />
+        <body name="cam_tilt_body" pos="0 0 0.02">
+          <joint name="cam_tilt" type="hinge" axis="0 1 0" range="-35 35" damping="0.8" />
+          <geom name="cam_housing" type="box" size="0.022 0.030 0.018" material="rover_chassis" contype="0" conaffinity="0" />
+          <geom name="cam_lens" type="cylinder" pos="0.024 0 0" euler="0 90 0" size="0.011 0.006" rgba="0.05 0.05 0.08 1" contype="0" conaffinity="0" />
+          <camera name="rover_cam" pos="0.032 0 0" xyaxes="0 -1 0 0 0 1" fovy="68" />
+        </body>
+      </body>
+    </body>
+    <geom name="floor" type="plane" size="2.6 2.6 0.1" material="d_ead5d3e8_ffffff_55" />
+    <geom type="mesh" mesh="world__1a2da95d_ffffff_75" material="d_1a2da95d_ffffff_75" pos="-0 -0 -0" contype="0" conaffinity="0" />
+    <geom type="mesh" mesh="world__5e766022_ffffff_75" material="d_5e766022_ffffff_75" pos="-0 -0 -0" contype="0" conaffinity="0" />
+    <geom type="mesh" mesh="world__78aeae7f_ffffff_100" material="d_78aeae7f_ffffff_100" pos="-0 -0 -0" contype="0" conaffinity="0" />
+    <geom type="mesh" mesh="world__98cf7bbf_ffffff_75" material="d_98cf7bbf_ffffff_75" pos="-0 -0 -0" contype="0" conaffinity="0" />
+    <geom type="mesh" mesh="world__ac142433_ffffff_75" material="d_ac142433_ffffff_75" pos="-0 -0 -0" contype="0" conaffinity="0" />
+    <geom type="mesh" mesh="world__b6cfee0e_ffffff_95" material="d_b6cfee0e_ffffff_95" pos="-0 -0 -0" contype="0" conaffinity="0" />
+    <geom type="mesh" mesh="world__plain_6d4a2f_75" material="d_plain_6d4a2f_75" pos="-0 -0 -0" contype="0" conaffinity="0" />
+    <geom type="mesh" mesh="world__plain_f7f4ee_50" material="d_plain_f7f4ee_50" pos="-0 -0 -0" contype="0" conaffinity="0" />
+  </worldbody>
+  <actuator>
+    <position name="act_x" joint="rover_x" kp="60" ctrlrange="-2.15 2.15" />
+    <position name="act_y" joint="rover_y" kp="60" ctrlrange="-2.15 2.15" />
+    <position name="act_yaw" joint="rover_yaw" kp="25" />
+    <position name="act_pan" joint="cam_pan" kp="15" ctrlrange="-1.31 1.31" />
+    <position name="act_tilt" joint="cam_tilt" kp="15" ctrlrange="-0.61 0.61" />
+  </actuator>
+  <sensor>
+    <rangefinder name="rf_front" site="rf_front_site" cutoff="3.5" />
+    <rangefinder name="rf_left" site="rf_left_site" cutoff="3.5" />
+    <rangefinder name="rf_right" site="rf_right_site" cutoff="3.5" />
+  </sensor>
+</mujoco>

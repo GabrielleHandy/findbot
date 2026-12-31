@@ -237,6 +237,12 @@ async def main() -> None:
         action="store_true",
         help="Capture real MuJoCo camera JPEGs into docs/frames/ for pixel-accurate web replay.",
     )
+    parser.add_argument(
+        "--scene",
+        choices=["classic", "detailed"],
+        default="classic",
+        help="Which room the camera sees. Layout, physics and sensors are the same in both.",
+    )
     args = parser.parse_args()
 
     mgr: ModelManager | None = None
@@ -254,10 +260,12 @@ async def main() -> None:
         vlm = OllamaVLMClient(model=args.model, bbox_space=spec.bbox_space if spec else (1000, 1000))
         model_label = args.model
 
-    rover = SimulatedRover(width=settings.camera_width, height=settings.camera_height)
+    rover = SimulatedRover(width=settings.camera_width, height=settings.camera_height, scene=args.scene)
     results: list[dict[str, Any]] = []
     frames_dir: Path | None = None
     frame_prefix = re.sub(r"[^a-zA-Z0-9._-]+", "-", args.tag or model_label)
+    if args.scene != "classic" and not args.tag:
+        frame_prefix += f"-{args.scene}"  # never overwrite frames from the classic room
     if args.save_frames:
         frames_dir = DOCS_DIR / "frames"
         frames_dir.mkdir(parents=True, exist_ok=True)
@@ -294,6 +302,7 @@ async def main() -> None:
             "timestamp": stamp,
             "model": model_label,
             "tag": args.tag,
+            "scene": args.scene,
             "max_steps": args.max_steps,
             "bbox_scale": 1000,  # boxes in this file are already converted to 0-1000
             "summary": summary,
