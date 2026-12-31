@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FindBot: a robot that finds the stuff I lose</title>
     <meta property="og:title" content="FindBot: a robot that finds the stuff I lose" />
-    <meta property="og:description" content="Ask it to find something and a local vision model searches the room. No camera frames go to the cloud. Tested in simulation across 7 experiments, with real hardware in progress." />
+    <meta property="og:description" content="Ask it to find something and a local vision model searches the room. No camera frames go to the cloud. Tested in simulation across 10 experiments, with real hardware in progress." />
     <meta property="og:image" content="https://gabriellehandy.github.io/findbot/og-cover-sim.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -391,8 +391,8 @@
             Tell it what you're missing and it searches the room with a vision model running 100% on my own laptop. No camera frames go to the cloud. It runs in a 3D simulation today, and I'm moving it onto a real ELEGOO robot car.
           </p>
           <div class="stat-strip">
-            <span class="stat-badge"><strong>2 of 6</strong> found (7B, 4 graded runs)</span>
-            <span class="stat-badge cyan"><strong>4.5s</strong> per step</span>
+            <span class="stat-badge"><strong>12 of 18</strong> found (7B, 3 graded runs)</span>
+            <span class="stat-badge cyan"><strong>2.1s</strong> per step</span>
             <span class="stat-badge pink"><strong>25/25</strong> unit tests</span>
           </div>
           <div class="cta-row">
@@ -429,7 +429,7 @@
               <span class="fp-status" id="singleStatusPill">--</span>
             </div>
           </div>
-          <p class="rec-note">Recorded Dec 29, run 3 of each model. Same test, step and camera spot on both sides. The refreshed look and the first simulator are re-renders for comparison; the model saw neither. Boxes are the model's real ones.</p>
+          <p class="rec-note">Recorded Dec 29, before the driving fix, run 3 of each model. Same test, step and camera spot on both sides. The refreshed look and the first simulator are re-renders for comparison; the model saw neither. Boxes are the model's real ones.</p>
           <div class="live-caption">
             <span class="act" id="singleAction">observing</span>
             <span id="singleThought">Loading recorded MuJoCo replay...</span>
@@ -442,37 +442,41 @@
         <!-- Card 1: Eval Story (Exp 1 -> Exp 6) -->
         <article class="card">
           <div class="card-head">
-            <span class="card-title">How testing improved it (Exp 1 to 7)</span>
+            <span class="card-title">How testing improved it (Exp 1 to 10)</span>
             <span class="card-tag green">SUCCESS RATE</span>
           </div>
-          <svg viewBox="0 0 320 105" width="100%" role="img" aria-label="Success rate by experiment. Exp 1 to 6 used the old grader. Exp 7, graded on the object too, is 33 percent.">
+          <svg viewBox="0 0 320 105" width="100%" role="img" aria-label="Success rate by experiment. Exp 1 to 6 used the old grader. Graded on the object too, Exp 7 is 33 percent and Exp 10 is 67 percent.">
             <line x1="20" y1="82" x2="305" y2="82" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
             <line x1="20" y1="48" x2="305" y2="48" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
             <line x1="20" y1="16" x2="305" y2="16" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
-            <!-- Exp1=33.3, 2=33.3, 3=66.7, 4=50, 5=16.7, 6=50 (old grader), 7=33.3 (new grader, dashed) -->
-            <polyline fill="none" stroke="rgba(56,242,255,0.85)" stroke-width="2.2" points="32,60 76,60 120,24 164,42 208,72 252,42" />
-            <line x1="252" y1="42" x2="296" y2="60" stroke="#2ef2a2" stroke-width="2" stroke-dasharray="4 3" />
+            <!-- 7B except E3 (35B). E1-E6 old grader; E7 and E10 check the object too. Original room only. -->
+            <polyline fill="none" stroke="rgba(56,242,255,0.85)" stroke-width="2.2" points="32,60 70,60 108,24 146,42 184,72 222,42" />
+            <line x1="222" y1="42" x2="260" y2="60" stroke="#2ef2a2" stroke-width="2" stroke-dasharray="4 3" />
+            <line x1="260" y1="60" x2="298" y2="24" stroke="#2ef2a2" stroke-width="2.2" />
             <circle cx="32" cy="60" r="4" fill="#38f2ff" />
-            <circle cx="76" cy="60" r="4" fill="#38f2ff" />
-            <circle cx="120" cy="24" r="4" fill="#ff3ea5" />
-            <circle cx="164" cy="42" r="4" fill="#38f2ff" />
-            <circle cx="208" cy="72" r="4" fill="#ffbe3b" />
-            <circle cx="252" cy="42" r="4" fill="#38f2ff" />
-            <circle cx="296" cy="60" r="5" fill="#2ef2a2" />
-            <text x="120" y="13" fill="#ff8bc9" font-size="11" text-anchor="middle" font-family="Share Tech Mono">66.7%*</text>
-            <text x="208" y="62" fill="#ffbe3b" font-size="11" text-anchor="middle" font-family="Share Tech Mono">16.7%</text>
-            <text x="252" y="30" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">50%*</text>
-            <text x="296" y="48" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">33%</text>
+            <circle cx="70" cy="60" r="4" fill="#38f2ff" />
+            <circle cx="108" cy="24" r="4" fill="#ff3ea5" />
+            <circle cx="146" cy="42" r="4" fill="#38f2ff" />
+            <circle cx="184" cy="72" r="4" fill="#ffbe3b" />
+            <circle cx="222" cy="42" r="4" fill="#38f2ff" />
+            <circle cx="260" cy="60" r="4" fill="#2ef2a2" />
+            <circle cx="298" cy="24" r="5" fill="#2ef2a2" />
+            <text x="108" y="13" fill="#ff8bc9" font-size="11" text-anchor="middle" font-family="Share Tech Mono">66.7%*</text>
+            <text x="184" y="62" fill="#ffbe3b" font-size="11" text-anchor="middle" font-family="Share Tech Mono">16.7%</text>
+            <text x="222" y="30" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">50%*</text>
+            <text x="260" y="48" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">33%</text>
+            <text x="298" y="13" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">67%</text>
             <text x="32" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E1</text>
-            <text x="76" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E2</text>
-            <text x="120" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E3</text>
-            <text x="164" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E4</text>
-            <text x="208" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E5</text>
-            <text x="252" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E6</text>
-            <text x="296" y="96" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E7</text>
+            <text x="70" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E2</text>
+            <text x="108" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E3</text>
+            <text x="146" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E4</text>
+            <text x="184" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E5</text>
+            <text x="222" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E6</text>
+            <text x="260" y="96" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E7</text>
+            <text x="298" y="96" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E10</text>
           </svg>
           <p class="card-note">
-            Caught the <strong>Exp 5 regression</strong>, then audited my grader and found it passing the <strong>wrong object</strong>. Graded on object and distance, the 7B finds <strong>2 of 6</strong> in all 4 runs.
+            Caught the <strong>Exp 5 regression</strong>, then audited my grader and found it passing the <strong>wrong object</strong>. Fixing my <strong>driving code</strong> then took the 7B from <strong>2 of 6</strong> to <strong>4 of 6</strong> in every run. In a more detailed room it went from 0 of 24 to 10 of 24.
             <br />* Exp 1 to 6 used the old, distance-only grader.
           </p>
         </article>
@@ -486,7 +490,7 @@
           <div class="flow">
             <div class="flow-node cyan">
               <strong>7B Scan</strong>
-              Fast 360°<br />~4.5s/step
+              Fast 360°<br />~2.1s/step
             </div>
             <span class="flow-arrow">→</span>
             <div class="flow-node">
@@ -525,7 +529,7 @@
       <!-- COLLAPSIBLE FULL BENCHMARK TABLE -->
       <details class="bench-drawer">
         <summary>
-          <span>📊 All 7 Eval Experiments</span>
+          <span>📊 All Eval Experiments</span>
           <span class="card-tag">EXPAND</span>
         </summary>
         <div class="drawer-body">
@@ -542,10 +546,16 @@
               <tr><td>Exp 6</td><td>qwen2.5vl:7b</td><td>&lt;0.45 scan + turn-loop breaker + dry-spell rescan</td><td>50.0%*</td><td>33.3%</td><td>4.83</td><td>1.95s</td></tr>
               <tr class="highlight"><td><strong>Exp 7</strong></td><td>qwen2.5vl:7b</td><td>Grader checks the object too + 7B box fix (4 runs)</td><td><strong>33.3%</strong></td><td>12.5%</td><td>5.71</td><td>4.55s</td></tr>
               <tr class="highlight"><td><strong>Exp 7</strong></td><td>qwen3.6-35b</td><td>Same code (3 runs)</td><td><strong>16.7%</strong></td><td>11.1%</td><td>6.94</td><td>15.77s</td></tr>
+              <tr><td>Exp 9</td><td>qwen2.5vl:7b</td><td>Detailed room, old driving code (4 runs)</td><td>0.0%</td><td>0.0%</td><td>5.00</td><td>2.4s</td></tr>
+              <tr><td>Exp 9</td><td>qwen3.6-35b</td><td>Same (4 runs)</td><td>16.7%</td><td>8.3%</td><td>7.80</td><td>7.7s</td></tr>
+              <tr class="highlight"><td>Exp 10</td><td>qwen2.5vl:7b</td><td>Driving fix, original room (3 runs)</td><td>66.7%</td><td>22.2%</td><td>4.10</td><td>2.1s</td></tr>
+              <tr class="highlight"><td>Exp 10</td><td>qwen3.6-35b</td><td>Same (3 runs)</td><td>61.1%</td><td>22.2%</td><td>6.30</td><td>6.5s</td></tr>
+              <tr class="highlight"><td>Exp 10</td><td>qwen2.5vl:7b</td><td>Driving fix, detailed room (4 runs)</td><td>41.7%</td><td>4.2%</td><td>4.60</td><td>2.1s</td></tr>
+              <tr class="highlight"><td>Exp 10</td><td>qwen3.6-35b</td><td>Same (3 runs)</td><td>55.6%</td><td>27.8%</td><td>5.80</td><td>6.6s</td></tr>
             </tbody>
           </table>
           <p class="card-note foot">
-            * Exp 1 to 6 used a grader that only checked how close the robot stopped. Some of those wins were the wrong object, including Exp 3's red mug (a purple ottoman) and Exp 4's blue ball (the notebook). Exp 7 also requires the robot's box to be on the target. Its numbers are averages of 4 runs (7B) and 3 runs (35B) of 6 searches each.
+            * Exp 1 to 6 used a grader that only checked how close the robot stopped. Some of those wins were the wrong object, including Exp 3's red mug (a purple ottoman) and Exp 4's blue ball (the notebook). Exp 7 also requires the robot's box to be on the target. Exp 7 to 10 average several runs of 6 searches each. Exp 8 (a shorter guardrail step) was reverted. The detailed room is harder, so compare its rows only with each other.
           </p>
         </div>
       </details>

@@ -28,7 +28,7 @@ flowchart LR
 
 ## Headless MuJoCo Eval Benchmarks
 
-Before touching hardware, I tested every change across the same 6 cluttered-room search tasks (`small_red_mug`, `large_red_bottle`, `blue_ball`, `blue_headphones`, `yellow_notebook`, `green_backpack`) with strict distance-to-target grading (`evals/EXPERIMENT_LOG.md`):
+Before touching hardware, I tested every change across the same 6 search tasks (`small_red_mug`, `large_red_bottle`, `blue_ball`, `blue_headphones`, `yellow_notebook`, `green_backpack`) with strict distance-to-target grading (`evals/EXPERIMENT_LOG.md`):
 
 | Experiment | Model | What I Changed | Strict Success | Spotted (`>1.1m`) | Avg Steps | Avg Latency / Step |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -40,10 +40,18 @@ Before touching hardware, I tested every change across the same 6 cluttered-room
 | **Exp 6** | `qwen2.5vl:7b` | Conditional scan (`< 0.45`) + turn-loop breaker + dry-spell re-scan | **`50.0%`** *(83.3% visual)* | `33.3%` | **`4.83`** | **`1.95s`** |
 | **Exp 7** | `qwen2.5vl:7b` | Grader checks the object too + 7B box-scale fix (4 runs) | **`33.3%`** | `12.5%` | `5.71` | `4.55s` |
 | **Exp 7** | `qwen3.6-35b` | Same code (3 runs) | **`16.7%`** | `11.1%` | `6.94` | `15.77s` |
+| **Exp 9** | `qwen2.5vl:7b` | Detailed room, old driving code (4 runs) | **`0.0%`** | `0.0%` | `5.00` | `2.4s` |
+| **Exp 9** | `qwen3.6-35b` | Same (4 runs) | **`16.7%`** | `8.3%` | `7.80` | `7.7s` |
+| **Exp 10** | `qwen2.5vl:7b` | Driving fix, original room (3 runs) | **`66.7%`** | `22.2%` | `4.10` | `2.1s` |
+| **Exp 10** | `qwen3.6-35b` | Same (3 runs) | **`61.1%`** | `22.2%` | `6.30` | `6.5s` |
+| **Exp 10** | `qwen2.5vl:7b` | Driving fix, detailed room (4 runs) | **`41.7%`** | `4.2%` | `4.60` | `2.1s` |
+| **Exp 10** | `qwen3.6-35b` | Same (3 runs) | **`55.6%`** | `27.8%` | `5.80` | `6.6s` |
 
-\* The grader used for Exp 1 to 6 only checked how close the rover stopped, not what it pointed at. It now checks both (Exp 7), so compare Exp 7 with earlier rows with care. In the Exp 3 trace, the `small_red_mug` "success" was actually a purple ottoman, so I count that run as 3 of 6. The Exp 4 `blue_ball` "success" was the notebook. Each experiment is a single run of 6 searches, so scores move between runs.
+\* The grader used for Exp 1 to 6 only checked how close the rover stopped, not what it pointed at. It now checks both (Exp 7), so compare Exp 7 with earlier rows with care. In the Exp 3 trace, the `small_red_mug` "success" was actually a purple ottoman, so I count that run as 3 of 6. The Exp 4 `blue_ball` "success" was the notebook. Exp 1 to 6 are a single run of 6 searches each, so those scores move between runs. Exp 8 (a shorter guardrail step) made the 7B worse and was reverted.
 
 **What I learned:** Exp 1 showed me most misses weren't vision failures — the robot was getting stuck in loops. Exp 3 proved swapping to a bigger model raised strict success and hit **0 timeouts**, but at `~21s/step` on my 8 GB GPU. Exp 4 surprised me: without changing a single line of AI code, making the 3D objects look more realistic jumped `7B` from `33.3%` to **`50.0%`**. And **Exp 5 → Exp 6** is my favorite eval catch: forcing a full 360° scan below `0.85` sounded smart on paper, but the traces showed it spun away from a visible red mug at `0.50` into a blank wall — dropping success to `16.7%`. Restoring `< 0.45` and adding a 3-turn loop-breaker immediately flipped both `small_red_mug` and `large_red_bottle` to **success**, bringing `7B` down to **`4.83` avg steps** and **`1.95s/step`**!
+
+**Exp 9 and 10:** the traces showed the 35B boxing the right object on its first look and my control code then losing it, mostly by driving past. After I changed only the driving code, success rose for both models in both rooms. It's still one simulated room layout, six objects and one start position, so treat the exact rates as rough.
 
 ---
 
