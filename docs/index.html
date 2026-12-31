@@ -379,8 +379,8 @@
             Tell it what you're missing and it searches the room with a vision model running 100% on my own laptop. No camera frames go to the cloud. It runs in a 3D simulation today, and I'm moving it onto a real ELEGOO robot car.
           </p>
           <div class="stat-strip">
-            <span class="stat-badge"><strong>0 of 24 → 10 of 24</strong> found after I fixed my driving code (7B)</span>
-            <span class="stat-badge cyan"><strong>2.1s</strong> per step</span>
+            <span class="stat-badge"><strong>4 of 24 → 10 of 18</strong> found after I fixed my driving code (35B)</span>
+            <span class="stat-badge cyan"><strong>6.6s</strong> per step</span>
             <span class="stat-badge pink"><strong>25/25</strong> unit tests</span>
           </div>
           <div class="cta-row">
@@ -389,8 +389,8 @@
           </div>
           <div class="selector-stack">
             <div class="model-pills">
-              <button class="seg-btn active-7b" id="mode7bBtn">⚡ 7B · Faster</button>
-              <button class="seg-btn" id="mode35bBtn">🧠 35B · Slower</button>
+              <button class="seg-btn" id="mode7bBtn">⚡ 7B · Faster</button>
+              <button class="seg-btn active-35b" id="mode35bBtn">🧠 35B · Slower</button>
             </div>
             <div class="case-bar" id="caseBar"></div>
           </div>
@@ -426,18 +426,18 @@
         <article class="card">
           <div class="card-head">
             <span class="card-title">Before and after the driving fix</span>
-            <span class="card-tag green">7B FOUND</span>
+            <span class="card-tag green">35B FOUND</span>
           </div>
           <div class="ba">
             <strong>Original room</strong>
-            <div class="ba-row"><span>Before</span><div class="ba-track"><i style="width:33%;background:#8e9cb8"></i></div><b>2 of 6</b></div>
-            <div class="ba-row"><span>After</span><div class="ba-track"><i style="width:67%;background:#2ef2a2"></i></div><b>4 of 6</b></div>
+            <div class="ba-row"><span>Before</span><div class="ba-track"><i style="width:17%;background:#8e9cb8"></i></div><b>3 of 18</b></div>
+            <div class="ba-row"><span>After</span><div class="ba-track"><i style="width:61%;background:#2ef2a2"></i></div><b>11 of 18</b></div>
             <strong>More detailed room</strong>
-            <div class="ba-row"><span>Before</span><div class="ba-track"><i style="width:0%;background:#8e9cb8"></i></div><b>0 of 24</b></div>
-            <div class="ba-row"><span>After</span><div class="ba-track"><i style="width:42%;background:#2ef2a2"></i></div><b>10 of 24</b></div>
+            <div class="ba-row"><span>Before</span><div class="ba-track"><i style="width:17%;background:#8e9cb8"></i></div><b>4 of 24</b></div>
+            <div class="ba-row"><span>After</span><div class="ba-track"><i style="width:56%;background:#2ef2a2"></i></div><b>10 of 18</b></div>
           </div>
           <p class="card-note">
-            My robot was <strong>losing objects it had found</strong>. I changed only the driving code. A find counts when it boxes the right object and stops close to it.
+            My robot was <strong>losing objects it had found</strong>. I changed only the driving code. A find counts when it boxes the right object and stops close to it. The faster 7B model improved too.
           </p>
         </article>
 
@@ -551,7 +551,7 @@
         wrong_object: "WRONG OBJECT",
       };
 
-      let liveRuns = {}, version = "now", mode = "7b", caseIdx = 0, stepIdx = 0, timer = null;
+      let liveRuns = {}, version = "now", mode = "35b", caseIdx = 0, stepIdx = 0, timer = null;
       const $ = (id) => document.getElementById(id);
       
       function parseBbox(raw) {
