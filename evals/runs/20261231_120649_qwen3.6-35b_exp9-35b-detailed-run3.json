@@ -1,0 +1,521 @@
+{
+  "timestamp": "20261231_120649",
+  "model": "qwen3.6-35b",
+  "tag": "exp9-35b-detailed-run3",
+  "scene": "detailed",
+  "max_steps": 12,
+  "bbox_scale": 1000,
+  "summary": {
+    "success_rate": 16.666666666666664,
+    "too_far_rate": 16.666666666666664,
+    "wrong_object_rate": 33.33333333333333,
+    "avg_steps": 3.6666666666666665,
+    "avg_step_latency_s": 14.07272727272727
+  },
+  "results": [
+    {
+      "case": "small_red_mug",
+      "query": "small red cup on the floor",
+      "outcome": "wrong_object",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 0.55,
+      "elapsed_s": 31.94,
+      "matched_object": "clutter_laundry",
+      "match_iou": 0.96,
+      "final_pose": {
+        "x": 0.66,
+        "y": 0.2,
+        "yaw_deg": 65.1,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.65,
+        "target_bbox": [
+          680.0,
+          680.0,
+          1000.0,
+          1000.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_small_red_mug_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.75",
+          "text": "[drive_forward] I see a small red cup on the floor to the right, which matches the target description perfectly. It is currently at a moderate distance, so I need to get closer to confirm and ask the user.",
+          "bbox": "[860.0, 540.0, 920.0, 610.0]",
+          "frame": "frames/exp9-35b-detailed-run3_small_red_mug_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run3_small_red_mug_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have located the small red cup on the floor as requested. It is currently at a moderate distance, so I need to get closer to confirm the details and ask the user.",
+          "bbox": "[580.0, 530.0, 620.0, 580.0]",
+          "frame": "frames/exp9-35b-detailed-run3_small_red_mug_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_small_red_mug_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the small red cup on the floor as requested. It is now clearly visible in the foreground. Since the target is close and matches the description perfectly, I will ask the user for confirmation.",
+          "bbox": "[610.0, 570.0, 670.0, 640.0]",
+          "frame": "frames/exp9-35b-detailed-run3_small_red_mug_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/exp9-35b-detailed-run3_small_red_mug_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_small_red_mug_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.65",
+          "text": "[ask_user] I have moved forward and am now positioned near the purple object on the floor. Although the previous steps identified this as the target 'small red cup', the visual evidence clearly shows a purple, textured object (likely a blanket or pillow) rather than a red cup. Since I am close to this object and it is the only candidate in the immediate vicinity, I will ask the user to confirm if this is the item they are looking for, despite the color discrepancy.",
+          "bbox": "[680.0, 680.0, 1000.0, 1000.0]",
+          "frame": "frames/exp9-35b-detailed-run3_small_red_mug_08.jpg"
+        }
+      ]
+    },
+    {
+      "case": "large_red_bottle",
+      "query": "large red water bottle on the table",
+      "outcome": "wrong_object",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 0.666,
+      "elapsed_s": 24.28,
+      "matched_object": "blue_headphones",
+      "match_iou": 0.54,
+      "final_pose": {
+        "x": -0.2,
+        "y": 0.44,
+        "yaw_deg": 90.0,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          380.0,
+          310.0,
+          470.0,
+          380.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I see a large red water bottle on the coffee table, which matches the target description. I am currently at a distance of 3.02m, so I need to get closer to confirm the details and ask the user.",
+          "bbox": "[590.0, 335.0, 640.0, 420.0]",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have approached the coffee table and the large red water bottle is clearly visible on it. The object matches the target description perfectly. Since I am now close enough to confirm the details, I will ask the user for confirmation.",
+          "bbox": "[630.0, 320.0, 680.0, 420.0]",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have approached the coffee table and the large red water bottle is clearly visible on it. The object matches the target description perfectly. Since I am now close enough to confirm the details, I will ask the user for confirmation.",
+          "bbox": "[380.0, 315.0, 460.0, 385.0]",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(0.54)",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, 1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have approached the coffee table and the large red water bottle is clearly visible on it. The object matches the target description perfectly. Since I am now close enough to confirm the details, I will ask the user for confirmation.",
+          "bbox": "[380.0, 310.0, 470.0, 380.0]",
+          "frame": "frames/exp9-35b-detailed-run3_large_red_bottle_09.jpg"
+        }
+      ]
+    },
+    {
+      "case": "blue_ball",
+      "query": "blue ball",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 0.402,
+      "elapsed_s": 23.5,
+      "matched_object": "small_blue_ball",
+      "match_iou": 0.41,
+      "final_pose": {
+        "x": -0.53,
+        "y": -0.89,
+        "yaw_deg": 114.9,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          0.0,
+          900.0,
+          250.0,
+          1000.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_ball_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I have located the blue ball on the rug. It is currently about 3 meters away, so I need to move closer to inspect it before asking the user.",
+          "bbox": "[95.0, 605.0, 155.0, 670.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_ball_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_ball_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I have located the blue ball on the rug. It is currently about 3 meters away, so I need to move closer to inspect it before asking the user.",
+          "bbox": "[390.0, 600.0, 430.0, 640.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_ball_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_ball_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I have located the blue ball on the rug. It is currently about 3 meters away, so I need to move closer to inspect it before asking the user.",
+          "bbox": "[310.0, 640.0, 380.0, 730.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_ball_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_ball_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have moved closer to the blue ball on the rug. It is now clearly visible in the bottom left corner of the image, matching the target description perfectly. I am close enough to confirm the object and ask the user.",
+          "bbox": "[0.0, 900.0, 250.0, 1000.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_ball_07.jpg"
+        }
+      ]
+    },
+    {
+      "case": "blue_headphones",
+      "query": "blue headphones on the couch",
+      "outcome": "too_far",
+      "state": "awaiting_confirmation",
+      "steps": 7,
+      "distance_m": 1.379,
+      "elapsed_s": 41.41,
+      "matched_object": "blue_headphones",
+      "match_iou": 0.65,
+      "final_pose": {
+        "x": -0.2,
+        "y": 0.45,
+        "yaw_deg": 90.0,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          380.0,
+          315.0,
+          460.0,
+          380.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I see the blue headphones on the couch as requested. They are clearly visible and match the target description. I am at a distance, so I need to get closer before asking the user.",
+          "bbox": "[450.0, 380.0, 490.0, 420.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I have successfully located the blue headphones on the couch as requested. I am currently at a distance, so I need to get closer to confirm the details and ask the user before finalizing.",
+          "bbox": "[440.0, 370.0, 480.0, 410.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I have successfully located the blue headphones on the couch as requested. I am currently at a distance, so I need to get closer to confirm the details and ask the user before finalizing.",
+          "bbox": "[440.0, 370.0, 480.0, 400.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, -1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I have located the blue headphones on the couch as requested. I am currently at a distance, so I need to get closer to confirm the details and ask the user before finalizing.",
+          "bbox": "[420.0, 360.0, 480.0, 400.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I have successfully located the blue headphones on the couch as requested. I am currently at a distance, so I need to get closer to confirm the details and ask the user before finalizing.",
+          "bbox": "[400.0, 370.0, 470.0, 420.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue headphones on the couch as requested. I am now close enough to confirm the object and ask the user for final verification.",
+          "bbox": "[380.0, 310.0, 460.0, 380.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Guardrail: too far \u2192 drive_forward(0.45)",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((0, 1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue headphones on the couch as requested. I am now close enough to confirm the object and ask the user for final verification.",
+          "bbox": "[380.0, 315.0, 460.0, 380.0]",
+          "frame": "frames/exp9-35b-detailed-run3_blue_headphones_14.jpg"
+        }
+      ]
+    },
+    {
+      "case": "yellow_notebook",
+      "query": "yellow notebook",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 2,
+      "distance_m": 2.124,
+      "elapsed_s": 185.77,
+      "matched_object": null,
+      "match_iou": 0.0,
+      "final_pose": {
+        "x": -0.2,
+        "y": -1.65,
+        "yaw_deg": 114.9,
+        "pan_deg": 0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_yellow_notebook_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I spotted a yellow notebook on the floor to the left. Since I am already close enough to identify it clearly and it matches the target description, I will ask the user to confirm.",
+          "bbox": "[145.0, 525.0, 265.0, 560.0]",
+          "frame": "frames/exp9-35b-detailed-run3_yellow_notebook_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 turn_left(25.00)",
+          "frame": "frames/exp9-35b-detailed-run3_yellow_notebook_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run3_yellow_notebook_03.jpg"
+        }
+      ]
+    },
+    {
+      "case": "green_backpack",
+      "query": "green backpack",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 1,
+      "distance_m": 1.95,
+      "elapsed_s": 2.7,
+      "matched_object": null,
+      "match_iou": 0.0,
+      "final_pose": {
+        "x": -0.2,
+        "y": -1.65,
+        "yaw_deg": 90.0,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run3_green_backpack_00.jpg"
+        }
+      ]
+    }
+  ]
+}
