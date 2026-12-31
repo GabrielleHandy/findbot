@@ -78,9 +78,7 @@
       }
 
       /* Split Hero (42% / 58%) */
-      .hero {
-        display: grid; grid-template-columns: 0.74fr 1fr; gap: 1.5rem; align-items: center;
-      }
+      .hero { display: grid; grid-template-columns: 0.6fr 1.4fr; gap: 1.5rem; align-items: center; }
       @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } }
       .hero-copy { display: flex; flex-direction: column; gap: 0.95rem; }
       .eyebrow {
@@ -168,9 +166,34 @@
       .viewport-card.pink-accent { border-color: rgba(255, 62, 165, 0.3); }
       .viewport-card img {
         position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-        opacity: 0; transition: opacity 0.28s ease; cursor: pointer;
+        opacity: 0;
       }
       .viewport-card img.loaded { opacity: 1; }
+
+      /* Before / after wipe: the refreshed view sits on top and is clipped at --wipe */
+      .viewport-card { --wipe: 100%; }
+      .viewport-card #singleImg { clip-path: inset(0 calc(100% - var(--wipe)) 0 0); }
+      .wipe-line {
+        position: absolute; top: 0; bottom: 0; left: var(--wipe); width: 2px; margin-left: -1px;
+        z-index: 3; background: #fff; box-shadow: 0 0 10px rgba(0, 0, 0, 0.6); pointer-events: none;
+      }
+      .wipe-line::after {
+        content: "◀ ▶"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        padding: 0.4rem 0.55rem; border-radius: 999px; white-space: nowrap;
+        background: #fff; color: #171226; font-size: 0.7rem; font-weight: 700;
+      }
+      .wipe-range {
+        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3;
+        opacity: 0; cursor: ew-resize; touch-action: pan-y;
+      }
+      .viewport-card:focus-within .wipe-line::after { outline: 3px solid var(--cyan); }
+      .side-label {
+        position: absolute; top: 12px; z-index: 3; pointer-events: none;
+        padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+        background: rgba(14, 17, 28, 0.78); border: 1px solid var(--border);
+      }
+      .side-label.left { left: 12px; }
+      .side-label.right { right: 12px; }
       .viewfinder-grid {
         position: absolute; inset: 0; z-index: 1; pointer-events: none;
         background-image:
@@ -179,7 +202,7 @@
         background-size: 33.33% 33.33%;
       }
       .model-chip {
-        position: absolute; top: 12px; left: 12px; z-index: 3;
+        position: absolute; top: 46px; left: 12px; z-index: 3; pointer-events: none;
         padding: 0.22rem 0.65rem; border-radius: 999px;
         font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em;
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -386,9 +409,17 @@
         </div>
 
         <div class="player-wrap">
+          <div class="model-pills">
+            <button class="seg-btn active-7b" id="sideFirstBtn" aria-pressed="true">Compare with: first simulator</button>
+            <button class="seg-btn" id="sideSawBtn" aria-pressed="false">Compare with: what the model saw</button>
+          </div>
           <div class="viewport-card" id="singleViewport">
-            <img id="singleImg" alt="MuJoCo Rover POV" />
-            <div class="viewfinder-grid"></div>
+            <img id="simpleImg" alt="The rover's view in the simple simulator" />
+            <img id="singleImg" alt="The same view in the refreshed look" />
+            <input class="wipe-range" id="wipeRange" type="range" min="0" max="100" value="100" aria-label="Slide between the refreshed and simple views" />
+            <div class="wipe-line"></div>
+            <span class="side-label left">✨ Refreshed look</span>
+            <span class="side-label right" id="rightLabel">First simulator</span>
             <span class="model-chip m7b" id="singleModelChip">● QWEN 2.5-VL · 7B</span>
             <div class="bbox" id="singleBbox"><span class="bbox-tag" id="singleBboxTag">TARGET</span></div>
             <div class="floating-player">
@@ -398,7 +429,7 @@
               <span class="fp-status" id="singleStatusPill">--</span>
             </div>
           </div>
-          <p class="rec-note">Recorded Dec 29, run 3 of each model.</p>
+          <p class="rec-note">Recorded Dec 29, run 3 of each model. Same test, step and camera spot on both sides. The refreshed look and the first simulator are re-renders for comparison; the model saw neither. Boxes are the model's real ones.</p>
           <div class="live-caption">
             <span class="act" id="singleAction">observing</span>
             <span id="singleThought">Loading recorded MuJoCo replay...</span>
@@ -544,6 +575,35 @@
 
       let liveRuns = [], mode = "7b", caseIdx = 1, stepIdx = 0, timer = null;
       const $ = (id) => document.getElementById(id);
+      let views = {}, rightSide = "first", introFrame = null;
+
+      function setWipe(value) {
+        $("wipeRange").value = value;
+        $("singleViewport").style.setProperty("--wipe", `${value}%`);
+      }
+
+      // Open on the refreshed look, then wipe to the middle and rest there.
+      function playIntro() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setWipe(50); return; }
+        let start = null;
+        const tick = (now) => {
+          start ??= now;
+          const t = Math.min(1, Math.max(0, (now - start - 900) / 1400));
+          setWipe(100 - 50 * (t * t * (3 - 2 * t)));
+          if (t < 1) introFrame = requestAnimationFrame(tick);
+        };
+        introFrame = requestAnimationFrame(tick);
+      }
+
+      function setRightSide(side) {
+        rightSide = side;
+        $("rightLabel").textContent = side === "first" ? "First simulator" : "What the model saw";
+        $("sideFirstBtn").className = `seg-btn ${side === "first" ? "active-7b" : ""}`;
+        $("sideSawBtn").className = `seg-btn ${side === "saw" ? "active-7b" : ""}`;
+        $("sideFirstBtn").setAttribute("aria-pressed", side === "first");
+        $("sideSawBtn").setAttribute("aria-pressed", side === "saw");
+        renderSingle();
+      }
 
       function parseBbox(raw) {
         if (!raw) return null;
@@ -577,16 +637,22 @@
         const clamped = Math.min(stepIdx, Math.max(0, steps.length - 1));
         const item = steps[clamped] || {};
 
-        $("singleViewport").className = `viewport-card ${meta.pink ? "pink-accent" : ""}`;
+        $("singleViewport").classList.toggle("pink-accent", meta.pink);
         $("singleModelChip").textContent = meta.chip;
         $("singleModelChip").className = `model-chip ${meta.cls}`;
         $("singleTime").textContent = `${String(clamped + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
         $("singleStatusPill").textContent = `${Number(c.distance_m).toFixed(2)}m · ${OUTCOME_LABELS[c.outcome] || c.outcome}`;
         $("singleStatusPill").className = `fp-status ${c.outcome}`;
 
-        const imgEl = $("singleImg");
-        if (item.frame) { imgEl.src = item.frame; imgEl.classList.add("loaded"); }
-        else { imgEl.classList.remove("loaded"); }
+        const view = views[item.frame];
+        const pictures = {
+          singleImg: view ? `compare/fresh/${view}.jpg` : item.frame,
+          simpleImg: view && rightSide === "first" ? `compare/first/${view}.jpg` : item.frame,
+        };
+        for (const [id, src] of Object.entries(pictures)) {
+          if (src) { $(id).src = src; $(id).classList.add("loaded"); }
+          else { $(id).classList.remove("loaded"); }
+        }
 
         const bboxEl = $("singleBbox"), tagEl = $("singleBboxTag");
         const bbox = parseBbox(item.bbox);
@@ -640,12 +706,16 @@
 
       async function init() {
         liveRuns = await Promise.all(LIVE_FILES.map((r) => fetch(r.file).then((res) => res.json())));
+        views = await fetch("compare/views.json").then((res) => res.json());
         $("mode7bBtn").addEventListener("click", () => { stopTimer(); mode = "7b"; stepIdx = 0; renderAll(); });
         $("mode35bBtn").addEventListener("click", () => { stopTimer(); mode = "35b"; stepIdx = 0; renderAll(); });
         $("singlePlayBtn").addEventListener("click", togglePlay);
         $("heroPlayBtn").addEventListener("click", togglePlay);
-        $("singleImg").addEventListener("click", togglePlay);
+        $("wipeRange").addEventListener("input", (e) => { cancelAnimationFrame(introFrame); setWipe(e.target.value); });
+        $("sideFirstBtn").addEventListener("click", () => setRightSide("first"));
+        $("sideSawBtn").addEventListener("click", () => setRightSide("saw"));
         renderAll();
+        playIntro();
       }
       init();
     </script>

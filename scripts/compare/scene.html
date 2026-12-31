@@ -1,0 +1,123 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'addons/environments/RoomEnvironment.js';
+const W=640,H=480;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;document.body.appendChild(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#1b1726');
+const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;sc.environmentIntensity=0.35;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function tex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t;}
+const speckle=(base,n,a)=>(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=rnd()<.5?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;g.fillRect(rnd()*w,rnd()*h,2,2);}};
+const M=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.75,...o});
+const fabric=(c,rep=3)=>new THREE.MeshStandardMaterial({map:tex(256,256,speckle(c,9000,.09),rep,rep),roughness:.95});
+function add(geo,mat,x,y,z,o={}){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(o.rz)m.rotation.z=o.rz;if(o.rx)m.rotation.x=o.rx;if(o.ry)m.rotation.y=o.ry;
+ m.castShadow=o.cast!==false;m.receiveShadow=true;sc.add(m);return m;}
+// MuJoCo is z-up; boxes take half sizes like the XML
+const rbox=(hx,hy,hz,r)=>new RoundedBoxGeometry(2*hx,2*hy,2*hz,4,Math.min(r,hx*.9,hy*.9,hz*.9));
+const cyl=(r,hh,seg=48)=>new THREE.CylinderGeometry(r,r,2*hh,seg).rotateX(Math.PI/2);
+const lathe=(pts)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),48).rotateX(Math.PI/2);
+function tube(points,r,mat,closed=false){const c=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),closed);return add(new THREE.TubeGeometry(c,40,r,12,closed),mat,0,0,0);}
+// floor: oak planks
+const oak=tex(1024,1024,(g,w,h)=>{const rows=16;for(let r=0;r<rows;r++){let x=-rnd()*300;while(x<w){const L=260+rnd()*260;const l=52+rnd()*9;
+ g.fillStyle=`hsl(${28+rnd()*5},${38+rnd()*8}%,${l}%)`;g.fillRect(x,r*h/rows,L,h/rows);
+ for(let i=0;i<26;i++){g.strokeStyle=`rgba(90,55,25,${rnd()*.14})`;g.beginPath();const y=r*h/rows+rnd()*h/rows;g.moveTo(x,y);g.bezierCurveTo(x+L*.3,y+rnd()*4-2,x+L*.6,y+rnd()*4-2,x+L,y);g.stroke();}
+ g.fillStyle='rgba(60,35,15,.45)';g.fillRect(x,r*h/rows,2,h/rows);x+=L;}g.fillStyle='rgba(60,35,15,.45)';g.fillRect(0,r*h/rows,w,2);}},2,2);
+add(new THREE.PlaneGeometry(5.2,5.2),new THREE.MeshStandardMaterial({map:oak,roughness:.55}),0,0,0,{cast:false});
+// walls, baseboards, a window and framed art
+const wall=new THREE.MeshStandardMaterial({map:tex(256,256,speckle('#e9e2d6',3000,.03),4,1),roughness:.95});
+const base=M('#f7f4ee',{roughness:.5});
+for(const [x,y,hx,hy] of [[0,2.45,2.5,.05],[0,-2.45,2.5,.05],[2.45,0,.05,2.5],[-2.45,0,.05,2.5]]){add(new THREE.BoxGeometry(2*hx,2*hy,1.2),wall,x,y,.6);
+ const ix=x?x-Math.sign(x)*.058:0, iy=y?y-Math.sign(y)*.058:0;add(new THREE.BoxGeometry(x?.016:4.8,y?.016:4.8,.09),base,ix,iy,.045,{cast:false});}
+function art(x,y,z,face,w,h,cols){const t=tex(256,192,(g,W,H)=>{g.fillStyle=cols[0];g.fillRect(0,0,W,H);g.fillStyle=cols[1];g.beginPath();g.arc(W*.65,H*.38,42,0,7);g.fill();g.fillStyle=cols[2];g.beginPath();g.moveTo(0,H);g.quadraticCurveTo(W*.35,H*.35,W,H*.82);g.lineTo(W,H);g.fill();});
+ const vert=face==='s';add(new THREE.BoxGeometry(vert?w+.05:.02,vert?.02:w+.05,h+.05),M('#6d4a2f'),x,y,z,{cast:false});
+ const p=add(new THREE.PlaneGeometry(w,h),M('#fff',{map:t}),x-(vert?0:Math.sign(x)*.012),y-(vert?.012:0),z,{cast:false});
+ if(vert)p.rotation.set(Math.PI/2,0,0);else{p.rotation.set(Math.PI/2,-Math.sign(x)*Math.PI/2,0);}}
+art(-1.6,2.385,.82,'s',.62,.44,['#f4d9c6','#e2725b','#3f6f6a']);art(1.6,2.385,.82,'s',.5,.4,['#cfe0ea','#f2b84b','#56628c']);
+art(2.385,.9,.78,'w',.66,.46,['#e8ddf0','#f28fb1','#4b4a7a']);art(-2.385,-.6,.78,'w',.6,.42,['#dbead9','#f4a261','#2f5d50']);
+// rug
+const rug=tex(512,384,(g,w,h)=>{speckle('#7f8aa3',16000,.08)(g,w,h);g.strokeStyle='#e9e2d6';g.lineWidth=9;g.strokeRect(20,20,w-40,h-40);g.lineWidth=3;g.strokeRect(36,36,w-72,h-72);});
+add(new THREE.BoxGeometry(2.3,1.7,.006),new THREE.MeshStandardMaterial({map:rug,roughness:1}),0,.3,.004,{cast:false});
+// couch
+const navy=fabric('#3a4566'),navy2=fabric('#465376');
+add(rbox(1.05,.42,.13,.05),navy,0,1.95,.21);for(const sx of[-.92,-.46,.46,.92])add(cyl(.022,.04),M('#3b2a1c'),sx,1.62,.04);
+for(const x of[-.59,0,.59]){} 
+for(const x of[-.59,.0,.59])add(rbox(.29,.32,.035,.035),navy2,x,1.88,.335);
+add(rbox(1.05,.10,.32,.07),navy,0,2.29,.48);
+for(const x of[-.59,0,.59])add(rbox(.28,.05,.17,.045),navy2,x,2.17,.54);
+for(const x of[-.98,.98])add(rbox(.10,.42,.16,.075),navy,x,1.95,.34);
+// coffee table
+const walnut=new THREE.MeshStandardMaterial({map:tex(512,256,(g,w,h)=>{g.fillStyle='#8a5a36';g.fillRect(0,0,w,h);for(let i=0;i<220;i++){g.strokeStyle=`rgba(45,25,10,${rnd()*.25})`;g.lineWidth=1+rnd()*2;g.beginPath();const y=rnd()*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+rnd()*14-7,w*.7,y+rnd()*14-7,w,y);g.stroke();}}),roughness:.38});
+add(rbox(.55,.30,.025,.02),walnut,.1,.85,.28);for(const [x,y] of[[-.48,-.23],[.48,-.23],[-.48,.23],[.48,.23]])add(new THREE.CylinderGeometry(.033,.022,.26,24).rotateX(Math.PI/2),walnut,.1+x,.85+y,.13);
+// nightstand
+add(rbox(.28,.28,.22,.025),walnut,2.05,-.35,.22);for(const z of[.31,.14]){add(rbox(.006,.24,.07,.004),walnut,1.766,-.35,z);add(new THREE.SphereGeometry(.018,24,16),M('#d9b36c',{metalness:.9,roughness:.3}),1.752,-.35,z);}
+// ottoman
+const sage=fabric('#66786a');add(lathe([[0,0],[.27,0],[.30,.04],[.30,.33],[.27,.375],[.12,.385],[0,.37]]),sage,-1.75,.55,0);
+add(new THREE.TorusGeometry(.292,.008,10,64),sage,-1.75,.55,.33);add(new THREE.SphereGeometry(.028,24,16),sage,-1.75,.55,.372);
+// red mug (hollow, handle toward -x)
+const red=M('#d8231f',{roughness:.22});const MX=.72,MY=-.35;
+add(lathe([[0,0],[.038,0],[.042,.006],[.042,.096],[.0385,.096],[.0365,.012],[0,.012]]),red,MX,MY,0);
+add(cyl(.0365,.002),M('#3b2214',{roughness:.2}),MX,MY,.088,{cast:false});
+tube([[MX-.04,MY,.074],[MX-.064,MY,.072],[MX-.072,MY,.046],[MX-.064,MY,.022],[MX-.04,MY,.02]],.0075,red);
+// bottle
+const bred=M('#d61f1f',{roughness:.3,metalness:.25});add(lathe([[0,0],[.052,0],[.055,.008],[.055,.19],[.048,.213],[.032,.22],[0,.22]]),bred,.35,.82,.305);
+add(cyl(.035,.02),M('#202026',{roughness:.45}),.35,.82,.54);add(cyl(.0556,.012),M('#f3efe8'),.35,.82,.415);
+// ball
+add(new THREE.SphereGeometry(.045,48,32),M('#1f6be8',{roughness:.3}),-.85,-.65,.045);
+add(new THREE.TorusGeometry(.0448,.0028,8,64),M('#f4f4f4'),-.85,-.65,.045,{rx:.9});
+// headphones on the couch cushion
+const hb=M('#1d2230',{roughness:.4}),hc=M('#1a73f2',{roughness:.3});
+for(const s of[-1,1]){const x=-.38+s*.07;add(cyl(.045,.018).rotateY(Math.PI/2),hc,x,1.82,.40);add(new THREE.TorusGeometry(.033,.014,16,40).rotateY(Math.PI/2),hb,x-s*.022,1.82,.40);}
+tube([[-.45,1.82,.42],[-.44,1.82,.462],[-.38,1.82,.48],[-.32,1.82,.462],[-.31,1.82,.42]],.012,hb);
+// notebook
+const yc=M('#f5cf23',{roughness:.45});add(rbox(.118,.155,.011,.003),M('#f4f1e8'),-1.146,.25,.015);
+add(rbox(.122,.16,.003,.002),yc,-1.15,.25,.028);add(rbox(.122,.16,.003,.002),yc,-1.15,.25,.004);
+add(cyl(.016,.16).rotateX(Math.PI/2),M('#262631'),-1.272,.25,.015);add(rbox(.055,.032,.001,.001),M('#fbfaf5'),-1.14,.29,.0315);
+add(rbox(.004,.162,.004,.002),M('#262631'),-1.07,.25,.031);
+// backpack
+const gr=fabric('#2c8f49',2),gr2=fabric('#23743b',2),strap=M('#1d232b',{roughness:.8}),BX=1.62,BY=-.95;
+add(rbox(.15,.12,.17,.07),gr,BX,BY,.18);add(new THREE.CylinderGeometry(.12,.12,.27,48,1,false).rotateZ(Math.PI/2),gr,BX,BY,.35);
+for(const s of[-1,1])add(new THREE.SphereGeometry(.12,32,16).scale(.3,1,1),gr,BX+s*.135,BY,.35);
+add(rbox(.035,.095,.095,.03),gr2,BX-.16,BY,.14);add(rbox(.004,.085,.007,.003),strap,BX-.196,BY,.205);
+add(new THREE.SphereGeometry(.009,16,12),M('#d9b36c',{metalness:.9,roughness:.3}),BX-.201,BY+.06,.198);
+tube([[BX,BY-.04,.465],[BX,BY-.025,.492],[BX,BY+.025,.492],[BX,BY+.04,.465]],.011,strap);
+for(const y of[-.065,.065])tube([[BX+.1,BY+y,.45],[BX+.17,BY+y,.34],[BX+.175,BY+y,.15],[BX+.14,BY+y,.04]],.017,strap);
+// remote
+add(rbox(.09,.035,.015,.013),M('#f57519',{roughness:.35}),1.95,-.35,.455);
+for(let i=0;i<4;i++)add(cyl(.008,.003),M('#2a2a30'),1.90+i*.03,-.35,.471);
+// cardboard box with tape
+const card=fabric('#b08a60',1);add(rbox(.20,.16,.11,.008),card,-.65,-1.45,.11);add(new THREE.BoxGeometry(.402,.06,.002),M('#d8c29a',{roughness:.3}),-.65,-1.45,.2212,{cast:false});
+// sneaker
+const sh=new THREE.Group();const S1=(g,m,x,z)=>{const q=new THREE.Mesh(g,m);q.position.set(x,0,z);q.castShadow=q.receiveShadow=true;sh.add(q);};
+S1(rbox(.12,.05,.014,.012),M('#f2efe9'),0,.014);S1(rbox(.115,.046,.028,.027),M('#474a57'),-.003,.048);S1(rbox(.055,.044,.026,.024),M('#474a57'),-.055,.068);S1(rbox(.03,.03,.006,.005),M('#1c1d23'),-.06,.094);
+for(let i=0;i<3;i++)S1(rbox(.005,.034,.003,.002),M('#f2efe9'),.005+i*.024,.078);
+sh.position.set(.35,-1.25,0);sh.rotation.z=28*Math.PI/180;sc.add(sh);
+// laundry pile: soft folded clothes in the same lavender footprint
+const soft=(sx,sy,sz,x,y,z,col,rz,ph)=>{const g=new THREE.SphereGeometry(1,96,64),p=g.attributes.position,v=new THREE.Vector3();
+ const sq=(a)=>Math.sign(a)*Math.pow(Math.abs(a),.72);
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.045*Math.sin(5*v.x+3*v.y+ph)+.03*Math.sin(9*v.y-4*v.x+2*ph);
+  p.setXYZ(i,sq(v.x)*sx*k,sq(v.y)*sy*k,v.z*sz*k+.006*Math.sin(14*v.x+9*v.y+ph));}
+ g.computeVertexNormals();add(g,fabric(col,2),x,y,z,{rz});};
+soft(.205,.155,.038,1.15,.45,.038,'#a995bf',.15,1);
+soft(.14,.11,.026,1.12,.43,.085,'#c6b4da',-.5,2.4);
+soft(.10,.075,.02,1.18,.48,.115,'#8f7ba8',.7,4);
+// a sleeve and a striped sock hanging off the pile
+tube([[1.17,.44,.11],[1.08,.36,.09],[1.0,.33,.045],[.95,.36,.02]],.022,fabric('#c6b4da',1));
+tube([[1.2,.40,.11],[1.25,.33,.08],[1.3,.30,.035],[1.36,.32,.022]],.022,fabric('#f1ece4',1));
+for(const [x,y,z] of[[1.3,.30,.035],[1.335,.31,.026]])add(new THREE.TorusGeometry(.023,.004,8,24),M('#7a5fa0'),x,y,z,{rz:.3,ry:Math.PI/2});
+// lights
+sc.add(new THREE.HemisphereLight('#fff6ea','#8a6f58',0.75));
+const sun=new THREE.DirectionalLight('#ffe2bd',2.1);sun.position.set(-1.4,-1.1,3.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-3.5,right:3.5,top:3.5,bottom:-3.5,near:.5,far:8});sun.shadow.radius=5;sun.shadow.bias=-.0004;sun.shadow.normalBias=.015;sc.add(sun);
+const fill=new THREE.DirectionalLight('#b9ccff',.55);fill.position.set(1.8,1.0,1.6);sc.add(fill);
+const cam=new THREE.PerspectiveCamera(68,W/H,.02,30);
+window.shot=(pos,m)=>{ // m: MuJoCo cam_xmat, row-major; its axes match three.js (-z forward, +y up)
+ const q=new THREE.Matrix4().set(m[0],m[1],m[2],0, m[3],m[4],m[5],0, m[6],m[7],m[8],0, 0,0,0,1);
+ cam.position.set(...pos);cam.quaternion.setFromRotationMatrix(q);R.render(sc,cam);return R.domElement.toDataURL('image/jpeg',.86);};
+window.ready=true;
+</script></body></html>
