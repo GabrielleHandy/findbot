@@ -14,6 +14,15 @@ from findbot.rover.base import RoverInterface
 
 EventCallback = Callable[[dict[str, Any]], Awaitable[None]]
 
+# Simulator camera. On the real car these have to be measured before the estimate is used.
+CAMERA_HEIGHT_M = 0.325
+CAMERA_FOV_DEG = 68.0  # vertical field of view
+
+SMALL_BOX = 0.16          # a box smaller than this (both sides) means "probably far away"
+CLOSE_ENOUGH_M = 0.9      # floor object this near: stop and ask
+STOP_SHORT_M = 0.6        # when driving at a floor object, aim to stop this far from it
+RAISED_STEP_M = 0.6       # distance unknown: move a little, then look again
+
 
 class SearchSession:
     """Manages the explore -> confirm -> refine -> beacon lifecycle."""
@@ -388,6 +397,8 @@ class SearchSession:
                     decision.action, decision.value = ("turn_right", 75)
                 if decision.action == "drive_forward" and tel.obstacles.front < 0.4:
                     decision.action, decision.value = self._avoid_obstacles(tel)
+                if decision.action == "drive_forward" and decision.confidence >= 0.70:
+                    decision.value = self._cap_drive(decision.value, decision.target_bbox, tel)
                 await self._execute_motion(decision)
                 await self._emit(self.snapshot())
                 await asyncio.sleep(0.15)
@@ -511,14 +522,50 @@ class SearchSession:
         else:
             vert = "middle"
 
-        if max(bbox_width, bbox_height) < .16 and tel.obstacles.front <= 0.75:
-            safe_action, safe_value = self._avoid_obstacles(tel)
-            return {"override": "true", "action": safe_action, "value": safe_value}
-        if max(bbox_width, bbox_height) < 0.16 and tel.obstacles.front > 0.75:
-            return {"override": "true", "action": f"turn_{horiz}" if horiz != "center" else "drive_forward", "value": min(1.6, max(0.45, tel.obstacles.front - 0.45)) if horiz == "center" else 25}
-        else:
+        if max(bbox_width, bbox_height) >= SMALL_BOX:
             return {"override": "false", "action": "continue"}
-        
+
+        distance = self._floor_distance(normalized_bbox, tel)
+        if distance is not None and distance <= CLOSE_ENOUGH_M:
+            return {"override": "false", "action": "continue"}
+        if horiz != "center":
+            return {"override": "true", "action": f"turn_{horiz}", "value": 25}
+
+        front = tel.obstacles.front
+        if front <= 0.75:  # facing it and something is in the way: ask from here
+            return {"override": "false", "action": "continue"}
+        if distance is None:
+            step = min(RAISED_STEP_M, front - 0.45)
+        else:
+            step = max(0.15, min(distance - STOP_SHORT_M, front - 0.3))
+        return {"override": "true", "action": "drive_forward", "value": step}
+
+    def _floor_distance(self, bbox: list[float], tel) -> float | None:
+        """Estimate how far away a floor object is from the bottom edge of its box.
+
+        The camera height and angle are known, so the row where the object meets the floor
+        gives the distance. Returns None when that can't work: the bottom edge is at or near
+        the horizon (the object is raised off the floor), or this isn't the simulator.
+        """
+        if tel.mode != "sim":
+            return None
+        half_view = math.tan(math.radians(CAMERA_FOV_DEG / 2))
+        angle_below_horizon = math.radians(tel.pose.tilt_deg) + math.atan((bbox[3] - 0.5) * 2 * half_view)
+        if angle_below_horizon <= 0:
+            return None
+        distance = CAMERA_HEIGHT_M / math.tan(angle_below_horizon)
+        return distance if distance <= 3.5 else None
+
+    def _cap_drive(self, value: float, bbox: list[float], tel) -> float:
+        """Shorten a forward move so it doesn't pass a small floor object the model has boxed."""
+        box = self._normalize_bbox(bbox)
+        if box is None or max(box[2] - box[0], box[3] - box[1]) >= SMALL_BOX:
+            return value
+        distance = self._floor_distance(box, tel)
+        if distance is None:
+            return value
+        return min(abs(value) or 0.9, max(0.15, distance - STOP_SHORT_M))
+
     def _check_dry_spell_rescan(self, saw_candidate: bool, threshold: int = 4) -> bool:
         """Reset the in-place 360° scan after `threshold` dry steps with no sighting."""
         if saw_candidate:
