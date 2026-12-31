@@ -170,30 +170,6 @@
       }
       .viewport-card img.loaded { opacity: 1; }
 
-      /* Before / after wipe: the refreshed view sits on top and is clipped at --wipe */
-      .viewport-card { --wipe: 100%; }
-      .viewport-card #singleImg { clip-path: inset(0 calc(100% - var(--wipe)) 0 0); }
-      .wipe-line {
-        position: absolute; top: 0; bottom: 0; left: var(--wipe); width: 2px; margin-left: -1px;
-        z-index: 3; background: #fff; box-shadow: 0 0 10px rgba(0, 0, 0, 0.6); pointer-events: none;
-      }
-      .wipe-line::after {
-        content: "◀ ▶"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        padding: 0.4rem 0.55rem; border-radius: 999px; white-space: nowrap;
-        background: #fff; color: #171226; font-size: 0.7rem; font-weight: 700;
-      }
-      .wipe-range {
-        position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3;
-        opacity: 0; cursor: ew-resize; touch-action: pan-y;
-      }
-      .viewport-card:focus-within .wipe-line::after { outline: 3px solid var(--cyan); }
-      .side-label {
-        position: absolute; top: 12px; z-index: 3; pointer-events: none;
-        padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
-        background: rgba(14, 17, 28, 0.78); border: 1px solid var(--border);
-      }
-      .side-label.left { left: 12px; }
-      .side-label.right { right: 12px; }
       .viewfinder-grid {
         position: absolute; inset: 0; z-index: 1; pointer-events: none;
         background-image:
@@ -284,6 +260,12 @@
         transform: scale(1.2);
       }
       .s-dot.active::after { color: #fff; font-weight: 700; }
+      @media (max-width: 520px) {
+        .floating-player { gap: 0.4rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+        .fp-time { display: none; }
+        .stepper { min-width: 0; }
+        .s-dot::after { display: none; }
+      }
       .fp-status {
         padding: 0.18rem 0.58rem; border-radius: 999px;
         font-family: "Share Tech Mono", monospace; font-size: 0.75rem; white-space: nowrap;
@@ -304,8 +286,14 @@
 
       .rec-note { font-size: 0.88rem; line-height: 1.4; color: var(--amber); }
 
-      /* 3-Column Bento Row */
-      .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+      /* 2-Column Bento Row */
+      .bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+      .ba { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.85rem; color: #b7c3dc; }
+      .ba strong { color: #fff; margin-top: 0.3rem; }
+      .ba-row { display: grid; grid-template-columns: 3.5rem 1fr 4.5rem; align-items: center; gap: 0.6rem; }
+      .ba-row b { text-align: right; color: #fff; }
+      .ba-track { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+      .ba-track i { display: block; height: 100%; border-radius: 99px; }
       @media (max-width: 960px) { .bento { grid-template-columns: 1fr; } }
       .card {
         border-radius: 12px; padding: 1.05rem 1.1rem;
@@ -391,8 +379,8 @@
             Tell it what you're missing and it searches the room with a vision model running 100% on my own laptop. No camera frames go to the cloud. It runs in a 3D simulation today, and I'm moving it onto a real ELEGOO robot car.
           </p>
           <div class="stat-strip">
-            <span class="stat-badge"><strong>12 of 18</strong> found (7B, 3 graded runs)</span>
-            <span class="stat-badge cyan"><strong>2.1s</strong> per step</span>
+            <span class="stat-badge">Finds things <strong>56%</strong> of the time, up from <strong>17%</strong></span>
+            <span class="stat-badge cyan"><strong>6.6s</strong> per step</span>
             <span class="stat-badge pink"><strong>25/25</strong> unit tests</span>
           </div>
           <div class="cta-row">
@@ -401,8 +389,8 @@
           </div>
           <div class="selector-stack">
             <div class="model-pills">
-              <button class="seg-btn active-7b" id="mode7bBtn">⚡ 7B · Faster</button>
-              <button class="seg-btn" id="mode35bBtn">🧠 35B · Slower</button>
+              <button class="seg-btn" id="mode7bBtn">⚡ 7B · Faster</button>
+              <button class="seg-btn active-35b" id="mode35bBtn">🧠 35B · Slower</button>
             </div>
             <div class="case-bar" id="caseBar"></div>
           </div>
@@ -410,16 +398,11 @@
 
         <div class="player-wrap">
           <div class="model-pills">
-            <button class="seg-btn active-7b" id="sideFirstBtn" aria-pressed="true">Compare with: first simulator</button>
-            <button class="seg-btn" id="sideSawBtn" aria-pressed="false">Compare with: what the model saw</button>
+            <button class="seg-btn active-7b" id="verNowBtn" aria-pressed="true">Now</button>
+            <button class="seg-btn" id="verFirstBtn" aria-pressed="false">First version</button>
           </div>
           <div class="viewport-card" id="singleViewport">
-            <img id="simpleImg" alt="The rover's view in the simple simulator" />
-            <img id="singleImg" alt="The same view in the refreshed look" />
-            <input class="wipe-range" id="wipeRange" type="range" min="0" max="100" value="100" aria-label="Slide between the refreshed and simple views" />
-            <div class="wipe-line"></div>
-            <span class="side-label left">✨ Refreshed look</span>
-            <span class="side-label right" id="rightLabel">First simulator</span>
+                        <img id="singleImg" alt="The rover's camera view" />
             <span class="model-chip m7b" id="singleModelChip">● QWEN 2.5-VL · 7B</span>
             <div class="bbox" id="singleBbox"><span class="bbox-tag" id="singleBboxTag">TARGET</span></div>
             <div class="floating-player">
@@ -429,7 +412,7 @@
               <span class="fp-status" id="singleStatusPill">--</span>
             </div>
           </div>
-          <p class="rec-note">Recorded Dec 29, before the driving fix, run 3 of each model. Same test, step and camera spot on both sides. The refreshed look and the first simulator are re-renders for comparison; the model saw neither. Boxes are the model's real ones.</p>
+          <p class="rec-note" id="recNote"></p>
           <div class="live-caption">
             <span class="act" id="singleAction">observing</span>
             <span id="singleThought">Loading recorded MuJoCo replay...</span>
@@ -437,74 +420,24 @@
         </div>
       </section>
 
-      <!-- 3-COLUMN BENTO ROW -->
+      <!-- 2-COLUMN BENTO ROW -->
       <section class="bento">
-        <!-- Card 1: Eval Story (Exp 1 -> Exp 6) -->
+        <!-- Card 1: before and after -->
         <article class="card">
           <div class="card-head">
-            <span class="card-title">How testing improved it (Exp 1 to 10)</span>
-            <span class="card-tag green">SUCCESS RATE</span>
+            <span class="card-title">Before and after the driving fix</span>
+            <span class="card-tag green">SEARCHES FOUND</span>
           </div>
-          <svg viewBox="0 0 320 105" width="100%" role="img" aria-label="Success rate by experiment. Exp 1 to 6 used the old grader. Graded on the object too, Exp 7 is 33 percent and Exp 10 is 67 percent.">
-            <line x1="20" y1="82" x2="305" y2="82" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
-            <line x1="20" y1="48" x2="305" y2="48" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
-            <line x1="20" y1="16" x2="305" y2="16" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3" />
-            <!-- 7B except E3 (35B). E1-E6 old grader; E7 and E10 check the object too. Original room only. -->
-            <polyline fill="none" stroke="rgba(56,242,255,0.85)" stroke-width="2.2" points="32,60 70,60 108,24 146,42 184,72 222,42" />
-            <line x1="222" y1="42" x2="260" y2="60" stroke="#2ef2a2" stroke-width="2" stroke-dasharray="4 3" />
-            <line x1="260" y1="60" x2="298" y2="24" stroke="#2ef2a2" stroke-width="2.2" />
-            <circle cx="32" cy="60" r="4" fill="#38f2ff" />
-            <circle cx="70" cy="60" r="4" fill="#38f2ff" />
-            <circle cx="108" cy="24" r="4" fill="#ff3ea5" />
-            <circle cx="146" cy="42" r="4" fill="#38f2ff" />
-            <circle cx="184" cy="72" r="4" fill="#ffbe3b" />
-            <circle cx="222" cy="42" r="4" fill="#38f2ff" />
-            <circle cx="260" cy="60" r="4" fill="#2ef2a2" />
-            <circle cx="298" cy="24" r="5" fill="#2ef2a2" />
-            <text x="108" y="13" fill="#ff8bc9" font-size="11" text-anchor="middle" font-family="Share Tech Mono">66.7%*</text>
-            <text x="184" y="62" fill="#ffbe3b" font-size="11" text-anchor="middle" font-family="Share Tech Mono">16.7%</text>
-            <text x="222" y="30" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">50%*</text>
-            <text x="260" y="48" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">33%</text>
-            <text x="298" y="13" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">67%</text>
-            <text x="32" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E1</text>
-            <text x="70" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E2</text>
-            <text x="108" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E3</text>
-            <text x="146" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E4</text>
-            <text x="184" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E5</text>
-            <text x="222" y="96" fill="#8e9cb8" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E6</text>
-            <text x="260" y="96" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E7</text>
-            <text x="298" y="96" fill="#2ef2a2" font-size="11" text-anchor="middle" font-family="Share Tech Mono">E10</text>
-          </svg>
-          <p class="card-note">
-            Caught the <strong>Exp 5 regression</strong>, then audited my grader and found it passing the <strong>wrong object</strong>. Fixing my <strong>driving code</strong> then took the 7B from <strong>2 of 6</strong> to <strong>4 of 6</strong> in every run. In a more detailed room it went from 0 of 24 to 10 of 24.
-            <br />* Exp 1 to 6 used the old, distance-only grader.
-          </p>
-        </article>
-
-        <!-- Card 2: Hybrid V2 Router -->
-        <article class="card">
-          <div class="card-head">
-            <span class="card-title">Two models, one small GPU</span>
-            <span class="card-tag green">1 SWAP MAX</span>
-          </div>
-          <div class="flow">
-            <div class="flow-node cyan">
-              <strong>7B Scan</strong>
-              Fast 360°<br />~2.1s/step
-            </div>
-            <span class="flow-arrow">→</span>
-            <div class="flow-node">
-              <strong>&lt; 60%?</strong>
-              Still unsure<br />after scan
-            </div>
-            <span class="flow-arrow">→</span>
-            <div class="flow-node pink">
-              <strong>1× 35B</strong>
-              Checks saved<br />frames at once
-            </div>
+          <div class="ba">
+            <strong>Original room</strong>
+            <div class="ba-row"><span>Before</span><div class="ba-track"><i style="width:17%;background:#8e9cb8"></i></div><b>17%</b></div>
+            <div class="ba-row"><span>After</span><div class="ba-track"><i style="width:61%;background:#2ef2a2"></i></div><b>61%</b></div>
+            <strong>More detailed room</strong>
+            <div class="ba-row"><span>Before</span><div class="ba-track"><i style="width:17%;background:#8e9cb8"></i></div><b>17%</b></div>
+            <div class="ba-row"><span>After</span><div class="ba-track"><i style="width:56%;background:#2ef2a2"></i></div><b>56%</b></div>
           </div>
           <p class="card-note">
-            My 8 GB GPU holds <strong>one model at a time</strong>. So the fast model scans first, and the big one double-checks unsure frames in one batch. At most <strong>1 swap per search</strong>. It runs in the web app, so my graded results don't include it.
+            My robot was <strong>losing objects it had found</strong>. I changed only the driving code. A find counts when it boxes the right object and stops close to it. These are the 35B model's results, and the faster 7B improved too.
           </p>
         </article>
 
@@ -559,14 +492,49 @@
           </p>
         </div>
       </details>
+
+      <article class="card">
+          <div class="card-head">
+            <span class="card-title">Two models, one small GPU</span>
+            <span class="card-tag green">1 SWAP MAX</span>
+          </div>
+          <div class="flow">
+            <div class="flow-node cyan">
+              <strong>7B Scan</strong>
+              Fast 360°<br />~2.1s/step
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-node">
+              <strong>&lt; 60%?</strong>
+              Still unsure<br />after scan
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-node pink">
+              <strong>1× 35B</strong>
+              Checks saved<br />frames at once
+            </div>
+          </div>
+          <p class="card-note">
+            My 8 GB GPU holds <strong>one model at a time</strong>. So the fast model scans first, and the big one double-checks unsure frames in one batch. At most <strong>1 swap per search</strong>. It runs in the web app, so my graded results don't include it.
+          </p>
+        </article>
     </main>
 
     <script>
-      // Run 3 of each model's graded Exp 7 runs (boxes are saved on the 0-1000 scale).
-      const LIVE_FILES = [
-        { file: "runs/20261229_215923_qwen2.5vl-7b_exp7-graded-run3.json", chip: "● QWEN 2.5-VL · 7B", cls: "m7b", pink: false },
-        { file: "runs/20261229_223717_qwen3.6-35b_exp7-35b-graded-run3.json", chip: "● QWEN 3.6 · 35B", cls: "m35b", pink: true },
-      ];
+      // Recorded runs, with the frames the model saw (boxes are saved on the 0-1000 scale).
+      const run = (file, big) => big
+        ? { file: `runs/${file}.json`, chip: "● QWEN 3.6 · 35B", cls: "m35b", pink: true }
+        : { file: `runs/${file}.json`, chip: "● QWEN 2.5-VL · 7B", cls: "m7b", pink: false };
+      const VERSIONS = {
+        now: {
+          note: "Detailed room, after the driving fix (Exp 10, run 1 of each model).",
+          files: [run("20261231_130957_qwen2.5vl-7b_exp10-detailed-run1"), run("20261231_125941_qwen3.6-35b_exp10-35b-detailed-run1", true)],
+        },
+        first: {
+          note: "Original room, before the driving fix (Dec 29, run 3 of each model).",
+          files: [run("20261229_215923_qwen2.5vl-7b_exp7-graded-run3"), run("20261229_223717_qwen3.6-35b_exp7-35b-graded-run3", true)],
+        },
+      };
       const NICE_NAMES = {
         small_red_mug: "Red Mug",
         large_red_bottle: "Water Bottle",
@@ -583,38 +551,9 @@
         wrong_object: "WRONG OBJECT",
       };
 
-      let liveRuns = [], mode = "7b", caseIdx = 1, stepIdx = 0, timer = null;
+      let liveRuns = {}, version = "now", mode = "35b", caseIdx = 0, stepIdx = 0, timer = null;
       const $ = (id) => document.getElementById(id);
-      let views = {}, rightSide = "first", introFrame = null;
-
-      function setWipe(value) {
-        $("wipeRange").value = value;
-        $("singleViewport").style.setProperty("--wipe", `${value}%`);
-      }
-
-      // Open on the refreshed look, then wipe to the middle and rest there.
-      function playIntro() {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setWipe(50); return; }
-        let start = null;
-        const tick = (now) => {
-          start ??= now;
-          const t = Math.min(1, Math.max(0, (now - start - 900) / 1400));
-          setWipe(100 - 50 * (t * t * (3 - 2 * t)));
-          if (t < 1) introFrame = requestAnimationFrame(tick);
-        };
-        introFrame = requestAnimationFrame(tick);
-      }
-
-      function setRightSide(side) {
-        rightSide = side;
-        $("rightLabel").textContent = side === "first" ? "First simulator" : "What the model saw";
-        $("sideFirstBtn").className = `seg-btn ${side === "first" ? "active-7b" : ""}`;
-        $("sideSawBtn").className = `seg-btn ${side === "saw" ? "active-7b" : ""}`;
-        $("sideFirstBtn").setAttribute("aria-pressed", side === "first");
-        $("sideSawBtn").setAttribute("aria-pressed", side === "saw");
-        renderSingle();
-      }
-
+      
       function parseBbox(raw) {
         if (!raw) return null;
         if (Array.isArray(raw)) return raw;
@@ -628,7 +567,7 @@
       }
 
       function renderCasePills() {
-        const refRun = mode === "35b" ? liveRuns[1] : liveRuns[0];
+        const refRun = liveRuns[version][mode === "35b" ? 1 : 0];
         $("caseBar").innerHTML = refRun.results.map((r, i) => `
           <button class="case-pill ${i === caseIdx ? "active" : ""}" data-i="${i}">
             <span class="dot ${r.outcome}"></span>${NICE_NAMES[r.case] || r.case}
@@ -641,8 +580,11 @@
 
       function renderSingle() {
         const idx = mode === "35b" ? 1 : 0;
-        const meta = LIVE_FILES[idx];
-        const c = liveRuns[idx].results[caseIdx];
+        const meta = VERSIONS[version].files[idx];
+        const results = liveRuns[version][idx].results;
+        const c = results[caseIdx];
+        const found = results.filter((r) => r.outcome === "success").length;
+        $("recNote").textContent = `${VERSIONS[version].note} This run found ${found} of ${results.length}.`;
         const steps = c.trace || [];
         const clamped = Math.min(stepIdx, Math.max(0, steps.length - 1));
         const item = steps[clamped] || {};
@@ -654,15 +596,8 @@
         $("singleStatusPill").textContent = `${Number(c.distance_m).toFixed(2)}m · ${OUTCOME_LABELS[c.outcome] || c.outcome}`;
         $("singleStatusPill").className = `fp-status ${c.outcome}`;
 
-        const view = views[item.frame];
-        const pictures = {
-          singleImg: view ? `compare/fresh/${view}.jpg` : item.frame,
-          simpleImg: view && rightSide === "first" ? `compare/first/${view}.jpg` : item.frame,
-        };
-        for (const [id, src] of Object.entries(pictures)) {
-          if (src) { $(id).src = src; $(id).classList.add("loaded"); }
-          else { $(id).classList.remove("loaded"); }
-        }
+        if (item.frame) { $("singleImg").src = item.frame; $("singleImg").classList.add("loaded"); }
+        else { $("singleImg").classList.remove("loaded"); }
 
         const bboxEl = $("singleBbox"), tagEl = $("singleBboxTag");
         const bbox = parseBbox(item.bbox);
@@ -695,6 +630,10 @@
       }
 
       function renderAll() {
+        for (const [id, key] of [["verNowBtn", "now"], ["verFirstBtn", "first"]]) {
+          $(id).className = `seg-btn ${version === key ? "active-7b" : ""}`;
+          $(id).setAttribute("aria-pressed", version === key);
+        }
         $("mode7bBtn").className = `seg-btn ${mode === "7b" ? "active-7b" : ""}`;
         $("mode35bBtn").className = `seg-btn ${mode === "35b" ? "active-35b" : ""}`;
         renderCasePills();
@@ -703,7 +642,7 @@
 
       function togglePlay() {
         if (timer) { stopTimer(); return; }
-        const max = (liveRuns[mode === "35b" ? 1 : 0].results[caseIdx].trace || []).length - 1;
+        const max = (liveRuns[version][mode === "35b" ? 1 : 0].results[caseIdx].trace || []).length - 1;
         if (stepIdx >= max) stepIdx = 0;
         $("singlePlayBtn").textContent = "⏸";
         $("heroPlayBtn").textContent = "⏸ Pause Replay";
@@ -715,17 +654,16 @@
       }
 
       async function init() {
-        liveRuns = await Promise.all(LIVE_FILES.map((r) => fetch(r.file).then((res) => res.json())));
-        views = await fetch("compare/views.json").then((res) => res.json());
+        await Promise.all(Object.entries(VERSIONS).map(async ([key, v]) => {
+          liveRuns[key] = await Promise.all(v.files.map((r) => fetch(r.file).then((res) => res.json())));
+        }));
+        $("verNowBtn").addEventListener("click", () => { stopTimer(); version = "now"; stepIdx = 0; renderAll(); });
+        $("verFirstBtn").addEventListener("click", () => { stopTimer(); version = "first"; stepIdx = 0; renderAll(); });
         $("mode7bBtn").addEventListener("click", () => { stopTimer(); mode = "7b"; stepIdx = 0; renderAll(); });
         $("mode35bBtn").addEventListener("click", () => { stopTimer(); mode = "35b"; stepIdx = 0; renderAll(); });
         $("singlePlayBtn").addEventListener("click", togglePlay);
         $("heroPlayBtn").addEventListener("click", togglePlay);
-        $("wipeRange").addEventListener("input", (e) => { cancelAnimationFrame(introFrame); setWipe(e.target.value); });
-        $("sideFirstBtn").addEventListener("click", () => setRightSide("first"));
-        $("sideSawBtn").addEventListener("click", () => setRightSide("saw"));
         renderAll();
-        playIntro();
       }
       init();
     </script>
