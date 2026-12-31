@@ -1,0 +1,947 @@
+{
+  "timestamp": "20261231_123727",
+  "model": "qwen3.6-35b",
+  "tag": "exp9-35b-detailed-run4",
+  "scene": "detailed",
+  "max_steps": 12,
+  "bbox_scale": 1000,
+  "summary": {
+    "success_rate": 33.33333333333333,
+    "too_far_rate": 16.666666666666664,
+    "wrong_object_rate": 16.666666666666664,
+    "avg_steps": 7.666666666666667,
+    "avg_step_latency_s": 6.771521739130435
+  },
+  "results": [
+    {
+      "case": "small_red_mug",
+      "query": "small red cup on the floor",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 0.432,
+      "elapsed_s": 95.17,
+      "matched_object": null,
+      "match_iou": 0.0,
+      "final_pose": {
+        "x": 0.75,
+        "y": 0.08,
+        "yaw_deg": 5.4,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I see a small red cup on the floor to the right of the rug, which matches the target description perfectly. Since it is visible and I am relatively close, I will move forward and slightly right to get closer for a final confirmation.",
+          "bbox": "[860.0, 540.0, 920.0, 610.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the small red cup on the floor as requested. I am currently close enough to confirm its identity and location without needing to move further. Since the target matches the user's description and I am in position, I will ask the user for confirmation.",
+          "bbox": "[580.0, 530.0, 620.0, 580.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] I have moved forward and am now positioned near the coffee table. The red object on the table is clearly a water bottle, not a cup on the floor. The previous candidate sighting was likely the purple object on the floor. I need to re-orient myself to find the actual target: a small red cup on the floor.",
+          "bbox": "[80.0, 180.0, 180.0, 440.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "turn_left",
+          "confidence": "0.80",
+          "text": "[turn_left] I have turned right and am now facing the purple object on the floor. The previous candidate was a red cup, and I am now looking at a purple object. This is a different object, so I should investigate it to see if it matches the description or if I need to keep searching. The user asked for a small red cup on the floor. This object is purple, so it is not the target. I need to continue searching.",
+          "bbox": "[400.0, 550.0, 650.0, 750.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "turn_right",
+          "confidence": "0.75",
+          "text": "[turn_right] I am currently facing a purple object on the floor, which does not match the target description of a 'small red cup'. The red object visible is a water bottle on the coffee table, not a cup on the floor. I need to continue searching the floor area for the correct item.",
+          "bbox": "[590.0, 560.0, 910.0, 780.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Already visited this location ((1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "turn_right",
+          "confidence": "0.75",
+          "text": "[turn_right] I am currently facing a purple object on the floor, which does not match the target description of a 'small red cup'. The red object visible is a water bottle on the coffee table, not a cup on the floor. I need to continue searching the floor area for the correct item.",
+          "bbox": "[380.0, 550.0, 620.0, 750.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Turn-loop breaker: escaping spin \u2192 drive_forward(0.60)",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_14.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] The target is a small red cup on the floor. The front obstacle distance is 0.21m, which is less than 0.45m, so I must not drive forward. I need to turn away from the purple object and the wall to scan the floor for the red cup.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_15.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_16.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "turn_left",
+          "confidence": "0.85",
+          "text": "[turn_left] The target is a small red cup on the floor. The purple object in the foreground is not the target. The ultrasonic sensor indicates an obstacle at 0.28m directly ahead, so I must not drive forward. I will turn left to move away from the purple object and the wall to continue scanning the floor.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_17.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_18.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] The purple object in the foreground is not the target. The ultrasonic sensors indicate an obstacle at 0.19m directly ahead, so I must not drive forward. I will turn right to move away from the purple object and the wall to continue scanning the floor for the red cup.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_19.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Turn-loop breaker: escaping spin \u2192 backup(0.35)",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_20.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_21.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I am currently facing a purple object on the floor, which is not the target (a small red cup). The ultrasonic sensors indicate obstacles at 0.54m (front) and 0.56m (front_left), which are safely above the 0.45m threshold, allowing me to move forward. I will drive forward while turning right to navigate around the purple object and scan the floor to the right for the red cup.",
+          "bbox": "[380.0, 570.0, 670.0, 790.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_22.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Already visited this location ((1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_23.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] The current view shows a purple object on the floor, which is not the target (a small red cup). The ultrasonic sensors indicate an obstacle at 0.24m directly ahead, so I must not drive forward. I will turn right to move away from the purple object and the wall to continue scanning the floor for the red cup.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_24.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_25.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] I am currently facing a purple object on the floor, which is not the target (a small red cup). The ultrasonic sensors indicate an obstacle at 0.24m directly ahead, so I must not drive forward. I will turn right to move away from the purple object and the wall to continue scanning the floor for the red cup.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]",
+          "frame": "frames/exp9-35b-detailed-run4_small_red_mug_26.jpg"
+        }
+      ]
+    },
+    {
+      "case": "large_red_bottle",
+      "query": "large red water bottle on the table",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 5,
+      "distance_m": 0.668,
+      "elapsed_s": 33.35,
+      "matched_object": "large_red_bottle",
+      "match_iou": 0.93,
+      "final_pose": {
+        "x": -0.2,
+        "y": 0.44,
+        "yaw_deg": 15.3,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          208.0,
+          77.0,
+          338.0,
+          438.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have identified a large red water bottle on the coffee table, which matches the target description. The front obstacle distance is 3.02m, so I can move forward. I will drive forward while turning slightly left to approach the table and get a closer look.",
+          "bbox": "[595.0, 340.0, 638.0, 425.0]",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The large red water bottle on the coffee table matches the target description perfectly. It is clearly visible and I am close enough to confirm its identity.",
+          "bbox": "[630.0, 325.0, 670.0, 425.0]",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.75",
+          "text": "[drive_forward] I have moved closer to the coffee table and can clearly see a pair of blue headphones on the couch behind it. However, my target is a large red water bottle on the table. The table surface is currently out of clear view due to the camera angle and the table's edge. I need to adjust my position to see the table surface better.",
+          "bbox": "[0.0, 0.0, 1000.0, 650.0]",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, 1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.75",
+          "text": "[drive_forward] I have moved closer to the coffee table, but the camera is still angled slightly down, showing the table's edge and the floor. The target is a large red water bottle on the table. I need to get closer and look up slightly to see the surface of the table clearly. The blue headphones on the couch are visible, but they are not the target.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((0, 1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the large red water bottle on the coffee table as specified. The object is clearly visible and matches the target description perfectly. Since I am close enough to see it clearly, I should ask the user to confirm.",
+          "bbox": "[208.0, 77.0, 338.0, 438.0]",
+          "frame": "frames/exp9-35b-detailed-run4_large_red_bottle_10.jpg"
+        }
+      ]
+    },
+    {
+      "case": "blue_ball",
+      "query": "blue ball",
+      "outcome": "wrong_object",
+      "state": "awaiting_confirmation",
+      "steps": 10,
+      "distance_m": 1.167,
+      "elapsed_s": 65.02,
+      "matched_object": "couch",
+      "match_iou": 0.53,
+      "final_pose": {
+        "x": -0.61,
+        "y": 0.49,
+        "yaw_deg": 25.3,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          0.0,
+          160.0,
+          420.0,
+          420.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have located the blue ball on the rug to the left of my current position. Since I am already close enough to identify it clearly and it matches the target description perfectly, I will ask the user for confirmation.",
+          "bbox": "[100.0, 600.0, 160.0, 660.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Guardrail: too far \u2192 turn_left(25.00)",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue ball on the rug. It matches the target description perfectly. Since I am already close enough to identify it clearly, I will ask the user for confirmation.",
+          "bbox": "[390.0, 590.0, 440.0, 650.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "turn_left",
+          "confidence": "0.85",
+          "text": "[turn_left] I have driven forward and am now facing a yellow book on the floor. The blue ball is not visible in this view, but based on my previous successful sighting and the user's rejection of the 'unknown object' (which was likely the book or a similar item), I need to re-orient myself to find the blue ball again. The blue ball was previously seen to the left. I will turn left to scan the area where the ball was last seen.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "turn_right",
+          "confidence": "0.85",
+          "text": "[turn_right] The user is looking for a blue ball. I am currently facing a yellow book and a green ottoman. The blue ball is not visible in this frame. I need to scan the room to find it. I will turn right to look towards the wall and the rug area where the ball might be.",
+          "bbox": "[]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "pan_tilt",
+          "confidence": "0.85",
+          "text": "[pan_tilt] I am currently facing a yellow book and a green ottoman, but the user is looking for a blue ball. The blue ball was previously seen to the left, but I have already turned left and right without success. I need to scan the room more thoroughly. I will pan my camera to the right to look towards the blue sofa and the wall where the ball might be hiding.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "turn_right",
+          "confidence": "0.95",
+          "text": "[turn_right] I see a blue ball on the blue sofa to the right. It matches the target description perfectly and is close enough to ask about. I will turn right to face it and then ask the user.",
+          "bbox": "[700.0, 250.0, 1000.0, 400.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_14.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue ball on the blue sofa. It matches the target description perfectly. I am currently facing it and it is within a reasonable distance to confirm with the user.",
+          "bbox": "[670.0, 350.0, 730.0, 400.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_15.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Guardrail: too far \u2192 drive_forward(0.80)",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_16.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_17.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue ball on the blue sofa, which matches the active target description. I am currently facing it and it is within a reasonable distance to confirm with the user.",
+          "bbox": "[380.0, 350.0, 450.0, 420.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_18.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Guardrail: too far \u2192 drive_forward(0.77)",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_19.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_20.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue ball on the blue sofa, which matches the active target description perfectly. I am currently facing it and it is within a reasonable distance to confirm with the user.",
+          "bbox": "[350.0, 320.0, 450.0, 390.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_21.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Guardrail: too far \u2192 turn_right(45.00)",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_22.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((-1, 1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_23.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue ball on the blue sofa, which matches the active target description perfectly. I am currently facing it and it is within a reasonable distance to confirm with the user.",
+          "bbox": "[0.0, 160.0, 420.0, 420.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_ball_24.jpg"
+        }
+      ]
+    },
+    {
+      "case": "blue_headphones",
+      "query": "blue headphones on the couch",
+      "outcome": "too_far",
+      "state": "awaiting_confirmation",
+      "steps": 4,
+      "distance_m": 1.388,
+      "elapsed_s": 23.73,
+      "matched_object": "blue_headphones",
+      "match_iou": 0.57,
+      "final_pose": {
+        "x": -0.2,
+        "y": 0.44,
+        "yaw_deg": 90.0,
+        "pan_deg": -0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          380.0,
+          310.0,
+          460.0,
+          380.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] I see the blue headphones on the couch as requested. They are clearly visible and match the description. I am currently at a distance, so I need to move closer to confirm and ask the user.",
+          "bbox": "[460.0, 380.0, 490.0, 410.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.92",
+          "text": "[ask_user] I have approached the couch and the blue headphones are clearly visible on the seat cushion. The object matches the description perfectly and is close enough to confirm. I will now ask the user to verify.",
+          "bbox": "[440.0, 370.0, 480.0, 405.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue headphones on the couch as requested. The object is clearly visible and matches the user's description perfectly. I am now close enough to confirm the item.",
+          "bbox": "[380.0, 310.0, 460.0, 380.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Guardrail: too far \u2192 drive_forward(0.54)",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Already visited this location ((0, 1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] I have successfully located the blue headphones on the couch as requested. The object is clearly visible and matches the user's description perfectly. I am now close enough to confirm the item.",
+          "bbox": "[380.0, 310.0, 460.0, 380.0]",
+          "frame": "frames/exp9-35b-detailed-run4_blue_headphones_09.jpg"
+        }
+      ]
+    },
+    {
+      "case": "yellow_notebook",
+      "query": "yellow notebook",
+      "outcome": "success",
+      "state": "awaiting_confirmation",
+      "steps": 3,
+      "distance_m": 0.539,
+      "elapsed_s": 17.85,
+      "matched_object": "yellow_notebook",
+      "match_iou": 0.95,
+      "final_pose": {
+        "x": -0.87,
+        "y": -0.21,
+        "yaw_deg": 114.9,
+        "pan_deg": 0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": {
+        "description": "",
+        "confidence": 0.95,
+        "target_bbox": [
+          168.0,
+          743.0,
+          607.0,
+          1000.0
+        ]
+      },
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_yellow_notebook_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.95",
+          "text": "[drive_forward] I am currently facing the sofa and coffee table. The yellow notebook is visible on the floor to the left of the rug. Since the front obstacle distance is large (3.02m), I can move forward. I will drive forward while turning left to approach the notebook on the floor.",
+          "bbox": "[140.0, 520.0, 270.0, 560.0]",
+          "frame": "frames/exp9-35b-detailed-run4_yellow_notebook_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_yellow_notebook_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The yellow notebook is clearly visible on the floor near the green ottoman. Since I am already close and have a clear view of the target, I should confirm the object with the user.",
+          "bbox": "[420.0, 520.0, 530.0, 560.0]",
+          "frame": "frames/exp9-35b-detailed-run4_yellow_notebook_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Guardrail: too far \u2192 drive_forward(1.60)",
+          "frame": "frames/exp9-35b-detailed-run4_yellow_notebook_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_yellow_notebook_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "ask_user",
+          "confidence": "0.95",
+          "text": "[ask_user] The yellow notebook is clearly visible in the foreground, matching the active target description perfectly. Since I am already close to it and have a clear view, I should confirm this object with the user.",
+          "bbox": "[168.0, 743.0, 607.0, 1000.0]",
+          "frame": "frames/exp9-35b-detailed-run4_yellow_notebook_06.jpg"
+        }
+      ]
+    },
+    {
+      "case": "green_backpack",
+      "query": "green backpack",
+      "outcome": "timeout",
+      "state": "idle",
+      "steps": 12,
+      "distance_m": 2.491,
+      "elapsed_s": 76.37,
+      "matched_object": null,
+      "match_iou": 0.0,
+      "final_pose": {
+        "x": -0.46,
+        "y": 0.42,
+        "yaw_deg": 104.7,
+        "pan_deg": 0.0,
+        "tilt_deg": 6.0
+      },
+      "final_candidate": null,
+      "trace": [
+        {
+          "type": "log",
+          "step": 1,
+          "text": "Step 1: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_00.jpg"
+        },
+        {
+          "type": "log",
+          "step": 1,
+          "action": "drive_forward",
+          "confidence": "0.90",
+          "text": "[drive_forward] I am currently facing the sofa and coffee table. The green backpack is located on the floor to the left, near the green ottoman. I need to turn left and move forward to approach it.",
+          "bbox": "[0.0, 390.0, 190.0, 580.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_01.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "text": "Step 2: Already visited this location ((0, -3)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_02.jpg"
+        },
+        {
+          "type": "log",
+          "step": 2,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have turned left and am now facing the green ottoman. The target 'green backpack' is likely on or near this ottoman. I will drive forward to get closer to inspect it.",
+          "bbox": "[320.0, 400.0, 450.0, 520.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_03.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "text": "Step 3: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_04.jpg"
+        },
+        {
+          "type": "log",
+          "step": 3,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] I have approached the green ottoman, but the object on it is clearly a green ottoman/pouf, not a backpack. Since I have not yet found a backpack and the ottoman is a distinct object, I should continue exploring the immediate area to see if a backpack is on the floor nearby or on the coffee table.",
+          "bbox": "[285.0, 380.0, 440.0, 540.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_05.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "text": "Step 4: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_06.jpg"
+        },
+        {
+          "type": "log",
+          "step": 4,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] I have approached the green ottoman, but the object on it is clearly a green ottoman/pouf, not a backpack. Since I have not yet found a backpack and the ottoman is a distinct object, I should continue exploring the immediate area to see if a backpack is on the floor nearby or on the coffee table.",
+          "bbox": "[233.0, 405.0, 433.0, 567.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_07.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "text": "Step 5: Already visited this location ((-1, -1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_08.jpg"
+        },
+        {
+          "type": "log",
+          "step": 5,
+          "action": "drive_forward",
+          "confidence": "0.85",
+          "text": "[drive_forward] I have approached the green ottoman but it is not a backpack. I see a yellow notebook on the floor and a blue sofa. I need to continue searching for a green backpack. I will drive forward and slightly right to get a better view of the area near the sofa and coffee table.",
+          "bbox": "[640.0, 260.0, 1000.0, 550.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_09.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "text": "Step 6: Already visited this location ((-1, -1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_10.jpg"
+        },
+        {
+          "type": "log",
+          "step": 6,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] I have just turned right and am now facing the sofa and coffee table. I see a blue sofa and a coffee table with a red object on it. There is a green ottoman to my left. I need to find a green backpack. I don't see a green backpack on the ottoman or the floor. I should check the coffee table and the sofa more closely. I will drive forward to get closer to the coffee table.",
+          "bbox": "[0.0, 0.0, 1000.0, 1000.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_11.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "text": "Step 7: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_12.jpg"
+        },
+        {
+          "type": "log",
+          "step": 7,
+          "action": "drive_forward",
+          "confidence": "0.80",
+          "text": "[drive_forward] I have approached the coffee table and sofa area. I see a blue sofa with a pair of headphones on it, and a coffee table in the foreground. I do not see a green backpack on the floor, the ottoman (which is out of view to the left), or the coffee table. I need to check the sofa cushions and the area behind the coffee table more closely. I will drive forward slightly to get a better angle on the sofa.",
+          "bbox": "[370.0, 255.0, 960.0, 560.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_13.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "text": "Step 8: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_14.jpg"
+        },
+        {
+          "type": "log",
+          "step": 8,
+          "action": "turn_left",
+          "confidence": "0.85",
+          "text": "[turn_left] I have scanned the immediate area around the coffee table and sofa but have not found the green backpack. The red object on the table is not a match. I will now turn left to scan the area behind the sofa and the wall, as the backpack might be located there or on the floor in that direction.",
+          "bbox": "[]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_15.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "text": "Step 9: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_16.jpg"
+        },
+        {
+          "type": "log",
+          "step": 9,
+          "action": "turn_right",
+          "confidence": "0.80",
+          "text": "[turn_right] I have scanned the immediate area and the sofa but have not found the green backpack. The blue headphones on the sofa are not the target. I will turn right to scan the area to the right of the sofa and the wall art, as the backpack might be located there.",
+          "bbox": "[]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_17.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Step 10: Already visited this location ((-1, 0)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_18.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "action": "turn_right",
+          "confidence": "0.80",
+          "text": "[turn_right] I have scanned the immediate area and the sofa but have not found the green backpack. The blue headphones on the sofa are not the target. I will turn right to scan the area to the right of the sofa and the wall art, as the backpack might be located there.",
+          "bbox": "[0.0, 0.0, 0.0, 0.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_19.jpg"
+        },
+        {
+          "type": "log",
+          "step": 10,
+          "text": "Turn-loop breaker: escaping spin \u2192 drive_forward(0.60)",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_20.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "text": "Step 11: Analyzing view with qwen3.6-35b...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_21.jpg"
+        },
+        {
+          "type": "log",
+          "step": 11,
+          "action": "turn_left",
+          "confidence": "0.95",
+          "text": "[turn_left] I am currently blocked by the coffee table (front distance 0.05m). I need to move away from it to continue searching for the green backpack. I will turn left and move forward to clear the obstacle and scan the area near the sofa.",
+          "bbox": "[250.0, 300.0, 320.0, 380.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_22.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "text": "Step 12: Already visited this location ((-1, 1)), turning to explore new ground...",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_23.jpg"
+        },
+        {
+          "type": "log",
+          "step": 12,
+          "action": "turn_left",
+          "confidence": "0.90",
+          "text": "[turn_left] I am currently facing the blue sofa and see blue headphones, but the target is a green backpack. The coffee table is blocking my immediate right path, so I will turn left to navigate around it and continue searching the room.",
+          "bbox": "[440.0, 310.0, 530.0, 360.0]",
+          "frame": "frames/exp9-35b-detailed-run4_green_backpack_24.jpg"
+        }
+      ]
+    }
+  ]
+}
