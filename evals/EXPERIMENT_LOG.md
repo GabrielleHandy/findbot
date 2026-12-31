@@ -216,3 +216,46 @@ Experiments 1 to 6 were graded on distance only, so their success rates are not 
 
 ### Takeaway
 Reverted. The 7B got much worse and one extra success in 18 tries on the 35B is not a clear gain. The 35B did find the red mug twice, which it never did in Exp 7, so the long step is still a lead. The underlying problem is that box size is a poor measure of distance. In a 7B trace, a shorter step left the rover at 1.18m from the notebook: the box had grown past the rule's 16% cutoff while still outside the grader's 1.1m.
+
+---
+
+## Experiment 9 — Detailed Room Baseline, Old Driving Code (`--scene detailed`, `max_steps=12`)
+
+* **Run Artifacts:** `evals/runs/20261231_*exp9-*.json`
+* **Changes Tested:** No agent changes. Same six searches in a more detailed room, with one 7B control run in the classic room.
+
+| Model / room | Successes per run | Total | Wrong Object | Timeout | Avg Steps | Latency / Step |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `qwen2.5vl:7b` detailed | 0, 0, 0, 0 | 0 / 24 | 18 / 24 | 6 / 24 | 5.0 | 2.4s |
+| `qwen2.5vl:7b` classic control | 2 | 2 / 6 | 2 / 6 | 1 / 6 | 5.3 | 2.5s |
+| `qwen3.6-35b` detailed | 1, 1, 2, 0 | 4 / 24 | 8 / 24 | 10 / 24 | 7.8 | 7.7s |
+
+**Excluded run:** `20261231_120649` (35B) is not counted. Its last two searches got no model response (one hung for 185s, one ended after 2.7s). Its first four searches ran normally.
+
+**Two runs share a tag:** `20261231_123727` and `20261231_125339` are both tagged `exp9-35b-detailed-run4`. Both ran the old code and both are counted. The second overwrote the first's replay frames and its copy in `docs/runs/`, so use `evals/runs/` for the first.
+
+### Trace-Based Root Cause
+In runs `115629` to `120649` the 35B boxed the right object on its first look in 15 of 15 searches where the object was in view. The control code then lost it: the guardrail drove up to 1.6m on a "too far" override.
+
+---
+
+## Experiment 10 — Don't Drive Past a Boxed Object (`max_steps=12`)
+
+* **Run Artifacts:** `evals/runs/20261231_*exp10-*.json`
+* **Changes Tested (PR #8):** Estimate distance to a floor object from the bottom of its box (known camera height and tilt), use it to size the guardrail's drive, and cap the model's own drives when it has a box.
+
+| Model / room | Before | After, per run | After total | Wrong Object (after) | Latency / Step |
+| :--- | ---: | :--- | ---: | ---: | ---: |
+| `qwen3.6-35b` classic | 3 / 18 (Exp 7) | 4, 4, 3 | **11 / 18** | 1 / 18 | 6.5s |
+| `qwen2.5vl:7b` classic | 8 / 24 (Exp 7) | 4, 4, 4 | **12 / 18** | 1 / 18 | 2.1s |
+| `qwen3.6-35b` detailed | 4 / 24 (Exp 9) | 4, 2, 4 | **10 / 18** | 0 / 18 | 6.6s |
+| `qwen2.5vl:7b` detailed | 0 / 24 (Exp 9) | 2, 2, 4, 2 | **10 / 24** | 9 / 24 | 2.1s |
+
+### What Still Fails
+* **Big boxes count as close:** any box covering 16% of the frame skips the distance check. In the classic room the 7B asked about the backpack from 1.95m in all three runs.
+* **Headphones (0 successes in every Exp 10 run):** in the classic room the coffee table stops the rover about 1.38m away, outside the 1.1m success distance.
+* **Blocked with a far target:** the rover asks instead of going around.
+* **The model is not told why an ask was blocked:** in one 35B run it assumed the user had rejected the object. Exp 8 added that message together with a step cap and was reverted, so it has not been tested alone.
+
+### Takeaway
+Success rose for both models in both rooms with only the driving code changed. These are a few runs of six objects from one start position in simulation, so treat the exact rates as rough.
