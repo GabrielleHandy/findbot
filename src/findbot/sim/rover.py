@@ -15,6 +15,8 @@ from PIL import Image
 from findbot.rover.base import ObstacleDistances, RoverInterface, RoverPose, RoverTelemetry
 
 SCENE_XML = Path(__file__).parent / "room.xml"
+# Rooms the camera can look into. Physics and distance sensors always use room.xml.
+SCENES = {"classic": SCENE_XML, "detailed": Path(__file__).parent / "room_detailed.xml"}
 T = TypeVar("T")
 
 
@@ -25,7 +27,8 @@ class SimulatedRover(RoverInterface):
     because Windows OpenGL (WGL/GLFW) contexts are strictly thread-affine.
     """
 
-    def __init__(self, width: int = 640, height: int = 480) -> None:
+    def __init__(self, width: int = 640, height: int = 480, scene: str = "classic") -> None:
+        self._scene_xml = SCENES[scene]
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mujoco-gl")
         self._width = width
         self._height = height
@@ -48,9 +51,23 @@ class SimulatedRover(RoverInterface):
     def _init_on_gl_thread(self) -> None:
         self._model = mujoco.MjModel.from_xml_path(str(SCENE_XML))
         self._data = mujoco.MjData(self._model)
-        self._renderer = mujoco.Renderer(self._model, height=self._height, width=self._width)
+        # The camera renders from a second model when a different room is chosen, so a new
+        # look can never change how the rover drives or what its distance sensors read.
+        if self._scene_xml == SCENE_XML:
+            self._view_model, self._view_data = self._model, self._data
+        else:
+            self._view_model = mujoco.MjModel.from_xml_path(str(self._scene_xml))
+            self._view_data = mujoco.MjData(self._view_model)
+        self._renderer = mujoco.Renderer(self._view_model, height=self._height, width=self._width)
         self._scene_option = mujoco.MjvOption()
         self._scene_option.flags[mujoco.mjtVisFlag.mjVIS_RANGEFINDER] = False
+
+    def _sync_view(self) -> None:
+        """Put the camera's model in the same pose as the physics model."""
+        mujoco.mj_forward(self._model, self._data)
+        if self._view_data is not self._data:
+            self._view_data.qpos[:] = self._data.qpos
+            mujoco.mj_forward(self._view_model, self._view_data)
 
     def _sync_targets_from_data(self) -> None:
         self._target_x = float(self._data.joint("rover_x").qpos[0])
@@ -174,9 +191,9 @@ class SimulatedRover(RoverInterface):
         cam_name = camera if camera in ("rover_cam", "overhead_cam") else "rover_cam"
 
         def _op() -> bytes:
-            mujoco.mj_forward(self._model, self._data)
+            self._sync_view()
             self._renderer.update_scene(
-                self._data, camera=cam_name, scene_option=self._scene_option
+                self._view_data, camera=cam_name, scene_option=self._scene_option
             )
             rgb: np.ndarray = self._renderer.render().copy()
             img = Image.fromarray(rgb)
@@ -206,11 +223,11 @@ class SimulatedRover(RoverInterface):
         shape it belongs to, so hidden parts of an object are correctly left out.
         """
         def _op() -> dict[str, list[float]]:
-            mujoco.mj_forward(self._model, self._data)
+            self._sync_view()
             self._renderer.enable_segmentation_rendering()
             try:
                 self._renderer.update_scene(
-                    self._data, camera="rover_cam", scene_option=self._scene_option
+                    self._view_data, camera="rover_cam", scene_option=self._scene_option
                 )
                 seg = self._renderer.render().copy()
             finally:
@@ -219,16 +236,16 @@ class SimulatedRover(RoverInterface):
             # Each pixel is (object id, object type). Keep shapes ("geoms"), then map shape -> body.
             ids, types = seg[..., 0], seg[..., 1]
             is_geom = types == int(mujoco.mjtObj.mjOBJ_GEOM)
-            pixel_body = np.where(is_geom, self._model.geom_bodyid[np.where(is_geom, ids, 0)], 0)
+            pixel_body = np.where(is_geom, self._view_model.geom_bodyid[np.where(is_geom, ids, 0)], 0)
 
-            rover_id = self._model.body("rover").id
+            rover_id = self._view_model.body("rover").id
             boxes: dict[str, list[float]] = {}
             for body_id in np.unique(pixel_body):
                 # Body 0 is the room itself (floor, walls). Skip it and the rover's own parts.
-                if body_id == 0 or self._model.body_rootid[body_id] == rover_id:
+                if body_id == 0 or self._view_model.body_rootid[body_id] == rover_id:
                     continue
                 ys, xs = np.where(pixel_body == body_id)
-                boxes[self._model.body(int(body_id)).name] = [
+                boxes[self._view_model.body(int(body_id)).name] = [
                     float(xs.min()) / self._width,
                     float(ys.min()) / self._height,
                     float(xs.max() + 1) / self._width,

@@ -20,6 +20,7 @@ Thumbs.db
 !docs/*.png
 !docs/*.jpg
 !docs/frames/*.jpg
+!src/findbot/sim/assets/*.png
 
 # Personal study notes
 LEARNING_PLAN.md
