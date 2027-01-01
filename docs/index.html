@@ -457,6 +457,16 @@
             The same agent code drives the simulator and the <strong>ELEGOO car</strong>. I traced the dead camera to a torn ribbon cable, and a replacement is on the way.
           </p>
         </article>
+
+        <article class="card" style="grid-column: 1 / -1">
+          <div class="card-head">
+            <span class="card-title">What it costs and where it fails</span>
+            <span class="card-tag amber">SIMULATION ONLY</span>
+          </div>
+          <p class="card-note"><strong>Cost:</strong> no API fees. The models run on my laptop's 8 GB GPU. I haven't measured electricity.</p>
+          <p class="card-note"><strong>Still fails:</strong> 8 of 18 searches in the detailed room (35B model). Five times it asked from too far away, and three times it ran out of its 12 steps. It missed the headphones and the backpack in all three runs.</p>
+          <p class="card-note">One cause I know of: my code treats anything that looks large on camera as close enough.</p>
+        </article>
       </section>
 
       <!-- COLLAPSIBLE FULL BENCHMARK TABLE -->
